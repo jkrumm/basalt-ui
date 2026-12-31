@@ -152,10 +152,16 @@ const LOCALES: Readonly<Record<MatrixLanguage, string>> = {
   'zh-Hans': 'zh-Hans',
 }
 
-/** The pack's fixed words: what `labelCut` reads as built in. */
+/**
+ * The pack's fixed words: what `labelCut` reads as built in. It matches by text, so the line before
+ * what is new in a conversation is left out: "New" is also an app's own status, which a phone table
+ * may ellipsize.
+ */
 const builtinsOf = (language: MatrixLanguage): string[] =>
-  Object.values(PACKS[language]).filter(
-    (text): text is string => typeof text === 'string' && text.trim().length > 1,
+  Object.entries(PACKS[language]).flatMap(([key, text]) =>
+    key !== 'ai.conversationNewLine' && typeof text === 'string' && text.trim().length > 1
+      ? [text]
+      : [],
   )
 
 describe.skipIf(harness === null)('language cells: no cut or overlapping built-in label', () => {
