@@ -1,5 +1,5 @@
 //! The system share sheet. Tauri has no core API for it, so AppKit is bound through objc2.
-//! From TypeScript: `invoke('share', { paths: ['/path/to/file'] })`.
+//! From TypeScript: `commands.share(['/path/to/file'])`.
 
 use std::{path::Path, sync::mpsc};
 
@@ -8,17 +8,20 @@ use objc2_app_kit::{NSSharingServicePicker, NSView};
 use objc2_foundation::{NSArray, NSRect, NSRectEdge, NSString, NSURL};
 use tauri::{Manager, WebviewWindow};
 
-use crate::error::{Error, blocking, caught};
+use crate::error::{Error, ErrorCode, blocking, caught};
 
 /// Opens the share sheet for files, anchored to the calling window.
 #[tauri::command]
 pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Error> {
     blocking(move || {
         if paths.is_empty() {
-            return Err(Error::new("invalid", "nothing to share"));
+            return Err(Error::new(ErrorCode::Invalid, "nothing to share"));
         }
         if let Some(missing) = paths.iter().find(|path| !Path::new(path).exists()) {
-            return Err(Error::new("not_found", format!("no file at {missing}")));
+            return Err(Error::new(
+                ErrorCode::NotFound,
+                format!("no file at {missing}"),
+            ));
         }
         let (send, receive) = mpsc::channel();
         let target = window.clone();
@@ -28,10 +31,10 @@ pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Erro
                 // The receiver waits below, so this send only fails when the app is closing.
                 let _ = send.send(caught(|| open(&target, &paths)));
             })
-            .map_err(|error| Error::new("window", error))?;
+            .map_err(|error| Error::new(ErrorCode::Window, error))?;
         receive
             .recv()
-            .map_err(|error| Error::new("window", error))?
+            .map_err(|error| Error::new(ErrorCode::Window, error))?
     })
     .await
 }
@@ -45,7 +48,7 @@ fn open(window: &WebviewWindow, paths: &[String]) -> Result<(), Error> {
     let items = NSArray::from_retained_slice(&items);
     let view = window
         .ns_view()
-        .map_err(|error| Error::new("window", error))?;
+        .map_err(|error| Error::new(ErrorCode::Window, error))?;
     // SAFETY: the pointer is the live content view of this window, used on the main thread.
     let view = unsafe { &*view.cast::<NSView>() };
     // SAFETY: every item is an NSURL, which AppKit can share.

@@ -24,6 +24,9 @@ serde = { version = "1", features = ["derive"] }
 # generate_context! names it for the values under `plugins`.
 serde_json = "1"
 log = "0.4"
+# The commands' TypeScript types. `default-features = false`: its default pins Tauri 2.
+tauri-specta = { version = "=2.0.0-rc.30", default-features = false, features = ["typescript"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 tauri-plugin-log = "=3.0.0-alpha.3"
 tauri-runtime-wry = { version = "=3.0.0-alpha.7", optional = true }
 tauri-runtime-cef = { version = "=3.0.0-alpha.8", optional = true }
@@ -38,6 +41,8 @@ tauri-plugin-window-state = { version = "=3.0.0-alpha.3", git = "https://github.
 
 __MACOS_DEPS__
 [dev-dependencies]
+# Writes `src/lib/bindings.ts` in the tests. A caret on a 0.0.x version takes that version only.
+specta-typescript = "^0.0.16"
 tauri = { version = "=3.0.0-alpha.7", features = ["test"] }
 
 [build-dependencies]

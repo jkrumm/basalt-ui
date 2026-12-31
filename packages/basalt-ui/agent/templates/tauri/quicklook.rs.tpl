@@ -1,5 +1,5 @@
 //! Quick Look thumbnails of any file the system can preview, as PNG bytes.
-//! From TypeScript: `invoke('quicklook_thumbnail', { path, size: 256 })` resolves the bytes.
+//! From TypeScript: `commands.quicklookThumbnail(path, 256, null)` resolves the bytes as an ArrayBuffer.
 
 use std::{path::Path, sync::mpsc, time::Duration};
 
@@ -13,24 +13,31 @@ use objc2_quick_look_thumbnailing::{
 };
 use tauri::ipc::Response;
 
-use crate::error::{Error, blocking};
+use crate::error::{Error, ErrorCode, blocking};
 
 /// `size` is the longest edge in points, `scale` the pixels per point (2 unless given).
 #[tauri::command]
 pub async fn quicklook_thumbnail(
     path: String,
-    size: f64,
+    size: u32,
     scale: Option<f64>,
 ) -> Result<Response, Error> {
-    blocking(move || thumbnail(&path, size, scale.unwrap_or(2.0)).map(Response::new)).await
+    blocking(move || thumbnail(&path, f64::from(size), scale.unwrap_or(2.0)).map(Response::new))
+        .await
 }
 
 fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
     if !(1.0..=2048.0).contains(&size) || !(1.0..=4.0).contains(&scale) {
-        return Err(Error::new("invalid", "size is 1 to 2048, scale 1 to 4"));
+        return Err(Error::new(
+            ErrorCode::Invalid,
+            "size is 1 to 2048, scale 1 to 4",
+        ));
     }
     if !Path::new(path).exists() {
-        return Err(Error::new("not_found", format!("no file at {path}")));
+        return Err(Error::new(
+            ErrorCode::NotFound,
+            format!("no file at {path}"),
+        ));
     }
     let url = NSURL::fileURLWithPath(&NSString::from_str(path));
     // SAFETY: a file URL, a positive size and scale, and a declared representation type.
@@ -51,7 +58,7 @@ fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
             let png = match result {
                 Some(result) => png(result),
                 None => Err(Error::new(
-                    "quicklook",
+                    ErrorCode::Quicklook,
                     error.map_or_else(
                         || "no thumbnail".to_owned(),
                         |error| error.localizedDescription().to_string(),
@@ -69,7 +76,7 @@ fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
     };
     receive
         .recv_timeout(Duration::from_secs(30))
-        .map_err(|error| Error::new("quicklook", error))?
+        .map_err(|error| Error::new(ErrorCode::Quicklook, error))?
 }
 
 fn png(representation: &QLThumbnailRepresentation) -> Result<Vec<u8>, Error> {
@@ -81,7 +88,7 @@ fn png(representation: &QLThumbnailRepresentation) -> Result<Vec<u8>, Error> {
         bitmap.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())
     };
     data.map(|data| data.to_vec())
-        .ok_or_else(|| Error::new("quicklook", "the thumbnail did not encode as PNG"))
+        .ok_or_else(|| Error::new(ErrorCode::Quicklook, "the thumbnail did not encode as PNG"))
 }
 
 #[cfg(test)]
@@ -97,6 +104,6 @@ mod tests {
     #[test]
     fn a_missing_file_is_not_found() {
         let error = thumbnail("no/such/file", 64.0, 1.0).expect_err("no file");
-        assert_eq!(error.code, "not_found");
+        assert_eq!(error.code, super::ErrorCode::NotFound);
     }
 }
