@@ -75,7 +75,7 @@ A build lists files, so the stylesheet carries only the parts the app draws:
 The dev server and basalt-ui lint list directories, so a part added from a subpath already in use is
 styled without a restart:
   @source "<basalt-ui>/<dir>"           per reached subpath, closed over declared edges,
-                                       composite -> primitive and primitive -> sibling imports
+                                       the primitives its modules run (through core too)
   @source not "<basalt-ui>/ui/<name>.*" per shipped primitive not reached, and per ejected one
 Both add:
   @source not "../.stylelintrc.basalt.json" and the oxlint preset: the placed presets at the root,

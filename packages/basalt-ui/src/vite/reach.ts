@@ -14,7 +14,8 @@ export type ModuleImport = { specifier: string; names: Names }
 const FROM =
   /\b(import|export)(?:\s+|(?=[{*]))((?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+[\w$]+)?|[\w$]+))\s*\bfrom\s*(['"])([^'"\n]+)\3/g
 const COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
-const BARE = /\bimport\s*(?:\(\s*)?(['"`])([^'"`\n]+)\1/g
+// A template literal names a module only inside `import()`: comments write ``import `x` `` as prose.
+const BARE = /\bimport\s*(?:\(\s*(?=['"`])|(?=['"]))(['"`])([^'"`\n]+)\1/g
 const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
 
 /** `a, type B, c as d` as `[from, to]` pairs, the type-only entries dropped. */
@@ -94,10 +95,16 @@ function fileOf(pkgRoot: string, from: string, specifier: string): string | null
   return fileAt(join(codeRoot(pkgRoot), rest))
 }
 
+export type ParsedModules = Map<string, { text: string; statements: Statement[] }>
+
 /** The files, sorted, that the `basalt-ui` imports run. */
-export function reachedModules(pkgRoot: string, imports: readonly ModuleImport[]): string[] {
+export function reachedModules(
+  pkgRoot: string,
+  imports: readonly ModuleImport[],
+  /** Parsed modules, shared by a caller that walks the same package many times. */
+  read: ParsedModules = new Map(),
+): string[] {
   const reached = new Set<string>()
-  const read = new Map<string, { text: string; statements: Statement[] }>()
   const followed = new Set<string>()
 
   const parse = (file: string) => {

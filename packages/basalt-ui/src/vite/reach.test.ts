@@ -42,6 +42,12 @@ describe('statements', () => {
   })
 })
 
+describe('a comment', () => {
+  it('names no import by a template literal outside import()', () => {
+    expect(statements('// A parts app that cannot import `basalt-ui/shell`.\n')).toEqual([])
+  })
+})
+
 describe('minified statements', () => {
   it('reads each form with no space after the keyword', () => {
     const text =
