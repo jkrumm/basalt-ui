@@ -55,6 +55,7 @@ export type {
   StateHandle,
   TableDisplay,
   TableEscape,
+  TableGroupHead,
   TableRequest,
   TableState,
   Totals,

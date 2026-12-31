@@ -417,6 +417,16 @@ export type PageFilter<T, V = unknown> = {
 /** The filters of `UseDataTable`, one per field, each predicate typed by its own field's value. */
 export type PageFilters<T, F extends readonly unknown[]> = { [K in keyof F]: PageFilter<T, F[K]> }
 
+/** A group the page declares before it holds the rows (`group.heads`). */
+export type TableGroupHead = {
+  /** The value its rows group under: a date column's day as `2026-09-02`, else the column's words. */
+  value: string
+  /** How many rows the group has, loaded or not. */
+  count: number
+  /** The heading in words; default: the column's own heading once a row is loaded, else the value (a day as a date). */
+  label?: string
+}
+
 export type UseDataTable<
   T,
   F extends readonly unknown[] = readonly [],
@@ -632,6 +642,22 @@ export type UseDataTable<
      * every group while it narrows the rows, and a header click then does nothing.
      */
     startClosed?: boolean
+    /**
+     * The groups the page knows before it holds their rows, drawn in this order with their counts,
+     * with no rows too. A head's reduces, `summary` and tick wait until all its rows are loaded.
+     * The grouping is then fixed to `by` (no reader regroups rows that are not there), the table
+     * never pages, and it draws no column footer while rows are missing. A search or column filter
+     * reads loaded rows only, so while one narrows the table the heads are set aside.
+     *
+     * @example
+     * group: { by: 'day', startClosed: true, heads: days, onOpen: (day) => load(day) }
+     */
+    heads?: readonly TableGroupHead[]
+    /**
+     * A declared head is open: by a click, by `startClosed: false` or by the saved view. Called once
+     * per opening, after the table has rendered; load that group's rows and add them to `data`.
+     */
+    onOpen?: (value: string) => void
   }
   /**
    * Nested rows (client mode only, never with `group`): each row is drawn under the row

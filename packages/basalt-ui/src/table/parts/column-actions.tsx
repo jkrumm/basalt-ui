@@ -138,7 +138,7 @@ export function ColumnActionsMenu<T>({
   }
   const { request } = model.state
   const groupable = model.groupable(column)
-  const grouped = model.groupBy === column
+  const grouped = !model.groupFixed && model.groupBy === column
   const aggregates = model.aggregatesOf(column)
   const widened = model.resizable(column) && model.state.display.widths?.[column] !== undefined
   const touched =

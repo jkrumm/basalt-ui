@@ -17,7 +17,9 @@ import { Pressable } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
 import { TableCell, TableRow } from '../../ui/table'
 import { Absent, cellAttributes } from '../core/kinds-cells'
-import type { CellEnv } from '../core/kinds-spec'
+import { isDaySpec } from '../core/kinds-spec'
+import type { CellEnv, KindSpec } from '../core/kinds-spec'
+import type { CalendarDate, Format } from '../../core/format'
 import type { TableModel } from '../use-data-table'
 import { drawAggregate, useAggregateLabel } from './footer'
 import { footerValue } from './footer-model'
@@ -27,6 +29,13 @@ import { RowNumberCell } from './row-number'
 import { triState } from './tri-state-header'
 
 export type GroupItem<T> = Extract<BodyItem<T>, { type: 'group' }>
+
+/** A declared head's value in words while none of its rows are loaded: a day prints as a date. */
+export function headText<T>(spec: KindSpec<T> | undefined, value: string, format: Format): string {
+  return spec !== undefined && isDaySpec(spec) && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? format.date(value as CalendarDate)
+    : value
+}
 
 function Chevron({ open }: { open: boolean }): ReactElement {
   return (
@@ -75,8 +84,11 @@ export function GroupRow<T>({
   const columns = visibleColumns(model.specs, model.plan.columns)
   const offset = model.lead.cols + 1
   // Count, reduce and summary read every matching row of the group, not only this page.
-  const { members } = item
+  const { members, declared } = item
   const first = members[0]
+  const count = declared?.count ?? members.length
+  // A head without all its rows has no reduce, summary or tick: each would read a part as the whole.
+  const whole = members.length >= count
   const { selection } = model
   const ids = selection === undefined ? [] : members.map((row) => model.getRowId(row))
   const ticked = triState(ids.filter((id) => selection?.isSelected(id)).length, ids.length)
@@ -84,8 +96,12 @@ export function GroupRow<T>({
   // group does not share, so its heading is the group's value; a kind draws its own render.
   const ownWords = group?.spec.kind === 'cell'
   const drawn =
-    item.value === '' || first === undefined ? (
+    declared?.label !== undefined ? (
+      declared.label
+    ) : item.value === '' ? (
       <Absent />
+    ) : first === undefined ? (
+      headText(group?.spec, item.value, env.format)
     ) : ownWords ? (
       item.value
     ) : (
@@ -122,7 +138,8 @@ export function GroupRow<T>({
         <TableCell role="cell" aria-colindex={1} data-kind="tick">
           <span data-slot="table-select" className="flex items-center">
             <Checkbox
-              aria-label={t('table.selectGroup', item.value)}
+              aria-label={t('table.selectGroup', declared?.label ?? item.value)}
+              disabled={!whole}
               checked={ticked === 'all'}
               indeterminate={ticked === 'some'}
               onCheckedChange={() => selection.togglePage(ids)}
@@ -135,7 +152,7 @@ export function GroupRow<T>({
         if (index > 0 && index < span) return null
         const spans = index === 0 && span > 1
         const { numeric, className } = alignProps(spec)
-        const fn = model.aggregateOf(spec.id)
+        const fn = whole ? model.aggregateOf(spec.id) : undefined
         return (
           <TableCell
             key={spec.id}
@@ -170,10 +187,10 @@ export function GroupRow<T>({
                     data-slot="table-group-count"
                     className="shrink-0 font-normal text-muted-foreground"
                   >
-                    {t('table.groupRows', members.length)}
+                    {t('table.groupRows', count)}
                   </span>
                 </Pressable>
-                {group?.summary !== undefined && (
+                {group?.summary !== undefined && whole && (
                   <span
                     data-slot="table-group-summary"
                     className={cn(

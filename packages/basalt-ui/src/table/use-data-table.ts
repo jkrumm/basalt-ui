@@ -149,6 +149,10 @@ export type TableModel<T> = {
   setRowHeight(height: RowHeight | undefined): void
   /** The column the rows are grouped by, `null` for none (a server table never groups). */
   groupBy: string | null
+  /** Declared heads hold the grouping to their column. */
+  groupFixed: boolean
+  /** Declared heads count rows the table does not hold yet, so no column total is whole. */
+  partial: boolean
   /** How a row draws apart (`useDataTable`'s `rowState`); absent, every row is plain. */
   rowState: ((row: T) => RowState | undefined) | undefined
   /** The bar a row carries at its start edge (`useDataTable`'s `rowTone`); absent, no row has one. */
@@ -591,7 +595,9 @@ export function useDataTable<
   const cursored = server && 'cursor' in mode
   const asked = options.pager ?? (!server ? 'none' : cursored ? 'more' : 'pages')
   // `Load more` reads a cursor: without one the pages are the way to the rest.
-  const pager = nestedRows ? 'none' : asked === 'more' && !cursored ? 'pages' : asked
+  // Declared heads count rows the table does not hold: they fix the grouping and never page.
+  const headed = !server && !nestedRows && options.group?.heads !== undefined
+  const pager = nestedRows || headed ? 'none' : asked === 'more' && !cursored ? 'pages' : asked
   const paged = pager !== 'none' && !cursored
 
   // A fixed clock wins; otherwise the minute, floored so server and client agree, ticking once a minute.
@@ -656,7 +662,9 @@ export function useDataTable<
     if (selection.selection.kind === 'all-matching') selection.clear()
   })
 
-  const group = nestedRows ? undefined : groupOf(options.group, specs, server, display.groupBy)
+  const group = nestedRows
+    ? undefined
+    : groupOf(options.group, specs, server, headed ? undefined : display.groupBy)
   const groupSpec = group?.spec
   // A folded grouping draws its column in the group rows only, unless a reader showed or hid it.
   const folds =
@@ -717,7 +725,10 @@ export function useDataTable<
   // The number column fits the largest number it can print, as it prints it: every row of a client
   // table; the counted rows of a server one, else the rows it has loaded (a cursor table's Load more)
   // or reached by paging.
-  const loaded = shownData?.length ?? 0
+  const loaded = Math.max(
+    shownData?.length ?? 0,
+    headed ? (options.group?.heads?.reduce((sum, head) => sum + head.count, 0) ?? 0) : 0,
+  )
   const largest = server
     ? (serverCount ?? Math.max(loaded, request.page * request.pageSize))
     : loaded
@@ -795,6 +806,7 @@ export function useDataTable<
           ? (row: T) => groupSpec.text?.(row, format, now, zone) ?? ''
           : undefined
   const narrowed = request.q !== '' || request.filters.length > 0 || pageFilters.active
+  const heads = headed && !emptied ? options.group?.heads : undefined
   const items =
     options.nested !== undefined && nestedRows
       ? treeItems({
@@ -814,6 +826,7 @@ export function useDataTable<
           groupKey,
           options.group?.startClosed,
           narrowed,
+          heads,
         )
   const treeOf = (id: string): TreeInfo | undefined => {
     const item = items.find((entry) => entry.type === 'row' && entry.row.id === id)
@@ -835,7 +848,7 @@ export function useDataTable<
   const pageCause =
     pageFiltered || (pageFilters.active && !ownNarrowing) ? options.empty?.cause : undefined
   const empty: Empty | null =
-    settled && rows.length === 0
+    settled && rows.length === 0 && (heads === undefined || heads.length === 0 || narrowed)
       ? filtering
         ? {
             cause:
@@ -857,6 +870,19 @@ export function useDataTable<
   const phase = resolvePhase({
     phase: options.phase ?? (settled ? undefined : 'loading'),
     empty,
+  })
+
+  // Each opening of a declared head is reported once; a closed head reports again when it reopens.
+  const reported = useRef<ReadonlySet<string>>(new Set())
+  const showsRows = phase.tag === 'ready' || phase.tag === 'stale'
+  useEffect(() => {
+    if (heads === undefined || narrowed || !showsRows) return
+    const open = items.flatMap((item) =>
+      item.type === 'group' && item.declared !== undefined && !item.collapsed ? [item.value] : [],
+    )
+    const before = reported.current
+    reported.current = new Set(open)
+    for (const value of open) if (!before.has(value)) options.group?.onOpen?.(value)
   })
 
   const [leaveGuard] = useState(createLeaveGuard)
@@ -1176,9 +1202,16 @@ export function useDataTable<
       )
     },
     groupBy: group?.spec.id ?? null,
+    groupFixed: headed,
+    partial: items.some(
+      (item) =>
+        item.type === 'group' &&
+        item.declared !== undefined &&
+        item.members.length < item.declared.count,
+    ),
     groupable(id) {
       const spec = specById.get(id)
-      return !server && !nestedRows && spec !== undefined && groupableSpec(spec)
+      return !server && !nestedRows && !headed && spec !== undefined && groupableSpec(spec)
     },
     setGroupBy(id) {
       // The collapsed set names values of the old column: a new grouping starts over.
@@ -1448,8 +1481,15 @@ function groupOf<T>(
 function rowNumbers<T>(items: readonly BodyItem<T>[], offset: number): Map<string, number> {
   const numbers = new Map<string, number>()
   let at = offset
+  // A declared head's rows hold their numbers before they load.
+  let after: number | undefined
   for (const item of items) {
     if (item.type === 'group') {
+      at = after ?? at
+      after =
+        item.declared === undefined
+          ? undefined
+          : at + Math.max(item.declared.count, item.rows.length)
       if (item.collapsed) at += item.rows.length
       continue
     }

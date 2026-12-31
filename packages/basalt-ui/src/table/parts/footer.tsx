@@ -65,6 +65,7 @@ export function useAggregateLabel(): (fn: Aggregate | 'none') => string {
 
 /** Whether the table draws a footer row at all: a column with a reduce to show. */
 export function hasFooter<T>(model: TableModel<T>): boolean {
+  if (model.partial) return false
   if (!model.server) return model.specs.some((spec) => model.aggregateOf(spec.id) !== undefined)
   const { totals } = model
   if (totals === undefined) return false
