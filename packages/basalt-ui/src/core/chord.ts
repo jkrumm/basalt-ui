@@ -6,7 +6,8 @@
  * never load the hotkey library (only the shell loads it).
  *
  * A chord is `Mod+Shift+P`: modifiers `Mod` (the platform's command key), `Ctrl`, `Meta`, `Alt` and
- * `Shift` in any order, then one key. Named keys are `Enter`, `Space`, `Escape`, `Tab`, the arrows,
+ * `Shift` in any order, then one key. The plus key is written as itself at the end (`Mod++`) or
+ * `Plus`. Named keys are `Enter`, `Space`, `Escape`, `Tab`, the arrows,
  * `Backspace`, `Delete`, `Home`, `End`, `PageUp`, `PageDown` and `F1`..`F12`. A sequence is chords
  * separated by a space, pressed one after the other: `g n`, `Mod+K Mod+S`.
  */
@@ -67,11 +68,16 @@ export type Chord = {
   readonly key: string
 }
 
-const KEY_ALIASES: Readonly<Record<string, string>> = { esc: 'escape', space: ' ' }
+const KEY_ALIASES: Readonly<Record<string, string>> = { esc: 'escape', space: ' ', plus: '+' }
 
 /** Parses a chord string; throws on an empty chord, an unknown shape or a missing key. */
 export function parseChord(source: string): Chord {
-  const tokens = source.split('+').map((token) => token.trim())
+  // A last `+` that follows a joiner, or stands alone, is the key itself.
+  const tokens = source
+    .trim()
+    .replace(/(^|\+)(\s*)\+$/, '$1$2plus')
+    .split('+')
+    .map((token) => token.trim())
   const flags = { mod: false, ctrl: false, meta: false, alt: false, shift: false }
   let key: string | undefined
   for (const token of tokens) {
@@ -90,11 +96,14 @@ export function parseChord(source: string): Chord {
 
 /** Parses a chord or a sequence of chords (`g n`) into its steps; throws like `parseChord`. */
 export function parseChordSequence(source: string): Chord[] {
-  return source
-    .replace(/\s*\+\s*/g, '+')
-    .trim()
-    .split(/\s+/)
-    .map(parseChord)
+  return (
+    source
+      // Only a `+` between two parts joins them: `g +` stays two steps.
+      .replace(/(?<=[^\s+])\s*\+\s*(?=\S)/g, '+')
+      .trim()
+      .split(/\s+/)
+      .map(parseChord)
+  )
 }
 
 /** The canonical text of a chord: two spellings of one chord compare equal. */
@@ -242,7 +251,7 @@ export function positionHotkeys(chord: Chord): readonly PositionHotkey[] | undef
 export function chordAria(chord: Chord): string {
   const named = HOTKEY_NAMES[chord.key]
   const key =
-    named ??
+    (chord.key === '+' ? 'Plus' : named) ??
     (/^f\d{1,2}$/.test(chord.key) || chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
   const spell = (mod: 'Control' | 'Meta' | false): string =>
     [
