@@ -561,6 +561,10 @@ import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 
 The canonical URL is the page's path on `site` in `astro.config` (none without one); `canonical` overrides it.
 
+An author is a name or `{ name, url, type }`. The article's JSON-LD writes each one as a schema.org `Person`,
+unless it sets `type: 'Organization'` for an article signed by a company or a product:
+`authors={[{ name: 'RollHook', url: 'https://rollhook.com', type: 'Organization' }]}`.
+
 A page in several languages passes `alternates`, one entry per language and an `x-default`; each becomes a
 `<link rel="alternate" hreflang>` (a path resolves against `site`, none without one). List the page's own language
 too. Set the layout's `<html lang>` to the page's language: it picks the Han faces of a Chinese page and German

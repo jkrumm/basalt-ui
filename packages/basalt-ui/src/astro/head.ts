@@ -6,7 +6,14 @@
 import { deriveV3 } from '../tokens/derive'
 
 /** One author of an article: a name, or a name with the page that speaks for them. */
-export type SiteHeadAuthor = string | { name: string; url?: string }
+export type SiteHeadAuthor =
+  | string
+  | {
+      name: string
+      url?: string
+      /** The author's schema.org type in the article's JSON-LD. Default `'Person'`. */
+      type?: 'Person' | 'Organization'
+    }
 
 /** The social picture. `width` and `height` in pixels; `type` is read from the file's extension when left out. */
 type SiteHeadImage = { src: string; alt?: string; width?: number; height?: number; type?: string }
@@ -339,7 +346,7 @@ function articleJsonLd(
   image: string | null,
 ): Record<string, unknown> {
   const authors = (props.authors ?? []).map((a) => ({
-    '@type': 'Person',
+    '@type': typeof a === 'object' ? (a.type ?? 'Person') : 'Person',
     name: authorName(a),
     ...(typeof a === 'object' && a.url !== undefined && { url: a.url }),
   }))

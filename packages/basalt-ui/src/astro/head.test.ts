@@ -72,6 +72,26 @@ describe('siteHeadTags', () => {
     })
   })
 
+  it('writes each author as a Person unless it names an Organization', () => {
+    const tags = siteHeadTags(
+      {
+        ...base,
+        type: 'article',
+        authors: [
+          'Ada',
+          { name: 'Bo' },
+          { name: 'RollHook', url: 'https://rollhook.com', type: 'Organization' },
+        ],
+      },
+      page,
+    )
+    expect(tags.jsonLd[0]?.['author']).toEqual([
+      { '@type': 'Person', name: 'Ada' },
+      { '@type': 'Person', name: 'Bo' },
+      { '@type': 'Organization', name: 'RollHook', url: 'https://rollhook.com' },
+    ])
+  })
+
   it('keeps the article tags with no Article block when articleJsonLd is off', () => {
     const tags = siteHeadTags(
       { ...base, type: 'article', articleJsonLd: false, published: '2026-11-20', authors: ['Ada'] },
