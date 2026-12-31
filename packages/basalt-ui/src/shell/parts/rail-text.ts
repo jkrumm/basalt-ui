@@ -53,6 +53,22 @@ export function rowName(label: string, badge: NavBadge | null, format: Format): 
   return said === undefined ? label : `${label}, ${said}`
 }
 
+/** What a row's tip says under its name: the item's description and its own chord. */
+export function tipFacts(item: { readonly description?: string; readonly chord?: string }): {
+  description?: string
+  shortcut?: string
+} {
+  return {
+    ...(item.description !== undefined && { description: item.description }),
+    ...(item.chord !== undefined && { shortcut: item.chord }),
+  }
+}
+
+/** Whether a row has more to say than its name, so it takes a tip at any width. */
+export function hasTipFacts(item: Parameters<typeof tipFacts>[0]): boolean {
+  return Object.keys(tipFacts(item)).length > 0
+}
+
 /** The first two graphemes of a name: the icon an icon-less item falls back to, so `Orders` and `Overview` differ. */
 const segmenter =
   typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
