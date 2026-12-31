@@ -1,0 +1,5 @@
+/* The new-and-answer fixture's Tailwind entry: preflight like a consumer's. */
+@import '../../src/css/tailwind.css' source(none);
+@source './conversation-new-fixture.tsx';
+@source '../../src/ai';
+@source '../../src/ui/button.tsx';

@@ -18,7 +18,8 @@ import type { BasaltMessages } from './index'
  * a render that threw. The `ai.composer*` keys name the composer's controls, `ai.mentions` its
  * mention list, `ai.modelsSelected` the model picker's count footer, `ai.models` its trigger when several are chosen, and `ai.action*` the message
  * actions. `ai.conversationNew` is the button of a `Conversation` that leads down to what arrived
- * while the reader was higher up, and `ai.conversationLatest` names it when nothing did.
+ * while the reader was higher up, `ai.conversationLatest` names it when nothing did, and
+ * `ai.conversationNewLine` is the line before what is new where the app gives no `newLabel`.
  */
 export type AiMessages = Record<
   | 'ai.toolRunning'
@@ -59,6 +60,7 @@ export type AiMessages = Record<
   | 'ai.actionGood'
   | 'ai.actionBad'
   | 'ai.conversationLatest'
+  | 'ai.conversationNewLine'
   | 'ai.conversationTurns',
   string
 > &
@@ -120,6 +122,7 @@ export const ai = {
   'ai.actionGood': 'Good response',
   'ai.actionBad': 'Bad response',
   'ai.conversationLatest': 'Latest messages',
+  'ai.conversationNewLine': 'New',
   'ai.conversationTurns': 'Turns',
   'ai.conversationNew': (f, n) => `${f.number(n)} new`,
 } satisfies Partial<BasaltMessages>

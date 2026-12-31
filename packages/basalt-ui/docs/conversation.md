@@ -24,7 +24,7 @@ that stays across mounts, the router's saved scroll position overrides `defaultP
 ## Signature
 
 ```ts
-Conversation<T extends ConversationItem>({ "aria-label": label, items, children, streaming, isSend, scrollRestorationId, defaultPlace, linkedId, onPlaceChange, ruler, className, }: ConversationProps<T>): ReactElement
+Conversation<T extends ConversationItem>({ "aria-label": label, items, children, streaming, isSend, scrollRestorationId, defaultPlace, linkedId, newFrom, newLabel, answer, onPlaceChange, ruler, className, }: ConversationProps<T>): ReactElement
   aria-label: string
   items: readonly T[]  // The messages, oldest first
   children: (item: T, state: { streaming: boolean; }) => ReactNode  // Draws one message, usually a `Message`
@@ -33,6 +33,9 @@ Conversation<T extends ConversationItem>({ "aria-label": label, items, children,
   scrollRestorationId?: string  // The scroller's `data-scroll-restoration-id`
   defaultPlace?: ConversationPlace | null  // Where it opens: a kept place
   linkedId?: string  // A link to one message: it opens there, and goes there again whenever the id changes
+  newFrom?: string  // The first thing that is new: the `data-anchor` of an element inside a row
+  newLabel?: string  // What the line before `newFrom` says: "New since 09:05"
+  answer?: string  // The newest answer: the `data-anchor` of an element inside a row
   ruler?: ((item: T) => ConversationTick | null)  // A tick beside the conversation for each message this returns one for; a press goes to the message and the tick of the one being read is dark
   onPlaceChange?: ((place: ConversationPlace | null) => void)  // Where the reader stands, as he scrolls; `null` is at the end
   className?: string  // Layout only (`flex-1`, `max-h-96`): it needs a bounded height to scroll in

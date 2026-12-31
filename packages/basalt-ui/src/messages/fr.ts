@@ -596,6 +596,7 @@ export const fr: BasaltMessages = {
   'ai.actionRegenerate': 'Régénérer',
   'ai.actionGood': 'Bonne réponse',
   'ai.actionBad': 'Mauvaise réponse',
+  'ai.conversationNewLine': 'Nouveau',
   'ai.conversationLatest': 'Derniers messages',
   'ai.conversationTurns': 'Échanges',
   'ai.conversationNew': (f, n) => counted(f, n, 'nouveau', 'nouveaux'),

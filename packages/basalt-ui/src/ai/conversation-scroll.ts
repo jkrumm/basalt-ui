@@ -80,6 +80,39 @@ export const rowId = (row: Element): string => row.getAttribute(ROW_ID) ?? ''
 export const rowOf = (list: Element, id: string): Element | null =>
   list.querySelector(`:scope > [${ROW_ID}="${CSS.escape(id)}"]`)
 
+/** The element inside a row that an app named with `data-anchor`. */
+export const anchorOf = (list: Element, id: string): Element | null =>
+  list.querySelector(`[data-anchor="${CSS.escape(id)}"]`)
+
+/**
+ * The line a conversation draws before the first thing that is new. A plain node and not React's:
+ * it stands between elements the app rendered.
+ */
+export function newLine(): HTMLElement {
+  const line = document.createElement('div')
+  line.dataset['slot'] = 'ai-conversation-new'
+  line.setAttribute('role', 'separator')
+  line.className =
+    'flex shrink-0 items-center gap-2 py-1 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border'
+  return line
+}
+
+/** Stands `line` right before the element anchored `id`, or takes it away when there is none. */
+export function drawLine(
+  line: HTMLElement,
+  list: Element,
+  id: string | undefined,
+  label: string,
+): void {
+  const anchor = id === undefined ? null : anchorOf(list, id)
+  if (anchor === null) return line.remove()
+  if (line.textContent !== label) {
+    line.textContent = label
+    line.setAttribute('aria-label', label)
+  }
+  if (line.nextSibling !== anchor) anchor.before(line)
+}
+
 export const edgeOf = (scroller: Element): number => scroller.getBoundingClientRect().top
 
 export const gapOf = (scroller: Element): number =>
