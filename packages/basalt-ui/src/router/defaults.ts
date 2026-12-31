@@ -38,12 +38,23 @@ export type RouterDefaultOptions = {
   scrollRestoration: true
   /** Scroll regions the router resets and restores, marked `data-scroll-restoration-id`. */
   scrollToTopSelectors: string[]
-  /** `false` where the browser lacks `:active-view-transition-type()`: the router would crossfade the whole page. */
+  /**
+   * `false` where the browser lacks `:active-view-transition-type()` (the router would crossfade the whole
+   * page) and in a Tauri window on WebKit (each transition's snapshots stay in memory).
+   */
   defaultViewTransition: { types: (change: RouteChange) => string[] | false } | false
 }
 
 // A `Conversation` names its scroller too and holds its own place: the reset leaves it alone.
 const SELECTOR = '[data-scroll-restoration-id]:not([data-conversation-scroller])'
+
+/**
+ * A Tauri window on WebKit keeps the snapshots of every animated view transition, about 9 MiB per
+ * route change and never freed. Its other engines (CEF, WebView2) name `Chrome` in the user agent.
+ */
+function keepsTransitionSnapshots(): boolean {
+  return '__TAURI_INTERNALS__' in window && !/Chrome/.test(navigator.userAgent)
+}
 
 function supportsViewTransitionTypes(): boolean {
   if (typeof window === 'undefined') return false
@@ -114,9 +125,10 @@ export function routerDefaults(): {
       defaultStructuralSharing: true,
       scrollRestoration: true,
       scrollToTopSelectors: [SELECTOR],
-      defaultViewTransition: supportsViewTransitionTypes()
-        ? { types: (change) => routeTransitionTypes(change, router) }
-        : false,
+      defaultViewTransition:
+        supportsViewTransitionTypes() && !keepsTransitionSnapshots()
+          ? { types: (change) => routeTransitionTypes(change, router) }
+          : false,
     },
     link: RouterLinkAdapter,
     bind: (built) => {

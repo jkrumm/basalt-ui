@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A Tauri app on macOS no longer grows by about 9 MiB with every route change:  runs no route view transition in a Tauri window on WebKit.'
+time: 2026-12-31T15:46:17.046676+01:00
+custom:
+    Issues: "13797"
