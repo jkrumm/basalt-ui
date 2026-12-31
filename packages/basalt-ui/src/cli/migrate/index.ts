@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util'
 import { locateInstall } from '../install-root'
 import { profilesAt, readManifest } from '../manifest'
 
+import { ID_CHAR } from '../../vite/reach'
 import { findCommand, findFile, findText, takeCensus } from './census'
 import { BRIDGE_IMPORT, lostClasses } from './lost-classes'
 import type { ClassUse, LostClass } from './lost-classes'
@@ -213,11 +214,11 @@ function memberStillUsed(census: Census, key: string, member: string, kind: stri
     const text = census.text.get(file) ?? ''
     const at = escapeRe(local)
     if (!REMOVING_PROP.has(kind)) {
-      if (new RegExp(`(?<![\\w$])${at}\\.${name}(?![\\w$])`).test(text)) return true
+      if (new RegExp(`(?<!${ID_CHAR})${at}\\.${name}(?!${ID_CHAR})`, 'u').test(text)) return true
       continue
     }
-    const attribute = new RegExp(`(?<![\\w$:-])${name}(?![\\w$:-])`)
-    for (const tag of text.matchAll(new RegExp(`<${at}(?![\\w$])`, 'g'))) {
+    const attribute = new RegExp(`(?<!${ID_CHAR}|[:-])${name}(?!${ID_CHAR}|[:-])`, 'u')
+    for (const tag of text.matchAll(new RegExp(`<${at}(?!${ID_CHAR})`, 'gu'))) {
       if (attribute.test(tagAttributes(text, tag.index + tag[0].length))) return true
     }
   }

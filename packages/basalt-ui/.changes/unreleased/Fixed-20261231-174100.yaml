@@ -1,0 +1,5 @@
+kind: Fixed
+body: Names beyond ASCII, such as a default import called Café, are read whole by migrate and by the stylesheet's export walk.
+time: 2026-12-31T17:41:00+01:00
+custom:
+    Issues: "13887"

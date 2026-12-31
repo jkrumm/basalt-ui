@@ -1,0 +1,5 @@
+{
+  "by": 14,
+  "reason": "migrate reads non-ASCII identifiers: the census names its clause patterns on the shared identifier class",
+  "repo": "basalt-ui"
+}

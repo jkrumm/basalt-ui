@@ -41,6 +41,8 @@ const files: Record<string, string> = {
     'import { Bar } from "./bar.js";\nexport * from "./star.js";\nexport {\n  Bar as "b", // }\n  Bar as Baz, // see {x}\n  Bar\n};\n',
   'dist/quoted/bar.js': 'export const Bar = 1;\n',
   'dist/quoted/star.js': 'export const Real = 1;\n',
+  'dist/accent/index.js': 'export * from "./star.js";\nexport const cafeñ = 1;\n',
+  'dist/accent/star.js': 'export const cafe = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -51,6 +53,10 @@ const reached = (...imports: ModuleImport[]) =>
   reachedModules(root, imports).map((file) => relative(join(root, 'dist'), file))
 
 describe('statements', () => {
+  it('leaves out a type-only import whose name starts beyond ASCII', () => {
+    expect(statements("import type Ñame from 'basalt-ui/page'\n")).toEqual([])
+  })
+
   it('reads a multi-line import with comments in it, and leaves a type-only one out', () => {
     const text =
       "import type { BoxSlot } from 'basalt-ui'\nimport {\n  Facts, // the row\n  type Fact,\n  /* and */ Page as Frame,\n} from 'basalt-ui/page'\n"
@@ -245,6 +251,10 @@ describe('reachedModules', () => {
 
   it('reads no export from a comment inside a multi-line export list', () => {
     expect(reached({ specifier: 'basalt-ui/listing', names: ['Bar'] })).toEqual(['listing/bar.js'])
+  })
+
+  it('does not take a declaration of cafeñ for cafe', () => {
+    expect(reached({ specifier: 'basalt-ui/accent', names: ['cafe'] })).toEqual(['accent/star.js'])
   })
 
   it('matches a declared name with a $ in it, in a barrel that also star-re-exports', () => {
