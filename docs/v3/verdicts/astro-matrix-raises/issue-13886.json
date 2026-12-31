@@ -1,0 +1,7 @@
+{
+  "reason": "Shiki 4.8.2 (from 4.6.0) grows its core, regex engines and themes; apps on ^4.5.0 already resolve to it",
+  "by": {
+    "code-block.js": 6288,
+    "code-block.further": 6288
+  }
+}
