@@ -8,6 +8,7 @@ import { ALLOTMENT } from './allotment'
 import { VITE_DOC_PATH, renderViteDoc } from './doc'
 import { closureOf, packageGraph, requiredPeers, subpathOf } from './graph'
 import type { PackageGraph } from './graph'
+import { reachedModules } from './reach'
 
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 
@@ -71,10 +72,10 @@ describe('closure', () => {
       ['date-picker', ['popover']],
       ['popover', []],
     ]),
-    composites: new Map([['cards', ['card']]]),
+    subpaths: new Map([['cards', ['card']]]),
   }
 
-  it('follows declared edges, composite -> primitive and primitive -> sibling', () => {
+  it('follows declared edges, subpath -> primitive and primitive -> sibling', () => {
     expect(closureOf(['shell', 'ui/dialog'], graph)).toEqual({
       subpaths: ['.', 'page', 'router', 'shell', 'ui'],
       primitives: ['button', 'dialog'],
@@ -90,10 +91,10 @@ describe('closure', () => {
     expect(peers.has('react-day-picker')).toBe(false)
   })
 
-  it('reads composite -> primitive edges from this package, relative spelling included', () => {
+  it('reads subpath -> primitive edges from this package, relative spelling included', () => {
     const real = packageGraph(fileURLToPath(new URL('../..', import.meta.url)))
     // src/cards/stat-card.tsx imports '../ui/card'; src/ui/dialog.tsx imports './button'.
-    expect(real.composites.get('cards')).toContain('card')
+    expect(real.subpaths.get('cards')).toContain('card')
     expect(real.siblings.get('dialog')).toContain('button')
     expect(closureOf(['cards'], real).subpaths).toContain('ui')
     // An app whose only buttons are a remote pad's still gets Button's classes.
@@ -103,26 +104,24 @@ describe('closure', () => {
     expect(closureOf(['photos'], real).primitives).toContain('button')
   })
 
-  it('names every primitive a subpath imports, or an app gets the part and none of its classes', () => {
-    const real = packageGraph(fileURLToPath(new URL('../..', import.meta.url)))
+  it('names every primitive a subpath runs, or an app gets the part and none of its classes', () => {
+    const pkg = fileURLToPath(new URL('../..', import.meta.url))
+    const real = packageGraph(pkg)
     for (const key of Object.keys(ALLOTMENT.subpaths)) {
-      // `ui` is the primitives themselves; `.` is src/index.ts, over the shared core.
-      if (key === 'ui' || key === '.') continue
-      const imported = readdirSync(`${SRC}${key}`, { recursive: true, encoding: 'utf8' })
-        .filter((file) => /\.tsx?$/.test(file))
-        .filter((file) => !/\.(?:test|type-test|type-guard|cases|d)\.tsx?$/.test(file))
-        .flatMap((file) => [
-          ...readFileSync(`${SRC}${key}/${file}`, 'utf8').matchAll(
-            /['"](?:\.\.\/)+ui\/([a-z0-9-]+)['"]/g,
-          ),
-        ])
-        .map(([, name]) => name ?? '')
+      // `ui` is the primitives themselves.
+      if (key === 'ui') continue
+      const specifier = key === '.' ? 'basalt-ui' : `basalt-ui/${key}`
+      const run = reachedModules(pkg, [{ specifier, names: '*' }])
+        .map((file) => /\/ui\/([a-z0-9-]+)\.(?:tsx|js)$/.exec(file)?.[1] ?? '')
         .filter((name) => ALLOTMENT.primitives.includes(name))
-      expect(closureOf([key], real).primitives, key).toEqual(expect.arrayContaining(imported))
+      expect(closureOf([key], real).primitives, key).toEqual(expect.arrayContaining(run))
     }
     expect(closureOf(['form'], real).primitives).toEqual(
       expect.arrayContaining(['input', 'number-field', 'select', 'field', 'switch']),
     )
+    // Drawn by a `core` module, never imported by the folder itself.
+    expect(closureOf(['cards'], real).primitives).toContain('confirm-dialog')
+    expect(closureOf(['charts'], real).primitives).toContain('badge')
   })
 
   it('tracks only runtime subpaths', () => {

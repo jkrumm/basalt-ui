@@ -1,0 +1,5 @@
+kind: Fixed
+body: "The dev server and `basalt-ui lint` keep the classes of a primitive that a subpath draws through `core`, such as the confirm dialog of a card's action menu."
+time: 2026-12-31T07:06:28.57726+01:00
+custom:
+    Issues: "13639"

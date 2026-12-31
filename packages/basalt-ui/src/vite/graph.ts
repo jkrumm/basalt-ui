@@ -1,7 +1,7 @@
 /**
  * What an app reaches through `basalt-ui`: its own imports (a scan of the Vite root and of the workspace libraries it depends on, every run) and
- * the import graph of the INSTALLED package (which primitive imports which sibling, which composite
- * imports which primitive), read from the package files each run so it cannot go stale. The peer
+ * the import graph of the INSTALLED package (which primitives each primitive and each subpath runs,
+ * through `core` too), read from the package files each run so it cannot go stale. The peer
  * and subpath allotment is the generated `ALLOTMENT`; this module adds only what the files say.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
@@ -10,14 +10,11 @@ import { fileURLToPath } from 'node:url'
 
 import { ALLOTMENT } from './allotment'
 import { sheetsOf } from './installed-sheets'
+import { reachedModules } from './reach'
+import type { ParsedModules } from './reach'
 
 /** `basalt-ui`, `basalt-ui/cards`, `basalt-ui/ui/button`, quoted after `from`, `import` or `import(`. */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(basalt-ui(?:\/[\w./*-]+)?)\1/g
-/** A relative or published sibling import inside a primitive. */
-const SIBLING =
-  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(?:\.\/|basalt-ui\/ui\/)([a-z0-9-]+)(?:\.js)?\1/g
-/** A composite's primitive import: the published specifier, or a relative path into `ui/`. */
-const PRIMITIVE_SPEC = /(['"])(?:basalt-ui\/ui\/|(?:\.\.\/)+ui\/)([a-z0-9-]+)(?:\.js)?\1/g
 
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/
 /** Directories holding installed or built output, never source an app or its libraries import from. */
@@ -262,48 +259,38 @@ export function shippedPrimitives(pkgRoot: string): string[] {
 }
 
 export type PackageGraph = {
-  /** Primitive -> the sibling primitives its file imports. */
+  /** Primitive -> the other primitives its modules run. */
   siblings: Map<string, string[]>
-  /** Composite subpath -> the primitives its files import by specifier. */
-  composites: Map<string, string[]>
+  /** Runtime subpath (all but `ui`) -> the primitives its modules run. */
+  subpaths: Map<string, string[]>
 }
 
-function primitiveFile(pkgRoot: string, name: string): string | null {
-  for (const file of [
-    join(pkgRoot, 'src/ui', `${name}.tsx`),
-    join(pkgRoot, 'dist/ui', `${name}.js`),
-  ]) {
-    if (existsSync(file)) return file
-  }
-  return null
+const PRIMITIVE_FILE = /\/ui\/([a-z0-9-]+)\.(?:tsx|js)$/
+
+/** The primitives the modules behind `specifier` run, followed through `core` and every other folder. */
+function drawnBy(pkgRoot: string, specifier: string, read: ParsedModules): string[] {
+  const found = reachedModules(pkgRoot, [{ specifier, names: '*' }], read).flatMap((file) => {
+    const name = PRIMITIVE_FILE.exec(file.split(sep).join('/'))?.[1]
+    return name !== undefined && ALLOTMENT.primitives.includes(name) ? [name] : []
+  })
+  return [...new Set(found)].toSorted()
 }
 
-/** The installed package's import graph between primitives and from composites to primitives. */
+/** The installed package's import graph between primitives and from subpaths to primitives. */
 export function packageGraph(pkgRoot: string): PackageGraph {
-  const siblings = new Map<string, string[]>()
-  for (const name of shippedPrimitives(pkgRoot)) {
-    const file = primitiveFile(pkgRoot, name)
-    const text = file === null ? '' : readFileSync(file, 'utf8')
-    const found = new Set<string>()
-    for (const [, , sibling] of text.matchAll(SIBLING)) {
-      if (sibling !== undefined && sibling !== name && !sibling.endsWith('guard'))
-        found.add(sibling)
-    }
-    siblings.set(name, [...found].toSorted())
-  }
-  const allotted = new Set(ALLOTMENT.primitives)
-  const composites = new Map<string, string[]>()
-  for (const dir of ALLOTMENT.composites) {
-    const found = new Set<string>()
-    const src = join(pkgRoot, 'src', dir)
-    for (const file of walk(existsSync(src) ? src : join(pkgRoot, 'dist', dir), [], SKIP_DIRS)) {
-      for (const [, , name] of readFileSync(file, 'utf8').matchAll(PRIMITIVE_SPEC)) {
-        if (name !== undefined && allotted.has(name)) found.add(name)
-      }
-    }
-    composites.set(dir, [...found].toSorted())
-  }
-  return { siblings, composites }
+  const read: ParsedModules = new Map()
+  const siblings = new Map(
+    shippedPrimitives(pkgRoot).map((name) => [
+      name,
+      drawnBy(pkgRoot, `basalt-ui/ui/${name}`, read).filter((other) => other !== name),
+    ]),
+  )
+  const subpaths = new Map(
+    Object.keys(ALLOTMENT.subpaths)
+      .filter((key) => key !== 'ui')
+      .map((key) => [key, drawnBy(pkgRoot, key === '.' ? 'basalt-ui' : `basalt-ui/${key}`, read)]),
+  )
+  return { siblings, subpaths }
 }
 
 export type Closure = {
@@ -329,7 +316,7 @@ export function appImports(appRoot: string): {
   return { own, consumers, all: [...own, ...consumers.flatMap((c) => c.imports)] }
 }
 
-/** Everything the imported subpaths reach: declared edges, composite -> primitive, sibling imports. */
+/** Everything the imported subpaths reach: declared edges, subpath -> primitive, sibling imports. */
 export function closureOf(imports: readonly string[], graph: PackageGraph): Closure {
   const subpaths = new Set<string>()
   const primitives = new Set<string>()
@@ -345,7 +332,7 @@ export function closureOf(imports: readonly string[], graph: PackageGraph): Clos
     if (subpaths.has(key)) continue
     subpaths.add(key)
     queue.push(...(ALLOTMENT.subpaths[key]?.reaches ?? []))
-    queue.push(...(graph.composites.get(key) ?? []).map((p) => `ui/${p}`))
+    queue.push(...(graph.subpaths.get(key) ?? []).map((p) => `ui/${p}`))
   }
   return { subpaths: [...subpaths].toSorted(), primitives: [...primitives].toSorted() }
 }
