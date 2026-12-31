@@ -623,7 +623,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
     },
   ],
   "/v1/artifact-collections": ["CollectionList", { collections: [] }],
-  "/v1/issues": ["ReadIssueCards", { issues: [] }],
+  "/v1/issues": ["ReadIssueCards", { issues: [], total: 0, omitted: 0 }],
   "/v1/chain": ["ChainModel", { at: NOW, nodes: [], edges: [], blocking: {} }],
   "/v1/flow": [
     "FlowModel",
@@ -901,7 +901,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
   "/v1/faults": ["FaultsModel", { at: NOW, faults: [] }],
   "/v1/limits": ["LimitsView", { hours: 24, readAt: NOW, limits: [] }],
   "/v1/changes": ["ChangesView", { days: 7, readAt: NOW, changes: [] }],
-  "/v1/threads": ["ThreadsView", { threads: [], rest: [], used: [], newProducts: [], on: [] }],
+  "/v1/threads": ["ThreadsView", { threads: [], talks: 0, used: [], newProducts: [], on: [] }],
   "/v1/look-at": [
     "LookAtModel",
     {
