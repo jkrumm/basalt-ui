@@ -57,6 +57,8 @@ export const PART_VARS: readonly string[] = [
   '--basalt-rail-panel-w',
   '--basalt-rail-top',
   '--basalt-route-shift',
+  '--basalt-schedule-col',
+  '--basalt-schedule-week-min',
   '--basalt-scrollbar-thumb',
   '--basalt-scrollbar-thumb-hover',
   '--basalt-shell-aside-w',

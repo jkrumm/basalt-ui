@@ -19,6 +19,7 @@ import type {
   RefObject,
 } from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
+import { HIT_FINE } from '../common/hit-floor'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { DateStepper } from '../core/date-stepper'
 import { cn, vars } from '../core/cn'
@@ -162,6 +163,17 @@ const COMPACT_PX = 48
 /** A title line, a time line and a hairline of air: a shared-lane event from this height shows its time under the title. */
 const TWO_LINES_PX = 44
 const MONTH_ROWS = 3
+/** The air beside an event inside its lane, px: 2 on each side. */
+const LANE_AIR = 4
+/** The least a lane draws, px: the fine-pointer hit floor and the air beside it. */
+// One px of slack: the browser rounds a lane's share down, and an exact floor measures 23.98.
+const MIN_LANE_PX = HIT_FINE + LANE_AIR + 1
+/** The least a day column draws once a week holds lanes, px: its weekday and date head still fit. */
+const MIN_DAY_PX = 60
+/** The hour gutter's width, px (`w-14`). */
+const GUTTER_PX = 56
+/** Room for the body's reserved scrollbar, so the last lane is never under it: a native bar at most. */
+const SCROLLBAR_PX = 16
 /** Px above the first shown hour, so its gutter label is not cut by the scroller's top edge. */
 const LABEL_CLEAR = 12
 const NOW_TICK = 60_000
@@ -182,6 +194,9 @@ const TONE_FILL: Record<Tone, string> = {
 /** The base the tint sits on; `isolate` keeps the tint layer under the event's own text. */
 const FILL_BASE =
   'isolate bg-surface before:absolute before:inset-0 before:-z-1 before:rounded-ctrl before:content-[""]'
+
+/** A clipped line in a timed or all-day block is meant to be there, so `shot detect` skips it. */
+const CLIPPED = 'a narrow calendar block holds one line; the event is named in full'
 
 const TONE_DOT: Record<Tone, string> = {
   neutral: 'bg-faint',
@@ -611,10 +626,14 @@ function DayHead({
   day,
   today,
   locale,
+  className,
+  style,
 }: {
   day: CalendarDate
   today: CalendarDate
   locale: string
+  className: string
+  style: CSSProperties | undefined
 }): ReactElement {
   const at = utcDay(day)
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(at)
@@ -623,7 +642,11 @@ function DayHead({
     <div
       data-slot="schedule-day-head"
       {...(isToday && { 'aria-current': 'date' as const })}
-      className="flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 text-xs text-muted-foreground"
+      className={cn(
+        'flex h-12 flex-1 items-center justify-center gap-1.5 text-xs text-muted-foreground',
+        className,
+      )}
+      style={style}
     >
       <span>{weekday}</span>
       <span
@@ -697,6 +720,16 @@ function TimeGrid<E extends ScheduleEvent>({
   const anyAllDay = allDay.some((list) => list.length > 0)
   const shownOn = (day: CalendarDate): boolean => days.length === 1 || day === anchor
   const nowAt = zonedDay(now, timeZone)
+  const placedDays = days.map((d) => placeDay(events, d, timeZone, minMinutes))
+  // Overlapping events split their column: each column keeps the width its lanes need, so the busy
+  // days widen at the quiet ones' cost, and past the grid's own width it scrolls sideways.
+  const laneCounts = placedDays.map((list) => Math.max(1, ...list.map((p) => p.lanes)))
+  const packed = laneCounts.some((n) => n > 1)
+  // One px over the lanes: the column's left hairline.
+  const columnPx = laneCounts.map((n) => Math.max(MIN_DAY_PX, n * MIN_LANE_PX + 1))
+  const columnStyle = (i: number): CSSProperties | undefined =>
+    packed ? vars({ '--basalt-schedule-col': `${columnPx[i]}px` }) : undefined
+  const columnMin = packed ? 'min-w-(--basalt-schedule-col)' : 'min-w-0'
 
   // The first scroll only: after that the reader's own scroll is theirs. While the events load the
   // grid waits at its default hour, and moves to them once unless the reader moved it first.
@@ -744,133 +777,171 @@ function TimeGrid<E extends ScheduleEvent>({
   }, [ready, settled])
 
   return (
-    <div ref={root} data-slot="schedule-time-grid" className="flex min-h-0 flex-1 flex-col">
-      <div className="hidden border-b border-border @regular:flex" data-slot="schedule-head-row">
-        <div className="w-14 shrink-0" />
-        {days.map((d) => (
-          <DayHead key={d} day={d} today={today} locale={locale} />
-        ))}
-      </div>
-      {anyAllDay && (
-        <div
-          data-slot="schedule-all-day"
-          className={cn(
-            'flex border-b border-border',
-            allDayOn(events, anchor, timeZone).length === 0 &&
-              days.length > 1 &&
-              'hidden @regular:flex',
-          )}
-        >
-          <div className="flex w-14 shrink-0 items-center justify-end pr-2 text-xs text-muted-foreground">
-            {t('schedule.allDay')}
-          </div>
+    <div
+      ref={root}
+      data-slot="schedule-time-grid"
+      className="flex min-h-0 flex-1 flex-col overflow-x-auto"
+    >
+      <div
+        className={cn(
+          'flex min-h-0 flex-1 flex-col',
+          packed && '@regular:min-w-(--basalt-schedule-week-min)',
+        )}
+        style={
+          packed
+            ? vars({
+                '--basalt-schedule-week-min': `${columnPx.reduce((a, b) => a + b, GUTTER_PX + SCROLLBAR_PX)}px`,
+              })
+            : undefined
+        }
+      >
+        <div className="hidden border-b border-border @regular:flex" data-slot="schedule-head-row">
+          <div className="w-14 shrink-0" />
           {days.map((d, i) => (
-            <div
+            <DayHead
               key={d}
-              {...(shownOn(d) && { 'data-shown': '' })}
-              className="hidden min-w-0 flex-1 flex-col gap-0.5 border-l border-border p-0.5 data-shown:flex @regular:flex"
-            >
-              {(allDay[i] ?? []).map((e) => (
-                <EventTarget
-                  key={e.id}
-                  event={e}
-                  activate={activate}
-                  slot="schedule-event"
-                  label={`${e.title}, ${t('schedule.allDay')}`}
-                  className={cn(
-                    'relative flex h-6 min-w-0 items-center gap-1.5 rounded-ctrl px-2 text-xs text-foreground focus-ring pointer-coarse:h-11',
-                    blockSurface(e),
-                    dimmedClass(isPast(e, now)),
-                  )}
-                >
-                  <ToneDot tone={e.tone ?? 'neutral'} />
-                  <span className="truncate font-medium">{e.title}</span>
-                </EventTarget>
-              ))}
-            </div>
+              day={d}
+              today={today}
+              locale={locale}
+              className={columnMin}
+              style={columnStyle(i)}
+            />
           ))}
         </div>
-      )}
-      <ScrollArea aria-label={label} className="min-h-0 flex-1 focus-visible:-outline-offset-2">
-        <div className="flex" style={vars({ '--grid-h': `${height}px`, '--hour-h': `${rowPx}px` })}>
+        {anyAllDay && (
           <div
-            data-slot="schedule-gutter"
-            aria-hidden="true"
-            className="relative h-(--grid-h) w-14 shrink-0"
+            data-slot="schedule-all-day"
+            className={cn(
+              'flex border-b border-border',
+              allDayOn(events, anchor, timeZone).length === 0 &&
+                days.length > 1 &&
+                'hidden @regular:flex',
+            )}
           >
-            {hourList.slice(1).map((h) => (
-              <span
-                key={h}
-                className="absolute right-2 top-(--y) -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
-                style={vars({ '--y': `${(h - h0) * rowPx}px` })}
+            <div className="flex w-14 shrink-0 items-center justify-end pr-2 text-xs text-muted-foreground">
+              {t('schedule.allDay')}
+            </div>
+            {days.map((d, i) => (
+              <div
+                key={d}
+                {...(shownOn(d) && { 'data-shown': '' })}
+                className={cn(
+                  'hidden flex-1 flex-col gap-0.5 border-l border-border p-0.5 data-shown:flex @regular:flex',
+                  columnMin,
+                )}
+                style={columnStyle(i)}
               >
-                {hourText.format(Date.UTC(2026, 0, 1, h))}
-              </span>
+                {(allDay[i] ?? []).map((e) => (
+                  <EventTarget
+                    key={e.id}
+                    event={e}
+                    activate={activate}
+                    slot="schedule-event"
+                    label={`${e.title}, ${t('schedule.allDay')}`}
+                    className={cn(
+                      'relative flex h-6 min-w-0 items-center gap-1.5 rounded-ctrl px-2 text-xs text-foreground focus-ring pointer-coarse:h-11',
+                      blockSurface(e),
+                      dimmedClass(isPast(e, now)),
+                    )}
+                  >
+                    <ToneDot tone={e.tone ?? 'neutral'} />
+                    <span className="truncate font-medium" title={e.title} data-shot-cut={CLIPPED}>
+                      {e.title}
+                    </span>
+                  </EventTarget>
+                ))}
+              </div>
             ))}
           </div>
-          {days.map((day) => {
-            const placed = placeDay(events, day, timeZone, minMinutes)
-            const isToday = day === today
-            const nowY = px(nowAt.minutes - h0 * 60, rowPx)
-            return (
-              <div
-                key={day}
-                data-slot="schedule-day"
-                data-day={day}
-                {...(shownOn(day) && { 'data-shown': '' })}
-                {...(isToday && { 'data-today': '' })}
-                className="relative hidden h-(--grid-h) min-w-0 flex-1 border-l border-border data-shown:block @regular:block"
-              >
-                {hourList.map((h) =>
-                  onSlot === undefined ? (
+        )}
+        <ScrollArea aria-label={label} className="min-h-0 flex-1 focus-visible:-outline-offset-2">
+          <div
+            className="flex"
+            style={vars({ '--grid-h': `${height}px`, '--hour-h': `${rowPx}px` })}
+          >
+            <div
+              data-slot="schedule-gutter"
+              aria-hidden="true"
+              className="relative h-(--grid-h) w-14 shrink-0"
+            >
+              {hourList.slice(1).map((h) => (
+                <span
+                  key={h}
+                  className="absolute right-2 top-(--y) -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
+                  style={vars({ '--y': `${(h - h0) * rowPx}px` })}
+                >
+                  {hourText.format(Date.UTC(2026, 0, 1, h))}
+                </span>
+              ))}
+            </div>
+            {days.map((day, i) => {
+              const placed = placedDays[i] ?? []
+              const isToday = day === today
+              const nowY = px(nowAt.minutes - h0 * 60, rowPx)
+              return (
+                <div
+                  key={day}
+                  data-slot="schedule-day"
+                  data-day={day}
+                  {...(shownOn(day) && { 'data-shown': '' })}
+                  {...(isToday && { 'data-today': '' })}
+                  className={cn(
+                    'relative hidden h-(--grid-h) flex-1 border-l border-border data-shown:block @regular:block',
+                    columnMin,
+                  )}
+                  style={columnStyle(i)}
+                >
+                  {hourList.map((h) =>
+                    onSlot === undefined ? (
+                      <div
+                        key={h}
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0"
+                        style={vars({ '--y': `${(h - h0) * rowPx}px` })}
+                      />
+                    ) : (
+                      <button
+                        key={h}
+                        type="button"
+                        tabIndex={-1}
+                        data-slot="schedule-slot"
+                        aria-label={t('schedule.slot', zonedInstant(day, timeZone, h * 60))}
+                        className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0 hover:bg-accent"
+                        style={vars({ '--y': `${(h - h0) * rowPx}px` })}
+                        onClick={() => onSlot(zonedInstant(day, timeZone, h * 60))}
+                      />
+                    ),
+                  )}
+                  {placed.map((p) => (
+                    <TimedEvent
+                      key={p.event.id}
+                      placed={p}
+                      minPx={minPx}
+                      h0={h0}
+                      h1={h1}
+                      rowPx={rowPx}
+                      now={now}
+                      activate={activate}
+                      format={format}
+                    />
+                  ))}
+                  {isToday && nowY >= 0 && nowY <= height && (
                     <div
-                      key={h}
+                      data-slot="schedule-now"
+                      data-minute={Math.floor(nowAt.minutes)}
                       aria-hidden="true"
-                      className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0"
-                      style={vars({ '--y': `${(h - h0) * rowPx}px` })}
-                    />
-                  ) : (
-                    <button
-                      key={h}
-                      type="button"
-                      tabIndex={-1}
-                      data-slot="schedule-slot"
-                      aria-label={t('schedule.slot', zonedInstant(day, timeZone, h * 60))}
-                      className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0 hover:bg-accent"
-                      style={vars({ '--y': `${(h - h0) * rowPx}px` })}
-                      onClick={() => onSlot(zonedInstant(day, timeZone, h * 60))}
-                    />
-                  ),
-                )}
-                {placed.map((p) => (
-                  <TimedEvent
-                    key={p.event.id}
-                    placed={p}
-                    minPx={minPx}
-                    h0={h0}
-                    h1={h1}
-                    rowPx={rowPx}
-                    now={now}
-                    activate={activate}
-                    format={format}
-                  />
-                ))}
-                {isToday && nowY >= 0 && nowY <= height && (
-                  <div
-                    data-slot="schedule-now"
-                    data-minute={Math.floor(nowAt.minutes)}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-(--y) z-2 h-0.5 -translate-y-1/2 bg-foreground"
-                    style={vars({ '--y': `${nowY}px` })}
-                  >
-                    <span className="absolute -left-1.5 top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-foreground" />
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </ScrollArea>
+                      className="pointer-events-none absolute inset-x-0 top-(--y) z-2 h-0.5 -translate-y-1/2 bg-foreground"
+                      style={vars({ '--y': `${nowY}px` })}
+                    >
+                      <span className="absolute -left-1.5 top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-foreground" />
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   )
 }
@@ -920,7 +991,7 @@ function TimedEvent<E extends ScheduleEvent>({
         '--y': `${y}px`,
         '--h': `${h}px`,
         '--x': `calc(${(lane / lanes) * 100}% + 2px)`,
-        '--w': `calc(${100 / lanes}% - 4px)`,
+        '--w': `calc(${100 / lanes}% - ${LANE_AIR}px)`,
       })}
       className={cn(
         'absolute top-(--y) left-(--x) z-1 flex h-(--h) w-(--w) min-w-0 animate-enter-item overflow-hidden rounded-ctrl px-2 text-left text-foreground focus-ring',
@@ -935,6 +1006,8 @@ function TimedEvent<E extends ScheduleEvent>({
           <ToneDot tone={tone} />
         </span>
         <span
+          title={event.title}
+          data-shot-cut={CLIPPED}
           className={cn(
             'min-w-0 text-sm font-medium',
             // Clipped with an ellipsis, never run on: a title in a narrow lane stays inside its own box.
@@ -947,6 +1020,7 @@ function TimedEvent<E extends ScheduleEvent>({
       {/* A shared lane has no room beside the title: the time sits under it, once two lines fit. */}
       {(!shared || !compact) && (
         <span
+          data-shot-cut={CLIPPED}
           className={cn(
             'truncate text-xs text-muted-foreground tabular-nums',
             compact && 'shrink-0',

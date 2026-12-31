@@ -8,6 +8,7 @@
  * The page is the gallery story `cards-schedule` (`gallery.tsx`).
  */
 import { describe, expect, test } from 'vitest'
+import { finishMeasurement, measureAnchor } from '../../src/cli/shot/measure'
 import { expectNoHorizontalOverflow, openStory } from './page'
 import type { LayoutPage } from './page'
 import { PHONE } from './shared'
@@ -105,7 +106,19 @@ async function monthCells(page: LayoutPage) {
   )
 }
 
+/** A week grid narrowed as by an app's sidebar: seven even columns would leave four lanes 14 px each. */
+const NARROW: Viewport = { name: 'desktop 640', width: 640, height: 900 }
+
 describe('Schedule', () => {
+  test('a narrow week keeps every shared lane at the hit floor and marks its clipped lines', async () => {
+    const page = await open(NARROW)
+    const grid = '[data-slot="schedule-time-grid"]'
+    const read = finishMeasurement(await page.raw.$eval(grid, measureAnchor as never))
+    expect(read.small ?? []).toEqual([])
+    expect(read.cutText ?? []).toEqual([])
+    expect(read.controlOverlaps ?? []).toEqual([])
+  })
+
   describe(`${DESKTOP.name}, week`, () => {
     test('events that overlap in a day column stand side by side, inside the column', async () => {
       const page = await open(DESKTOP)
