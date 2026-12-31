@@ -22,7 +22,7 @@
 #   • one confirmation, on the number itself rather than on the intent;
 #   • follow-through to the registry, so a green exit means "on npm" rather than "the job finished";
 #   • first of all, a half release (release commit, no GitHub release) is finished instead of cutting a new one;
-#   • last, the bump Issues: one per 3.x app the release is relevant to (scripts/bump-issues.ts). `dry`
+#   • last, the bump Issues: one per 3.x app a migration entry of the release matches (scripts/bump-issues.ts). `dry`
 #     prints their verdicts and facts and files nothing.
 #
 # The whole release is this one run (docs/release.md). Before it stands in the merge line it refuses what it can

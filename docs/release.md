@@ -150,7 +150,8 @@ Whether a break may ship and how: `packages/basalt-ui/MAINTAINING.md` § Major l
 ## Bump Issues
 
 A step of `make release`, once npm serves the version: `scripts/bump-issues.ts` prints one line per app with the
-verdict and the reason, and files a factory Issue in each app the release has to reach at once.
+verdict and the reason, and files a factory Issue in each app a migration entry of the release matches. Its last line
+reads `<n> filed (migration), <m> left to the weekly bump`.
 
 - **Apps** are the repos under `~/SourceRoot` with any `package.json` on basalt-ui 3.x, read from the default branch on
   origin. This repo, the `basalt-trial-*` repos and 2.x pins are none: a 2.x app's move is a port.
@@ -158,10 +159,10 @@ verdict and the reason, and files a factory Issue in each app the release has to
   (a barrel is followed name by name; `import type` edges inside the package are not walked), changes `packages/basalt-ui/agent` (every app is relevant), adds a
   `migrations/` entry the app matches as `migrate` reads it, fixes an Issue the app cites in an `upstream:<id>` waiver, or fixes one of the app's own asks.
   A CLI-only change is none of these.
-- **At once**: an Issue is filed (`relevant:`) if this release's range holds an Issue the app filed, a migration entry it matches, or a fix for one of its `upstream:<id>` waivers. Its facts cover everything since the app's pin.
-- **Weekly**: if only changed imports or the agent layer match (`weekly:`), nothing is filed or amended. The factory's drift job catches up weekly, so a fix no app asked for reaches every app within a week.
+- **At once**: an Issue is filed (`relevant:`) only if a migration entry of this release's own range matches the app. Not since the app's pin: every later release would file again until the app had bumped. Its facts cover everything since the pin.
+- **Weekly**: every other relevant app (own ask, fixed waiver, changed imports, agent layer) prints `weekly:` with that reason, and nothing is filed or amended. The factory's drift job knows the asks and the waivers and files one basalt-ui bump per app and week. An app that needs a fix today bumps itself.
 - **Own asks** are the Issues fixed after the app's pin (from the changie fragments) that the app filed, read with `factory issue show`: the filer is `agent:<repo>` or a plan row `<repo>:…`, or the Issue stands in a `<repo>/…` plan. A session filer names a folder, not an app, and is not read. The bump Issue lists them by id and title, asks to use each or give a one-line reason, and adds an acceptance line for it. An Issue read that fails is a `FAIL` line for that app.
-- **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release amends it. Its facts
+- **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release that matches too amends it. Its facts
   name the version, the matched items, the migration rows and waivers since the app's pin, and the steps. Each `migrate`
   command is written out whole (`--from`, `--profile`, the directory it runs in; never a package of another major). The filing key
   is `basalt-bump-<repo>-<version>`, so a rerun files nothing twice. Sync and doctor are requested only when the app has a tracked `.basalt/manifest.json`.

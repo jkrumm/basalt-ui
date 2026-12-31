@@ -10,10 +10,11 @@
  *   - fixes an Issue the app itself filed, newer than its pin (its bump Issue asks to use each or say why not).
  * An app is a repo under the source root with a package.json on basalt-ui 3.x, read from its default branch on origin
  * (never the working tree); this repo and the `basalt-trial-*` ones are none, and a 2.x package is a port, not a bump.
- * Filed at once: the range holds an Issue the app filed, a migration entry it matches or an `upstream:<id>` waiver it
- * fixes. An app matched only by changed imports or the agent layer prints as `weekly` and gets nothing filed.
- * A repo has at most one open bump Issue: a later release amends it. The facts cover the app's pinned version to the
- * release, so a release the app skipped is not lost.
+ * Filed at once: only when a migration entry of this release's own range matches the app (not one since its pin: every
+ * later release would file again). Every other relevant app prints as `weekly` with its reason and gets nothing filed
+ * or amended: the factory's drift job files one bump per app and week. An app that needs a fix today bumps itself.
+ * A repo has at most one open bump Issue: a later release that matches too amends it. The facts cover the app's pinned
+ * version to the release, so a release the app skipped is not lost.
  *
  * Usage: `bun scripts/bump-issues.ts --from v3.2.0 --to v3.3.0 [--dry-run] [--version <x.y.z>] [--root <dir>]`.
  * `--version` names the release when `--to` is not its tag (the preview of `make release-dry`). Exit 1 when a repo
@@ -103,8 +104,8 @@ export type Verdict = {
   pin: string
   /** The matched items of this release; none means not relevant. */
   matched: string[]
-  /** Only changed imports or the agent layer matched: the weekly bump carries it, nothing is filed. */
-  weekly?: true
+  /** Why the weekly bump carries it: no migration entry of this range matches, so nothing is filed. */
+  weekly?: string
   /** The line's reason when nothing matched. */
   reason: string
   facts?: Facts
@@ -526,10 +527,15 @@ function match(app: App, shipped: Shipped, release: Release, asks: readonly Ask[
   )
   const fixed =
     asks.length > 0 ? [`fixes its own asks: ${list(asks.map(({ id }) => `issue_${id}`))}`] : []
-  // An ask fixed before this range was news to the release that fixed it.
-  const askedNow = asks.some(({ id }) => newerThan(release.fixes.get(id) as string, release.from))
+  const waiverIds = new Set(waivers.map((line) => /upstream:(\d+)/.exec(line)?.[1]))
   return {
-    atOnce: askedNow || migrations.length > 0 || waivers.length > 0,
+    atOnce: migrations.length > 0,
+    weeklyReason: [
+      ...asks.map(({ id }) => `own ask issue_${id}`),
+      ...[...waiverIds].map((id) => `waiver ${id}`),
+      ...(imports.length > 0 ? ['imports'] : []),
+      ...(agent.length > 0 ? ['agent layer'] : []),
+    ].join(', '),
     all: [
       ...imports.map((i) => i.full),
       ...agent,
@@ -699,7 +705,7 @@ export function judge(
             spawnSync('git', ['rev-parse', '--verify', '--quiet', tag], { cwd: options.repo })
               .status === 0
           const found = behind ? match(app, shipped, release(app.pin, tag), asks) : now
-          if (!now.atOnce) verdict.weekly = true
+          if (!now.atOnce) verdict.weekly = now.weeklyReason
           const facts = (detail: Detail): Facts =>
             factsFor(app, behind ? app.pin : from, version, found, detail)
           verdict.facts = facts('full')
@@ -807,13 +813,16 @@ export function run(
   print(
     `bump Issues for basalt-ui ${version} (${options.from}..${options.to})${options.dryRun ? ', dry run: nothing is filed' : ''}`,
   )
+  let filed = 0
+  let weekly = 0
   for (const v of verdicts) {
     if (v.facts === undefined || v.signal === undefined) {
       print(`${v.repo} (pins ${v.pin}): not relevant: ${v.reason}`)
       continue
     }
-    if (v.weekly) {
-      print(`${v.repo} (pins ${v.pin}): weekly: ${v.matched.join('; ')}`)
+    if (v.weekly !== undefined) {
+      weekly += 1
+      print(`${v.repo} (pins ${v.pin}): weekly: ${v.weekly}`)
       continue
     }
     print(`${v.repo} (pins ${v.pin}): relevant: ${v.matched.join('; ')}`)
@@ -821,10 +830,12 @@ export function run(
       print(JSON.stringify(v.facts, null, 2))
       print(`signal text: ${v.signal.length} of ${SIGNAL_LIMIT} characters`)
       if (v.signal !== factsText(v.facts)) print(v.signal)
+      filed += 1
       continue
     }
     try {
       print(`  ${fileBump(factory, v.repo, version, { facts: v.facts, signal: v.signal })}`)
+      filed += 1
     } catch (error) {
       const rerun =
         error instanceof Dropped
@@ -835,6 +846,7 @@ export function run(
   }
   if (verdicts.length === 0) print('no 3.x app found')
   for (const line of failed) print(`FAIL ${line}`)
+  print(`${filed} filed (migration), ${weekly} left to the weekly bump`)
   return failed.length === 0
 }
 
