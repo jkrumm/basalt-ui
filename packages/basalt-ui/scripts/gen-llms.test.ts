@@ -163,6 +163,11 @@ describe('valueSignature', () => {
     expect(out).toContain('name')
   })
 
+  test('a long flat map prints one key per line, so two added keys never share a line', () => {
+    const out = sig(`export const v = { ${keys(40)} } as const`)
+    expect(out.split('\n').slice(1)).toEqual(Array.from({ length: 40 }, (_, i) => `  k${i},`))
+  })
+
   test('nested groups get their own line; no empty leaves line', () => {
     const out = sig(
       `export const v = { ${Array.from({ length: 40 }, (_, i) => `group${i}: { a: 1, b: 2 }`).join(', ')} } as const`,

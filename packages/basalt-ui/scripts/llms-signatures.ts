@@ -246,9 +246,11 @@ export function valueSignature(
   if (flat.length <= MAX_LINE) return flat
   const groups = entries.filter(({ t }) => membersOf(checker, t).length > 0)
   const leaves = entries.filter((e) => !groups.includes(e)).map((e) => e.key)
+  // One leaf per line, comma on each: a message pack's keys are flat, and on one line every two
+  // branches that each add a key conflict in the generated docs.
   return [
     `${name}: { full key list below }`,
-    ...(leaves.length > 0 ? [`  ${leaves.join(', ')}`] : []),
+    ...leaves.map((key) => `  ${key},`),
     ...groups.map(({ key, t }) => `  ${key}: ${keyTree(checker, t, node, 1)}`),
   ].join('\n')
 }
