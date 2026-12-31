@@ -124,6 +124,22 @@ describe('judge', () => {
     expect(report(found).summary).toContain('`tip`')
   })
 
+  it.each<[string, string[] | null]>([
+    ['the lockfile', ['bun.lock']],
+    ["the package's source", ['packages/basalt-ui/src/css/tokens.css']],
+    ['more files than GitHub lists', null],
+  ])('judges a push behind the tip itself when it changes %s', (_, files) => {
+    const behind = (over: Partial<ProvenPorts> = {}) =>
+      verdict({
+        tip: () => 'tip',
+        // the push changes `files`, the tip on top of it a module no part but its own reaches
+        change: (base) => change(base === 'before' ? files : ['apps/playground/src/a.ts']),
+        ...over,
+      })
+    expect(behind({ pullsOf: () => [] }).stands).toBe(false)
+    expect(behind()).toMatchObject({ stands: true, pull: 7 })
+  })
+
   it('judges a commit that is the tip as before', () => {
     expect(verdict({ tip: () => 'sha' })).toMatchObject({ stands: true, pull: 7, run: { id: 2 } })
     expect(
@@ -691,6 +707,13 @@ describe('the workflow', () => {
 
   const jobText = (name: string): string =>
     workflow.split(/^  (?=[a-z]+:$)/m).find((text) => text.startsWith(`${name}:\n`)) ?? ''
+
+  it('checks out what the judge imports', () => {
+    const script = readFileSync(join(import.meta.dir, 'ci-proven.ts'), 'utf8')
+    const imported = [...script.matchAll(/from '\.\/([\w-]+)(?:\.ts)?'$/gm)].map((m) => m[1])
+    expect(imported).not.toHaveLength(0)
+    for (const name of imported) expect(jobText('proven')).toContain(`scripts/${name}.ts\n`)
+  })
 
   it('marks a push that stood on a pull request run, by the step a dispatch reads', () => {
     expect(jobText('proven')).toContain(
