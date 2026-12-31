@@ -6,7 +6,9 @@
 # the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path.
-# Usage: tauri-scaffold-check.sh <wry|cef> [--workspace]
+# Usage: tauri-scaffold-check.sh <wry|cef> [--workspace|--headless|--window]
+# --headless runs everything that opens no window (the whole check bar the window check and memory-visits.sh), so it may
+# run in the factory's sandbox on another Mac; --window builds the scaffold and runs those two alone, on a logged-in Mac.
 # TAURI_LOCK_WAIT_S (600) bounds the wait for another run's lock: exit 75, which is no test failure, names the holders.
 # --workspace scaffolds the app in apps/desktop of a Cargo and Bun workspace, then checks that cargo metadata
 # lists the crate there and that "tauri build --no-bundle" leaves its binary in the workspace's target/.
@@ -15,21 +17,39 @@ set -euo pipefail
 runtime="${1:-}"
 case "$runtime" in
   wry | cef) ;;
-  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace]" >&2; exit 2 ;;
+  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace|--headless|--window]" >&2; exit 2 ;;
 esac
-shape="${2:-}"
-case "$shape" in
-  '' | --workspace) ;;
-  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace]" >&2; exit 2 ;;
+shape=""
+part=all
+case "${2:-}" in
+  '') ;;
+  --workspace) shape="$2" ;;
+  --headless) part=headless ;;
+  --window) part=window ;;
+  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace|--headless|--window]" >&2; exit 2 ;;
 esac
+# A factory step off its caller's host (natively on another Mac, in a sandbox) has a fresh HOME and TMPDIR for each run
+# and writes no /tmp: what is kept between runs, the cargo registry and the Playwright browsers included, goes into the
+# project's cache there.
+kept_root="${TMPDIR:-/tmp}"
+lock=/tmp/basalt-tauri-check.lock
+limit_gib=5
+if [[ -n "${FACTORY_STEP_CWD:-}" && -n "${XDG_CACHE_HOME:-}" ]]; then
+  kept_root="$XDG_CACHE_HOME"
+  lock="$XDG_CACHE_HOME/basalt-tauri-check.lock"
+  # The factory empties that whole cache over 5 GiB, the registries and browsers with it: the target leaves them room.
+  limit_gib=3
+  export CARGO_HOME="$XDG_CACHE_HOME/cargo" PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/playwright"
+fi
 export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null || { echo "tauri-scaffold-check: cargo not found (install rustup)" >&2; exit 1; }
 
 pkg="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-work="$(mktemp -d)"
+# A template, or macOS's mktemp ignores TMPDIR.
+work="$(mktemp -d "${TMPDIR:-/tmp}/basalt-tauri.XXXXXX")"
 if [[ -n "${KEEP:-}" ]]; then echo "tauri-scaffold-check: keeping $work"; else trap 'rm -rf "$work"' EXIT; fi
 # Kept between runs: a cold dependency build takes minutes and the CEF download is large.
-kept="${TMPDIR:-/tmp}/basalt-tauri-check/$runtime"
+kept="$kept_root/basalt-tauri-check/$runtime"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$kept}"
 # Nothing here is debugged and only the generated crate changes between runs: debuginfo and incremental state are most of
 # what a kept target weighs.
@@ -106,7 +126,6 @@ bun x tsc -b
 # One run at a time on a host, from the first cargo call to the end: all runs share the target dir, the crate name and the
 # app's single-instance socket. The lock goes with fd 9 when the script ends. The wait is bounded: a holder that never ends
 # would hold every run, so exit 75 names the holders instead. A child that can outlive this script closes fd 9 (`9>&-`).
-lock=/tmp/basalt-tauri-check.lock
 exec 9>"$lock"
 # Each process with the lock file open, except this script: pid, age and command.
 lock_holders() {
@@ -140,7 +159,6 @@ cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p app
 
 # A new dependency or toolchain version leaves its artifacts beside the old ones: a kept directory over the limit is
 # cleared when the run ends, and the next one builds cold. A CARGO_TARGET_DIR of the caller's is never touched.
-limit_gib=5
 finish() {
   if [[ -d "$kept" ]] && (($(du -sk "$kept" | cut -f1) > limit_gib * 1024 * 1024)); then
     echo "tauri-scaffold-check: clearing $kept, over ${limit_gib} GiB" >&2
@@ -207,10 +225,12 @@ check_crate() {
   cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
   cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 }
-check_crate
-# The release overlay must compile too: its `plugins` values reach generate_context!.
-TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
-  cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+if [[ "$part" != window ]]; then
+  check_crate
+  # The release overlay must compile too: its `plugins` values reach generate_context!.
+  TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
+    cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+fi
 if [[ "$shape" == --workspace ]]; then
   name="$(awk -F'"' '/^name = /{print $2; exit}' src-tauri/Cargo.toml)"
   meta="$(cargo metadata --no-deps --format-version 1 --manifest-path "$root/Cargo.toml")"
@@ -218,12 +238,14 @@ if [[ "$shape" == --workspace ]]; then
   (unset CARGO_TARGET_DIR; bun x tauri build --debug --no-bundle)
   [[ -x "$root/target/debug/$name" ]] || { echo "tauri-scaffold-check: no binary at $root/target/debug/$name" >&2; exit 1; }
 fi
-if [[ "$runtime" == wry ]]; then
+if [[ "$runtime" == wry && "$part" != window ]]; then
   bun x playwright install chromium >/dev/null
   bun x playwright test e2e/tauri.spec.ts 9>&-
   # The screen-state lab: one state, then every state into lab/out/ (the browser is installed above).
   make state S=home 9>&-
   make ui-states 9>&-
+fi
+if [[ "$runtime" == wry && "$part" != headless ]]; then
   window_check 9>&-
   bash src-tauri/memory-visits.sh 9>&-
 fi
@@ -231,7 +253,7 @@ fi
 # The default starter, last: it has the same crate name, so its build takes over the binary in the target dir.
 # A copy of the first app (frontend built) whose shell `init` writes again without --native.
 # Not with --workspace: that app's node_modules are hoisted to the workspace root, so a copy of it has none.
-if [[ -z "$shape" ]]; then
+if [[ -z "$shape" && "$part" != window ]]; then
   started=$SECONDS
   cp -R "$app" "$work/default"
   cd "$work/default"
@@ -241,4 +263,4 @@ if [[ -z "$shape" ]]; then
   check_crate
   echo "tauri-scaffold-check: default starter ok, $((SECONDS - started)) s"
 fi
-echo "tauri-scaffold-check: $runtime ok"
+echo "tauri-scaffold-check: $runtime ${part} ok"
