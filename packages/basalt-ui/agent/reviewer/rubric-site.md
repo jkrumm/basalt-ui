@@ -75,7 +75,7 @@ P0 and P1 fail the component; P2 and P3 are noted on their line and do not.
 - **P2** degraded but legible: a banned phrase in a secondary label.
 - **P3** polish: a measured value a rounding off a step, a one-word wording slip.
 
-The reviewer writes no score: `basalt-ui shot detect` computes the reading from the counts, 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor. It is a reading, never a gate.
+The reviewer writes no score. `basalt-ui shot detect` computes none either: the verdict is the counts by rank.
 
 ## Diff mode
 
@@ -112,4 +112,4 @@ Write the same result as `last.json` in the shot out dir, whether or not a subag
   "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "stop": <bool>, "stopReason": <string or null> }
 ```
 
-It lists every finding, the five printed or not; a `fixed` finding stays in it until its key returns. It carries no score: `basalt-ui shot detect` computes the reading from the counts.
+It lists every finding, the five printed or not; a `fixed` finding stays in it until its key returns. It carries no score.

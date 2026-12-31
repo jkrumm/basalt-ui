@@ -113,6 +113,17 @@ export function manifestViewports(cwd: string): ViewportSpec[] {
   return specs.map(([, spec]) => spec as ViewportSpec)
 }
 
+/** The `words` numbers of the manifest at or above `cwd`; a manifest that fails to parse is said, never read as none. */
+function manifestWords(
+  cwd: string,
+  log: (line: string) => void,
+): Record<string, number> | undefined {
+  const { read } = manifestAbove(cwd)
+  if (read && 'error' in read)
+    log(`[shot] manifest not read, its word numbers are not held: ${read.error}`)
+  return read && 'manifest' in read ? read.manifest.words : undefined
+}
+
 /**
  * The named states `.basalt/manifest.json` declares at or above `cwd`; none when it declares none or
  * there is no manifest. A manifest that fails to parse is refused, so a bad state is never dropped silently.
@@ -372,6 +383,7 @@ export async function shot(
       rmSync(outDir, { recursive: true, force: true })
       throw error
     })
+    const wordBudgets = manifestWords(cwd, log)
     const metrics: ShotMetrics = {
       version: 1,
       generatedAt: now.toISOString(),
@@ -381,6 +393,7 @@ export async function shot(
       schemes: [...SCHEMES],
       states: args.states,
       ...(args.pairs && { pairs: args.pairs }),
+      ...(wordBudgets && { wordBudgets }),
       ...(args.site === true && { rubric: 'content' as const }),
       ...result,
     }

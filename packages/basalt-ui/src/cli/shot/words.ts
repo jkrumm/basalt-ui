@@ -1,4 +1,4 @@
-import type { PageWords } from './types'
+import type { ListDensity, PageDensity, PageWords } from './types'
 
 /** The tagged pictures of a page: a figure whose words do not count, and whose box is measured apart from the text. */
 export const PICTURE =
@@ -103,4 +103,183 @@ export function readWordsInPage({
     sections,
     picture: { area, textArea, ratio: textArea ? Math.round((area / textArea) * 100) / 100 : 0 },
   }
+}
+
+/**
+ * Runs in the page, at rest and unscrolled, on an app's page: the words inside main in the first window
+ * (buttons and headings included, the shell's header and rail not), and per list the texts its rows
+ * repeat and the names it cuts. A list is a row list, an event list, the rail's lists, a table or a
+ * `ul`/`ol`; the rail counts.
+ */
+export function readDensityInPage(): PageDensity {
+  const WORD = /[\p{L}\p{N}]/u
+  const TIME =
+    /(\bago\b|\d{1,2}:\d{2}|^(in|for|since|until) \d|\b\d+ ?(s|m|h|d|w|min|mins|sec|hours?|days?|weeks?|months?|years?)\b|^(today|yesterday|tomorrow)\b|\b\d{1,2}\.? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}\b)/i
+  const NOT_SAID =
+    'time, [data-basalt-figure], [data-slot="row-list-value"], [data-slot="row-list-place"]'
+  const tidy = (text: string): string => text.replace(/\s+/g, ' ').trim()
+  const seen = (el: Element): boolean => {
+    if (el.closest('[aria-hidden="true"], [data-shot-exclude], script, style, noscript'))
+      return false
+    const style = getComputedStyle(el)
+    if (style.visibility !== 'visible') return false
+    if (style.display !== 'contents' && !el.checkVisibility({ opacityProperty: true })) return false
+    // A screen reader's text sits in a 1 px box that clips it.
+    for (let at: Element | null = el; at; at = at.parentElement)
+      if (
+        at.clientWidth === 1 &&
+        at.clientHeight === 1 &&
+        getComputedStyle(at).overflow !== 'visible'
+      )
+        return false
+    return true
+  }
+  const textNodes = (root: Node): Text[] => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const nodes: Text[] = []
+    for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null)
+      if (WORD.test(node.data) && node.parentElement && seen(node.parentElement)) nodes.push(node)
+    return nodes
+  }
+
+  // The part of the window an element's text can show in: the window, less what its ancestors clip.
+  const shown = (el: Element): { left: number; top: number; right: number; bottom: number } => {
+    const box = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }
+    for (let at: Element | null = el; at && at !== document.body; at = at.parentElement) {
+      const { overflowX, overflowY, display } = getComputedStyle(at)
+      if (display === 'contents' || display === 'inline') continue
+      const r = at.getBoundingClientRect()
+      if (overflowX !== 'visible') {
+        box.left = Math.max(box.left, r.left)
+        box.right = Math.min(box.right, r.right)
+      }
+      if (overflowY !== 'visible') {
+        box.top = Math.max(box.top, r.top)
+        box.bottom = Math.min(box.bottom, r.bottom)
+      }
+    }
+    return box
+  }
+  const main = document.querySelector('[data-slot="shell-main"]') ?? document.querySelector('main')
+  const chrome = '[data-slot="shell-header"], [data-slot="shell-rail"], [data-slot="shell-column"]'
+  const range = document.createRange()
+  let words = 0
+  for (const node of textNodes(main ?? document.body)) {
+    const at = node.parentElement as Element
+    if (at.closest(chrome) || (!main && at.closest('nav, body > header'))) continue
+    const clip = shown(at)
+    for (const match of node.data.matchAll(/\S+/g)) {
+      if (!WORD.test(match[0])) continue
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      const box = range.getClientRects()[0]
+      if (!box || box.width <= 0) continue
+      const x = box.left + box.width / 2
+      const y = box.top + box.height / 2
+      if (x >= clip.left && x <= clip.right && y >= clip.top && y <= clip.bottom) words++
+    }
+  }
+
+  const KINDS: { list: string; row: string }[] = [
+    { list: '[data-slot="row-list"]', row: '[data-slot="row-list-row"]' },
+    { list: '[data-slot="event-list"]', row: '[data-slot="event-list-row"]' },
+    {
+      list: '[data-slot="shell-rail-list"]',
+      row: '[data-slot="shell-rail-list-row"], [data-slot="shell-rail-list-head"]',
+    },
+    { list: '[data-slot="shell-rail"]', row: '[data-slot="shell-rail-row"]' },
+    {
+      list: 'table, [role="table"], [role="grid"], [role="treegrid"]',
+      row: 'tbody tr, [role="row"]',
+    },
+    { list: 'ul, ol, [role="list"]', row: ':scope > li' },
+  ]
+  const taken = new Set<Element>()
+  const found: { list: Element; rows: Element[] }[] = []
+  for (const kind of KINDS)
+    for (const list of Array.from(document.querySelectorAll(kind.list))) {
+      // A `ul` inside a list already read is that list's own build.
+      if (
+        kind.row === ':scope > li' &&
+        Array.from(taken).some((t) => t.contains(list) || list.contains(t))
+      )
+        continue
+      const rows = Array.from(list.querySelectorAll(kind.row)).filter(
+        (row) =>
+          !taken.has(row) &&
+          !row.closest('thead') &&
+          !row.querySelector('[role="columnheader"]') &&
+          !row.hasAttribute('data-skeleton') &&
+          seen(row),
+      )
+      if (rows.length === 0) continue
+      for (const row of rows) taken.add(row)
+      found.push({ list, rows })
+    }
+
+  const isCut = (el: Element): boolean => {
+    const style = getComputedStyle(el)
+    if (style.overflowX === 'visible' && style.overflowY === 'visible') return false
+    if (style.webkitLineClamp && style.webkitLineClamp !== 'none')
+      return el.scrollHeight > el.clientHeight + 1
+    return (
+      el.clientWidth > 1 && el.scrollWidth > el.clientWidth && style.textOverflow === 'ellipsis'
+    )
+  }
+  // What a hover gives on the name or anything around it up to the row. A disabled rich tip gives nothing.
+  const HOVER =
+    '[title]:not([title=""]), [data-slot="tooltip-trigger"], [aria-describedby], [data-slot="rich-tooltip"]:not([data-disabled])'
+  const NAMED =
+    '[data-slot="row-list-label"], [data-slot="event-list-line"], [data-slot="entity-title"], [role="rowheader"]'
+  const lists: ListDensity[] = found.map(({ list, rows }) => {
+    const repeated = new Map<string, number>()
+    const names: string[] = []
+    const bare: string[] = []
+    let cut = 0
+    for (const row of rows) {
+      const texts = new Map<Element, string>()
+      for (const node of textNodes(row)) {
+        const at = node.parentElement as Element
+        texts.set(at, (texts.get(at) ?? '') + node.data)
+      }
+      const said = new Set<string>()
+      for (const [at, text] of texts) {
+        if (at.closest(NOT_SAID)) continue
+        for (const part of text.split('·').map(tidy))
+          if (part.split(' ').filter((w) => /\p{L}/u.test(w)).length >= 2 && !TIME.test(part))
+            said.add(part)
+      }
+      for (const text of said) repeated.set(text, (repeated.get(text) ?? 0) + 1)
+      const hint = row.querySelector(NAMED)
+      const first = Array.from(texts.keys()).find(
+        (at) => (!hint || hint.contains(at)) && !at.closest(NOT_SAID),
+      )
+      if (!first) continue
+      let at: Element | null = first
+      while (at && at !== row && !isCut(at)) at = at.parentElement
+      if (!at || !isCut(at)) continue
+      cut++
+      const name = tidy(at.textContent ?? '')
+      names.push(name)
+      const hover = first.closest(HOVER)
+      // On the name, inside the row, or wrapped right around it (a rail row's rich tip).
+      if (!hover || !(row.contains(hover) || hover === row.parentElement)) bare.push(name)
+    }
+    const labelled = list.closest('[aria-label]') ?? list.querySelector('[aria-label]')
+    return {
+      list:
+        list.getAttribute('aria-label') ||
+        labelled?.getAttribute('aria-label') ||
+        list.getAttribute('data-slot') ||
+        list.tagName.toLowerCase(),
+      rows: rows.length,
+      repeated: Array.from(repeated)
+        .filter(([, n]) => n > 1)
+        .map(([text, n]) => ({ text, rows: n })),
+      cut,
+      bare: bare.slice(0, 5),
+      names: names.slice(0, 5),
+    }
+  })
+  return { words, lists }
 }

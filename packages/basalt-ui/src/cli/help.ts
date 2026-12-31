@@ -228,18 +228,21 @@ export const USAGE =
   '  40 % or more (a site round has neither size cap nor empty region, and no radius step inside a padding of at least the radius), overlap, two controls\n  ' +
   'covering each other, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors, a picture over text, text or a picture running out of its tile (a\n  surface that does not clip, with nothing placed absolutely between), and an anchor that moves more than 2 px (left, top or width) between the two routes of a\n  metrics.json pairs entry (craft-6/box-moved, P2). Contrast is not read: axe owns it.\n' +
+  "  On an app page it also notes how much the page says (P2): over the route's number of words in main in the\n" +
+  '  first window at 1800x1200 (manifest words: {"/route": n}, 450 when unnamed; density/words), one text of\n' +
+  "  two or more words on over a third of a list's rows and five at least (density/same-words), and over a fifth\n" +
+  "  of a list's names cut or a cut name no hover gives (density/cut-names, the rail included).\n" +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +
-  '  no score, no detect.json; with --out the facts join that round. --lint needs --out.\n' +
-  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json. The reviewer result needs its P1 count; its score is optional (without one the line says findings).\n" +
+  '  no detect.json; with --out the facts join that round. --lint needs --out.\n' +
+  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json. The reviewer result needs its P1 count.\n" +
   '  Exit codes: 0 clean (P2/P3 findings are listed, not failing), 2 a P0 or P1 finding, 1 scan failure (missing\n' +
   '  or unreadable metrics.json, lint file or last.json, or detect.json or the page plan cannot be written).\n' +
   '    P0  fails: broken or unreadable: an error shot; no anchors\n' +
   '    P1  fails: a rubric item fails (off-scale value, font sizes, empty region, nested radius, overlap, control overlap, picture over text, leaves tile, hit floor, document overflow, an ignored state, lint error)\n' +
-  '    P2  noted, not failing: degraded: a lint warning, a box that moved between paired states (box-moved)\n' +
+  '    P2  noted, not failing: degraded: a lint warning, a box that moved between paired states (box-moved), words, repeated words, cut names\n' +
   '    P3  noted, not failing: polish: an off-scale value within 1 px of a step\n' +
-  '  score = 100 - (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3). A score can go below 0. No anchor\n' +
-  '  measured: "nothing measured", no score.\n' +
+  '  The result is the count per severity, with no score. No anchor measured: "nothing measured".\n' +
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`. So is an anchor with no data-phase of its own that is gone because\n' +

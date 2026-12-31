@@ -10,15 +10,16 @@ export type RoundVerdict = {
   /** ISO time of the detect run; the line keeps its date. */
   at: string
   outName: string
-  detect: { score: number | null; counts: { P0: number; P1: number } }
-  /** The reviewer's `last.json`; absent when no reviewer ran. Its score is absent when it wrote findings only. */
-  reviewer?: { score?: number | undefined; counts: { P1: number }; degraded: boolean } | undefined
+  detect: { counts: { P0: number; P1: number; P2: number; P3: number } }
+  /** The reviewer's `last.json`; absent when no reviewer ran. */
+  reviewer?: { counts: { P1: number }; degraded: boolean } | undefined
 }
 
 export function verdictLine({ at, outName, detect, reviewer }: RoundVerdict): string {
-  const measured = `detect ${detect.score ?? 'none'} (P0 ${detect.counts.P0}, P1 ${detect.counts.P1})`
+  const { P0, P1, P2, P3 } = detect.counts
+  const measured = `detect P0 ${P0}, P1 ${P1}, P2 ${P2}, P3 ${P3}`
   const reviewed = reviewer
-    ? `reviewer ${reviewer.degraded ? 'inline ' : ''}${reviewer.score ?? 'findings'} (P1 ${reviewer.counts.P1})`
+    ? `reviewer ${reviewer.degraded ? 'inline ' : ''}P1 ${reviewer.counts.P1}`
     : 'reviewer not run'
   return `- ${at.slice(0, 10)} ${outName}: ${measured}; ${reviewed}`
 }
