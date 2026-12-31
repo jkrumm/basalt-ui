@@ -63,7 +63,7 @@ const alphaOf = (percent: number): number => Number((percent / 100).toFixed(4))
 /**
  * The alpha mixes of a derive: every table pair that is a `color-mix` over `transparent` in both
  * schemes, so a role is exported by what it is, then the status tints, which the table holds as one
- * share (`tint-pct`) over the status colors.
+ * share (`tint-pct`) over the status colors, and `neutral-tint`.
  */
 function mixRoles(derived: DerivedV3, opaque: readonly OpaqueRole[]): Role[] {
   const byName = new Map(opaque.map((role) => [role.name, role]))
@@ -89,7 +89,10 @@ function mixRoles(derived: DerivedV3, opaque: readonly OpaqueRole[]): Role[] {
       light: { hex: light, alpha: alphaOf(derived.tint.light) },
       dark: { hex: dark, alpha: alphaOf(derived.tint.dark) },
     }))
-  return [...mixes, ...tints]
+  // A neutral status has no ink to tint: its wash is the `selected` mix, as the kit's neutral badge paints it.
+  const selected = mixes.find((role) => role.name === 'selected')
+  if (selected === undefined) throw new Error("dtcg: the table holds no 'selected' mix")
+  return [...mixes, ...tints, { ...selected, family: 'status', name: 'neutral-tint' }]
 }
 
 function colorRoles(derived: DerivedV3): Role[] {
