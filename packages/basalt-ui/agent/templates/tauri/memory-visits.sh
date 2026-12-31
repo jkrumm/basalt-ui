@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Memory over route visits in the real app: a debug build walks its routes 30 times (APP_TOUR, see
-# src/main.rs) and this reads `footprint` of the app and its WebKit processes after visit 5 and after
+# src/lib.rs) and this reads `footprint` of the app and its WebKit processes after visit 5 and after
 # visit 30. Fails above LIMIT_MIB (100) of growth. Needs a logged-in Mac: it opens a window, so no CI step.
 set -euo pipefail
 
@@ -15,7 +15,8 @@ while [[ "$dir" != / ]]; do
 done
 export PATH="$HOME/.cargo/bin:$PATH"
 
-tauri build --debug --no-bundle
+# The dev identity, so it runs beside an open release app.
+tauri build --debug --no-bundle --config src-tauri/tauri.dev.conf.json
 name="$(sed -n 's/^name = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -1)"
 target="$(cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 --no-deps |
   sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')"

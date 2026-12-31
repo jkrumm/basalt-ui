@@ -2,7 +2,9 @@
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, adds a second route
 # with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo fmt --check`,
 # `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium) and memory-visits.sh,
-# which opens the app's window: a logged-in Mac. Needs Rust; cef needs cmake and ninja and downloads
+# which opens the app's window: a logged-in Mac. A second scaffold without --native, the default starter, gets
+# the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
+# it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path.
 # Usage: tauri-scaffold-check.sh <wry|cef> [--workspace]
 # --workspace scaffolds the app in apps/desktop of a Cargo and Bun workspace, then checks that cargo metadata
@@ -116,10 +118,14 @@ trap finish EXIT
 
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
-# The generated crate is rustfmt-clean as it ships: a template that drifts from rustfmt fails here.
-cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
-cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+# The crate of the scaffold in the current directory. It is rustfmt-clean as it ships: a template that drifts
+# from rustfmt fails here.
+check_crate() {
+  cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+  cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
+  cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+}
+check_crate
 # The release overlay must compile too: its `plugins` values reach generate_context!.
 TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
   cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
@@ -137,5 +143,19 @@ if [[ "$runtime" == wry ]]; then
   make state S=home
   make ui-states
   bash src-tauri/memory-visits.sh
+fi
+
+# The default starter, last: it has the same crate name, so its build takes over the binary in the target dir.
+# A copy of the first app (frontend built) whose shell `init` writes again without --native.
+# Not with --workspace: that app's node_modules are hoisted to the workspace root, so a copy of it has none.
+if [[ -z "$shape" ]]; then
+  started=$SECONDS
+  cp -R "$app" "$work/default"
+  cd "$work/default"
+  rm -rf src-tauri
+  bun x basalt-ui init --profile app --root src --tauri >"$work/init-default.log" 2>&1 || true
+  [[ -f src-tauri/Cargo.toml ]] || { cat "$work/init-default.log" >&2; exit 1; }
+  check_crate
+  echo "tauri-scaffold-check: default starter ok, $((SECONDS - started)) s"
 fi
 echo "tauri-scaffold-check: $runtime ok"

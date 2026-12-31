@@ -31,9 +31,12 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['build.rs.tpl', 'build.rs'],
   ['permissions-default.toml.tpl', 'permissions/default.toml'],
   ['main.rs.tpl', 'src/main.rs'],
+  ['lib.rs.tpl', 'src/lib.rs'],
   ['error.rs.tpl', 'src/error.rs'],
   ['tauri.release.conf.json.tpl', 'tauri.release.conf.json'],
   ['tauri.cef.conf.json.tpl', 'tauri.cef.conf.json'],
+  ['tauri.dev.conf.json.tpl', 'tauri.dev.conf.json'],
+  ['dev.sh.tpl', 'dev.sh'],
   ['entitlements.plist.tpl', 'entitlements.plist'],
   ['capability.json.tpl', 'capabilities/default.json'],
   ['gitignore.tpl', '.gitignore'],
@@ -109,7 +112,7 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
   ]
   const none = [
     'The new desktop shell starts with no native command of its own. To add one, write it with `#[tauri::command]`,',
-    'return the error type from `src/error.rs`, and register it with `invoke_handler` in `src/main.rs`. Single instance',
+    'return the error type from `src/error.rs`, and register it with `invoke_handler` in `src/lib.rs`. Single instance',
     '(a second launch focuses the first) and the panic log work without any command.',
   ]
   return {
@@ -141,9 +144,9 @@ const LAB: readonly (readonly [template: string, path: string])[] = [
 const CEF = '--features cef --config src-tauri/tauri.cef.conf.json -- --no-default-features'
 
 const SCRIPTS: Readonly<Record<string, string>> = {
-  'tauri:dev': 'tauri dev',
+  'tauri:dev': 'bash src-tauri/dev.sh',
   'tauri:build': 'tauri build',
-  'tauri:dev:cef': `tauri dev ${CEF}`,
+  'tauri:dev:cef': `bash src-tauri/dev.sh ${CEF}`,
   'tauri:build:cef': `tauri build ${CEF}`,
 }
 
@@ -430,8 +433,9 @@ export function placeTauri(ctx: Ctx): void {
   const manager = packageManager(ctx.root)
   // Bun runs lab/run.ts as it is; any other app gets tsx from npx, which every package manager's project has.
   const run = manager === 'bun' ? 'bun' : 'npx --yes tsx'
-  const port = `${manager === 'npm' ? '-- ' : ''}--port 5173 --strictPort`
-  const chosen = NATIVE.filter((name) => ctx.args.native?.includes(name))
+  // npm passes a script its flags only after `--`.
+  const dev = `${manager} run dev${manager === 'npm' ? ' --' : ''}`
+  const chosen = NATIVE.filter((native) => ctx.args.native?.includes(native))
   const plan = planJoin(app.dir, chosen)
   if (!ownsTauri(ctx)) {
     say(`${rel}: already there, kept as it is`)
@@ -440,11 +444,14 @@ export function placeTauri(ctx: Ctx): void {
     return
   }
   if (plan !== null && 'problem' in plan) return void ctx.problems.push(plan.problem)
+  const name = slug(appName(app.dir))
   const values: Readonly<Record<string, string>> = {
     ...nativeValues(chosen),
     '__WORKSPACE__\n': workspaceBlock(plan),
-    __NAME__: slug(appName(app.dir)),
-    __DEV__: `${manager} run dev ${port}`,
+    __NAME__: name,
+    __LIB__: `${name.replaceAll('-', '_')}_lib`,
+    __DEV__: `${dev} --port 5173 --strictPort`,
+    __RUN_DEV__: dev,
     __BUILD__: `${manager} run build`,
     __RUN__: run,
   }

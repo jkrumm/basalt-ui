@@ -1,6 +1,7 @@
 /** `init --tauri`: what it writes, that a second run changes nothing, and where it is refused. */
 import { afterEach, describe, expect, it } from 'bun:test'
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -28,10 +29,10 @@ function put(dir: string, path: string, content: string): void {
 
 const read = (dir: string, path: string): string => readFileSync(join(dir, path), 'utf8')
 
-/** A Rust source without `main.rs`'s test module, whose probe command no app ships. */
+/** A Rust source without `lib.rs`'s test module, whose probe command no app ships. */
 function shipped(dir: string, file: string): string {
   const source = read(dir, `src-tauri/src/${file}`)
-  return file === 'main.rs' ? (source.split('#[cfg(test)]')[0] ?? '') : source
+  return file === 'lib.rs' ? (source.split('#[cfg(test)]')[0] ?? '') : source
 }
 
 function app(files: Record<string, string> = {}): string {
@@ -269,7 +270,10 @@ describe('init --tauri', () => {
       'build.rs',
       'permissions/default.toml',
       'src/main.rs',
+      'src/lib.rs',
       'src/error.rs',
+      'tauri.dev.conf.json',
+      'dev.sh',
       'tauri.release.conf.json',
       'tauri.conf.json',
       'tauri.cef.conf.json',
@@ -358,9 +362,9 @@ describe('init --tauri', () => {
       expect(spec).toContain(check)
     }
     expect(read(dir, 'src-tauri/memory-visits.sh')).toContain('APP_TOUR=30')
-    expect(read(dir, 'src-tauri/src/main.rs')).toContain('APP_TOUR')
+    expect(read(dir, 'src-tauri/src/lib.rs')).toContain('APP_TOUR')
     // A walk that stayed on one route reads as no growth, so the script fails on it.
-    expect(read(dir, 'src-tauri/src/main.rs')).toContain('changed no route')
+    expect(read(dir, 'src-tauri/src/lib.rs')).toContain('changed no route')
     expect(read(dir, 'src-tauri/memory-visits.sh')).toContain('changed no route')
 
     const own = app({ 'e2e/tauri.spec.ts': '// mine\n' })
@@ -371,12 +375,16 @@ describe('init --tauri', () => {
   it('writes no command, no `unsafe` and no macOS crate by default', async () => {
     const dir = app()
     await runInit(ARGS, dir)
-    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual(['error.rs', 'main.rs'])
-    for (const file of ['error.rs', 'main.rs']) {
+    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual([
+      'error.rs',
+      'lib.rs',
+      'main.rs',
+    ])
+    for (const file of ['error.rs', 'lib.rs', 'main.rs']) {
       expect(read(dir, `src-tauri/src/${file}`)).not.toMatch(/\bunsafe\b|__[A-Z_]+__/)
     }
-    expect(shipped(dir, 'main.rs')).not.toContain('invoke_handler')
-    expect(read(dir, 'src-tauri/Cargo.toml')).not.toMatch(/target_os|__[A-Z_]+__/)
+    expect(shipped(dir, 'lib.rs')).not.toContain('invoke_handler')
+    expect(read(dir, 'src-tauri/Cargo.toml')).not.toMatch(/target_os = "macos"|__[A-Z_]+__/)
     const readme = read(dir, 'src-tauri/README.md')
     expect(readme).not.toMatch(/keychain_get|quicklook_thumbnail|__[A-Z_]+__/)
   })
@@ -387,12 +395,13 @@ describe('init --tauri', () => {
     expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual([
       'error.rs',
       'keychain.rs',
+      'lib.rs',
       'main.rs',
     ])
-    const main = read(dir, 'src-tauri/src/main.rs')
-    expect(main).toContain('mod keychain;')
-    expect(main).toContain('keychain::keychain_get,')
-    expect(main).not.toMatch(/quicklook|share::/)
+    const lib = read(dir, 'src-tauri/src/lib.rs')
+    expect(lib).toContain('mod keychain;')
+    expect(lib).toContain('keychain::keychain_get,')
+    expect(lib).not.toMatch(/quicklook|share::/)
     const cargo = read(dir, 'src-tauri/Cargo.toml')
     expect(cargo).toContain('security-framework')
     expect(cargo).not.toContain('objc2')
@@ -427,8 +436,8 @@ describe('init --tauri', () => {
       expect.arrayContaining(['share', 'keychain_get', 'quicklook_thumbnail']),
     )
     for (const [, , returns] of commands) expect(returns).toMatch(/^Result<.+, Error>$/)
-    const main = read(dir, 'src-tauri/src/main.rs')
-    expect(main.indexOf('.plugin(tauri_plugin_single_instance')).toBe(main.indexOf('.plugin('))
+    const lib = read(dir, 'src-tauri/src/lib.rs')
+    expect(lib.indexOf('.plugin(tauri_plugin_single_instance')).toBe(lib.indexOf('.plugin('))
     const release = JSON.parse(read(dir, 'src-tauri/tauri.release.conf.json'))
     expect(release.plugins.updater.endpoints[0]).toContain('<your-domain>')
     expect(JSON.parse(read(dir, 'src-tauri/tauri.conf.json')).plugins).toBeUndefined()
@@ -478,6 +487,73 @@ describe('init --tauri', () => {
     expect(read(dir, 'Makefile')).toBe('check:\n\ttrue\n')
     expect(existsSync(join(dir, 'lab/states/home.ts'))).toBe(true)
     expect(log).toContain('to do: add the targets `state`')
+  })
+
+  it('writes a library entry a mobile build can link, its desktop plugins apart', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const lib = read(dir, 'src-tauri/src/lib.rs')
+    expect(lib).toContain('#[cfg_attr(mobile, tauri::mobile_entry_point)]\npub fn run()')
+    expect(read(dir, 'src-tauri/src/main.rs')).toContain('desk_app_lib::run();')
+    const cargo = read(dir, 'src-tauri/Cargo.toml')
+    expect(cargo).toContain('name = "desk_app_lib"\ncrate-type = ["staticlib", "cdylib", "rlib"]')
+    const desktop = cargo.split(
+      `[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]`,
+    )
+    expect(desktop).toHaveLength(2)
+    for (const plugin of ['tauri-plugin-single-instance', 'tauri-plugin-updater']) {
+      expect(desktop[0]).not.toContain(plugin)
+      expect(desktop[1]).toContain(plugin)
+    }
+  })
+
+  it('gives a dev run its own identity and, on APP_DEV_PORT, its own port', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const release = JSON.parse(read(dir, 'src-tauri/tauri.conf.json'))
+    const dev = JSON.parse(read(dir, 'src-tauri/tauri.dev.conf.json'))
+    expect(dev.identifier).toBe('com.example.desk-app.dev')
+    expect(dev.identifier).not.toBe(release.identifier)
+    expect(dev.productName).toBe('desk-app Dev')
+    const scripts = JSON.parse(read(dir, 'package.json')).scripts
+    expect(scripts['tauri:dev']).toBe('bash src-tauri/dev.sh')
+    expect(scripts['tauri:dev:cef']).toStartWith('bash src-tauri/dev.sh --features cef ')
+    expect(read(dir, 'src-tauri/dev.sh')).not.toMatch(/__[A-Z_]+__/)
+    expect(read(dir, 'src-tauri/memory-visits.sh')).toContain(
+      '--config src-tauri/tauri.dev.conf.json',
+    )
+
+    // A stand-in CLI that prints what it got, one argument a line.
+    put(dir, 'node_modules/.bin/tauri', '#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    chmodSync(join(dir, 'node_modules/.bin/tauri'), 0o755)
+    const run = (env: Record<string, string>): string[] => {
+      const result = Bun.spawnSync(['bash', join(dir, 'src-tauri/dev.sh'), '--verbose'], {
+        env: { HOME: dir, PATH: '/usr/bin:/bin', ...env },
+      })
+      expect(result.exitCode).toBe(0)
+      return result.stdout.toString().trimEnd().split('\n')
+    }
+    const usual = run({})
+    expect(usual.slice(0, 4)).toEqual([
+      'dev',
+      '--config',
+      'src-tauri/tauri.dev.conf.json',
+      '--config',
+    ])
+    expect(usual.at(-1)).toBe('--verbose')
+    expect(JSON.parse(usual[4] ?? '')).toEqual({
+      build: {
+        devUrl: 'http://localhost:5173',
+        beforeDevCommand: 'bun run dev --port 5173 --strictPort',
+      },
+    })
+    expect(JSON.parse(run({ APP_DEV_PORT: '5199' })[4] ?? '')).toEqual({
+      identifier: 'com.example.desk-app.dev.5199',
+      build: {
+        devUrl: 'http://localhost:5199',
+        beforeDevCommand: 'bun run dev --port 5199 --strictPort',
+      },
+    })
   })
 
   it('changes nothing on a second run', async () => {
