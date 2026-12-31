@@ -31,7 +31,8 @@ const SCHEMES = ['light', 'dark'] as const
 function newest(dir: string): number {
   let latest = 0
   for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (entry.isFile()) latest = Math.max(latest, statSync(join(entry.parentPath, entry.name)).mtimeMs)
+    if (entry.isFile())
+      latest = Math.max(latest, statSync(join(entry.parentPath, entry.name)).mtimeMs)
   }
   return latest
 }
@@ -45,7 +46,8 @@ function ensureBuilt(): void {
 }
 
 const [mode, only] = process.argv.slice(2)
-const names = mode === 'all' ? Object.keys(states) : mode === 'state' && only !== undefined ? [only] : null
+const names =
+  mode === 'all' ? Object.keys(states) : mode === 'state' && only !== undefined ? [only] : null
 if (names === null) {
   console.error('usage: lab/run.ts state <name> | all, or make state S=<name> and make ui-states')
   process.exit(2)
@@ -70,7 +72,9 @@ try {
   for (const name of names) {
     for (const { size, scheme } of combos) {
       const picture =
-        mode === 'all' ? name + '-' + size.width + 'x' + size.height + '-' + scheme + '.png' : name + '.png'
+        mode === 'all'
+          ? name + '-' + size.width + 'x' + size.height + '-' + scheme + '.png'
+          : name + '.png'
       const context = await browser.newContext({ viewport: size })
       try {
         const page = await context.newPage()
