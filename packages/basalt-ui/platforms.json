@@ -14,7 +14,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:DisclosureGroup",
         "nitro": "none"
       }
     },
@@ -28,7 +28,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "twin:NoticeStrip",
         "nitro": "none"
       }
     },
@@ -56,7 +56,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "twin:LabelChip",
         "nitro": "none"
       }
     },
@@ -124,7 +124,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "twin:PrimaryButtonStyle",
         "nitro": "none"
       }
     },
@@ -141,7 +141,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:DatePicker",
         "nitro": "none"
       }
     },
@@ -192,7 +192,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Toggle",
         "nitro": "none"
       }
     },
@@ -243,7 +243,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:DisclosureGroup",
         "nitro": "none"
       }
     },
@@ -277,7 +277,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:confirmationDialog",
         "nitro": "none"
       }
     },
@@ -294,7 +294,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:contextMenu",
         "nitro": "none"
       }
     },
@@ -328,7 +328,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "twin:CopyButton",
         "nitro": "none"
       }
     },
@@ -345,7 +345,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:DatePicker",
         "nitro": "none"
       }
     },
@@ -362,7 +362,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:sheet",
         "nitro": "none"
       }
     },
@@ -458,7 +458,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:Gauge",
         "nitro": "none"
       }
     },
@@ -509,7 +509,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:TextField",
         "nitro": "none"
       }
     },
@@ -557,7 +557,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "twin:ZoomableImageView",
         "nitro": "none"
       }
     },
@@ -591,7 +591,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Menu",
         "nitro": "none"
       }
     },
@@ -608,7 +608,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:Gauge",
         "nitro": "none"
       }
     },
@@ -642,7 +642,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Picker",
         "nitro": "none"
       }
     },
@@ -673,7 +673,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:TextField",
         "nitro": "none"
       }
     },
@@ -738,7 +738,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:popover",
         "nitro": "none"
       }
     },
@@ -752,7 +752,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:ProgressView",
         "nitro": "none"
       }
     },
@@ -786,7 +786,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:Picker",
         "nitro": "none"
       }
     },
@@ -905,7 +905,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Picker",
         "nitro": "none"
       }
     },
@@ -922,7 +922,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Picker",
         "nitro": "none"
       }
     },
@@ -936,7 +936,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:Divider",
         "nitro": "none"
       }
     },
@@ -953,7 +953,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:sheet",
         "nitro": "none"
       }
     },
@@ -984,7 +984,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Slider",
         "nitro": "none"
       }
     },
@@ -1052,7 +1052,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "twin:StatusLabel",
         "nitro": "none"
       }
     },
@@ -1120,7 +1120,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:Toggle",
         "nitro": "none"
       }
     },
@@ -1134,7 +1134,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:Table",
         "nitro": "none"
       }
     },
@@ -1151,7 +1151,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:TabView",
         "nitro": "none"
       }
     },
@@ -1185,7 +1185,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "twin:ComposerField",
         "nitro": "none"
       }
     },
@@ -1202,7 +1202,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "twin:ToastBanner",
         "nitro": "none"
       }
     },
@@ -1219,7 +1219,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "none",
-        "swift": "none",
+        "swift": "system:toolbar",
         "nitro": "none"
       }
     },
@@ -1236,7 +1236,7 @@
         "web": "same",
         "desktop": "same",
         "phoneWeb": "same",
-        "swift": "none",
+        "swift": "system:help",
         "nitro": "none"
       }
     },

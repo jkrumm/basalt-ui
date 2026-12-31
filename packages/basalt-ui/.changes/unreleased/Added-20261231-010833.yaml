@@ -1,0 +1,5 @@
+kind: Added
+body: 'The platform map and its schema ship in the package, and the map names what a Swift app uses for each component: Apple''s own control or a basalt-swift type.'
+time: 2026-12-31T01:08:33.312942+01:00
+custom:
+    Issues: "13422"
