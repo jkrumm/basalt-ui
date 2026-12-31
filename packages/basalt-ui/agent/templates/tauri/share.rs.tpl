@@ -29,7 +29,9 @@ pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Erro
                 let _ = send.send(caught(|| open(&target, &paths)));
             })
             .map_err(|error| Error::new("window", error))?;
-        receive.recv().map_err(|error| Error::new("window", error))?
+        receive
+            .recv()
+            .map_err(|error| Error::new("window", error))?
     })
     .await
 }

@@ -19,10 +19,8 @@ fn failed(error: KeychainError) -> Error {
 #[tauri::command]
 pub async fn keychain_set(app: AppHandle, account: String, secret: String) -> Result<(), Error> {
     let service = app.config().identifier.clone();
-    blocking(move || {
-        set_generic_password(&service, &account, secret.as_bytes()).map_err(failed)
-    })
-    .await
+    blocking(move || set_generic_password(&service, &account, secret.as_bytes()).map_err(failed))
+        .await
 }
 
 /// `null` when the account holds nothing.

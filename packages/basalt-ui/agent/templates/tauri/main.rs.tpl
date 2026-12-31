@@ -30,13 +30,19 @@ const TOUR_STEP: &str = r#"(() => {
 #[cfg(debug_assertions)]
 fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     use std::{thread, time::Duration};
-    let Some(visits) = std::env::var("APP_TOUR").ok().and_then(|v| v.parse::<usize>().ok()) else {
+    let Some(visits) = std::env::var("APP_TOUR")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+    else {
         return;
     };
     thread::spawn(move || {
         // The frontend loads and mounts.
         thread::sleep(Duration::from_secs(3));
-        let route = || app.get_webview_window("main").and_then(|window| window.url().ok());
+        let route = || {
+            app.get_webview_window("main")
+                .and_then(|window| window.url().ok())
+        };
         for visit in 1..=visits {
             let before = route();
             if let Some(window) = app.get_webview_window("main") {

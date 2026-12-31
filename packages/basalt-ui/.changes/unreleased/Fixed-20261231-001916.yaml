@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A fresh `init --tauri` app passes `cargo fmt -- --check`: the Tauri starter templates are rustfmt-clean.'
+time: 2026-12-31T00:19:16.853256778Z
+custom:
+    Issues: "13506"
