@@ -190,9 +190,14 @@ describe('placement', () => {
         (entry) => path === entry || path.startsWith(entry.endsWith('/') ? entry : `${entry}/`),
       )
     const v3 = [
-      ...['basalt-tokens', 'basalt-ui', 'basalt-page', 'basalt-state', 'basalt-charts'].map(
-        (n) => `agent/rules/${n}.md`,
-      ),
+      ...[
+        'basalt-tokens',
+        'basalt-ui',
+        'basalt-page',
+        'basalt-state',
+        'basalt-charts',
+        'basalt-tauri',
+      ].map((n) => `agent/rules/${n}.md`),
       'agent/skills/basalt-design/SKILL.md',
       'agent/skills/basalt-app/SKILL.md',
       'agent/reviewer/rubric.md',

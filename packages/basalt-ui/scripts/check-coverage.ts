@@ -10,7 +10,7 @@
  * What a rule file claims it is enforced by lives in the file itself since v3: every bullet ends in
  * `[lint:<id>]` or `[type:<name>]` or sits under `not guarded:`, and `check-rule-tags.ts` holds
  * that (called from `check-agent-doc-drift.ts`). The 2.x generated `<!-- basalt:coverage -->`
- * header projected `SURFACES` doctrine onto six rule files; it cannot hold for five files named by
+ * header projected `SURFACES` doctrine onto six rule files; it cannot hold for six files named by
  * the v3 tree, so it is retired.
  *
  * Usage: bun scripts/check-coverage.ts [--check]
@@ -34,13 +34,14 @@ export const SHIPPED_RULES: readonly string[] = [
   'basalt-page',
   'basalt-state',
   'basalt-charts',
+  'basalt-tauri',
 ]
 
 /** The rule a `site` root takes beside `basalt-tokens`; an app session never loads it. */
 export const SITE_RULES: readonly string[] = ['basalt-site']
 
-/** The five rule files together, never more (every session loads them: concept section 6). */
-export const RULES_TOTAL_BUDGET = 252 // + the explicit `paths:` lists, page, state and charts (loop-cut-rules-marketing); the waiver-needs-mark bullet (Issue 8048); the no-eyebrow bullet (Issue 7215); the native-title bullet (Issue 6145); the gradient-text, emoji-chrome and inert-control bullets (Issue 4794); + the upstream:<id> bullet (Issue 4792); + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
+/** The app rule files together, never more (every session loads them: concept section 6). */
+export const RULES_TOTAL_BUDGET = 277 // + the explicit `paths:` lists, page, state and charts (loop-cut-rules-marketing); the waiver-needs-mark bullet (Issue 8048); the no-eyebrow bullet (Issue 7215); the native-title bullet (Issue 6145); the gradient-text, emoji-chrome and inert-control bullets (Issue 4794); + the upstream:<id> bullet (Issue 4792); + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
 
 /** The skill for a page that sells: a site install places it, and both layer totals count it. */
 export const LANDING_SKILL = 'agent/skills/basalt-landing/SKILL.md'
@@ -80,6 +81,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.md.tpl': 17, // about 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 37, // + no-eyebrow (Issue 7215); + site-copy (Issue 7179); + format-home (Issue 3946)
+  'agent/rules/basalt-tauri.md': 25, // the desktop shell law, path-scoped to src-tauri (Issue 13814)
   'agent/skills/basalt-site/SKILL.md': 45, // + the owner's marks step of Verify (marks-agent-bui, Issue 8658); + the class-prefix and bespoke step (Issue 8601)
   'agent/skills/basalt-landing/SKILL.md': 29, // + the identity and section-crop steps: arms build whole pages (Issue 9088); + the outside-code line (loop-lib-licence); rewritten around the owner's shelf, three variants and the note table (loop-cut-skill); was the five phases of a page that sells (land-skill-landing); + the two Never lines on the owner's pass and the lab rules (rock-lay-rules-b)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
@@ -158,7 +160,7 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
  * can be satisfied by adding a sixth rule file or a fourth skill. The seeded `DESIGN.md.tpl` is
  * the consumer's own file after `init`, so it is outside the sum.
  */
-export const AGENT_LAYER_TOTAL_BUDGET = 459 // + the landing skill's identity and section-crop steps, 2 lines (Issue 9088); + the outside-code line (loop-lib-licence); the landing skill rewritten (loop-cut-skill), 26 lines; + the explicit `paths:` lists (loop-cut-rules-marketing); the waiver-needs-mark bullet (Issue 8048); the landing skill's two Never lines (rock-lay-rules-b); the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17; + the basalt-landing skill, 46 lines (land-skill-landing)
+export const AGENT_LAYER_TOTAL_BUDGET = 484 // + the basalt-tauri rule, 25 lines (Issue 13814); + the landing skill's identity and section-crop steps, 2 lines (Issue 9088); + the outside-code line (loop-lib-licence); the landing skill rewritten (loop-cut-skill), 26 lines; + the explicit `paths:` lists (loop-cut-rules-marketing); the waiver-needs-mark bullet (Issue 8048); the landing skill's two Never lines (rock-lay-rules-b); the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 /**
  * Assert the invariants below against the live SURFACES + the shipped agent layer.
@@ -188,7 +190,7 @@ export function checkCoverage(pkgRoot: string = PKG_ROOT): number {
     (s): s is DoctrineSpec => s.kind === 'doctrine',
   )
 
-  // ── Assertion 2: agent/rules/ lists exactly the five shipped rule files, inside the total ──
+  // ── Assertion 2: agent/rules/ lists exactly the six shipped rule files, inside the total ──
   const rulesDir = resolve(pkgRoot, 'agent/rules')
   const onDisk = existsSync(rulesDir) ? readdirSync(rulesDir).toSorted() : []
   const wanted = [...SHIPPED_RULES, ...SITE_RULES].map((rule) => `${rule}.md`).toSorted()
@@ -197,7 +199,7 @@ export function checkCoverage(pkgRoot: string = PKG_ROOT): number {
   }
   for (const name of onDisk.filter((n) => !wanted.includes(n))) {
     failures.push(
-      `Unexpected file in agent/rules/: ${name} (the shipped tree is the five app rules and the site rule)`,
+      `Unexpected file in agent/rules/: ${name} (the shipped tree is the six app rules and the site rule)`,
     )
   }
   const rulesTotal = onDisk

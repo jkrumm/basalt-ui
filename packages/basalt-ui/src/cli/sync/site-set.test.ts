@@ -31,6 +31,7 @@ const APP_ONLY = [
   'basalt-design',
   'basalt-page',
   'basalt-state',
+  'basalt-tauri',
   'basalt-ui',
 ]
 

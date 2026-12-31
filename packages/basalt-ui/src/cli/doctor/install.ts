@@ -15,6 +15,7 @@ import { BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peer
 import { BUN_REPLACES, bunLints, bunVersion } from '../../lint/bin'
 import { peerHome, unplacedPeers } from '../resolver'
 import { importedPackageNames } from '../source-text'
+import { tauriPinWarnings } from './tauri-pins'
 import {
   compareVersions,
   fail,
@@ -382,10 +383,11 @@ const check3 = (name: string): Check => ({
     }
     const engines = engineLines(ctx, packages, add)
     findings.push(...siteTypescript(ctx, manifest), ...engines.findings, ...aiParity(packages))
-    const outcome = verdictOf(
-      findings,
-      `peers for profile ${manifest.profile} resolve; ai majors agree`,
-    )
+    const warnings = tauriPinWarnings(ctx.root, ctx.pkgRoot, packages)
+    const outcome = {
+      ...verdictOf(findings, `peers for profile ${manifest.profile} resolve; ai majors agree`),
+      ...(warnings.length === 0 ? {} : { warnings }),
+    }
     return engines.removable.length === 0
       ? outcome
       : {

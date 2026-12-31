@@ -33,6 +33,7 @@ describe('carried guard', () => {
       'basalt-page.md',
       'basalt-site.md',
       'basalt-state.md',
+      'basalt-tauri.md',
       'basalt-tokens.md',
       'basalt-ui.md',
     ])

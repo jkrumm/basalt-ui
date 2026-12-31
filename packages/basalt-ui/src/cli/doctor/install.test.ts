@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { TAURI_API, TAURI_CLI } from '../init/tauri-target'
+import { tauriPinWarnings } from './tauri-pins'
 import { cleanupTrees, editManifest, HEALTHY, makeTree, runCheck } from './fixture.test'
+import type { Patch } from './fixture.test'
 import { profileFor } from './install'
 
 /** Commits the tree with its manifest, so `HEAD` holds the roots declared now. */
@@ -268,6 +271,81 @@ const workspace = (app: object, rootPkg: object = {}): Record<string, string | n
     ...rootPkg,
   }),
   'apps/room/package.json': JSON.stringify({ name: 'room', ...app }),
+})
+
+const tauriApp = (cargo: string, pkg: Record<string, string>, extra: Patch = {}): string => {
+  const dir = makeTree('app', { 'src-tauri/Cargo.toml': cargo, ...extra })
+  const path = join(dir, 'package.json')
+  const json = JSON.parse(readFileSync(path, 'utf8')) as {
+    dependencies: Record<string, string>
+  }
+  Object.assign(json.dependencies, pkg)
+  writeFileSync(path, JSON.stringify(json))
+  return dir
+}
+
+describe('check 3: Tauri pins', () => {
+  it('warns, never fails, on a pin older than the shipped one, naming both versions', async () => {
+    const dir = tauriApp(
+      '[dependencies]\ntauri = "=3.0.0-alpha.2"\nserde = "1"\n\n[build-dependencies.tauri-build]\nversion = "2"\n',
+      { [TAURI_CLI.name]: '^2.9.0', [TAURI_API.name]: TAURI_API.version },
+    )
+    const result = await runCheck(dir, 3)
+    expect(result.status).toBe('pass')
+    expect(result.warnings).toEqual([
+      `package.json: ${TAURI_CLI.name} ^2.9.0 is older than the shipped ${TAURI_CLI.version}`,
+      `src-tauri/Cargo.toml: tauri =3.0.0-alpha.2 is older than the shipped ${TAURI_CLI.version}`,
+      expect.stringContaining('src-tauri/Cargo.toml: tauri-build 2 is older than the shipped 3.'),
+    ])
+  })
+
+  it('reads a pin a Cargo workspace owns', async () => {
+    const dir = tauriApp(
+      '[dependencies]\ntauri = { workspace = true }\ntauri-plugin-log.workspace = true\n',
+      {},
+      {
+        'Cargo.toml':
+          '[workspace]\nmembers = ["src-tauri"]\n[workspace.dependencies]\ntauri = "2.1"\n',
+        '.git/HEAD': 'ref: refs/heads/main\n',
+      },
+    )
+    expect((await runCheck(dir, 3)).warnings).toEqual([
+      `src-tauri/Cargo.toml (workspace): tauri 2.1 is older than the shipped ${TAURI_CLI.version}`,
+      'src-tauri/Cargo.toml: tauri-plugin-log is inherited from a workspace that does not declare it',
+    ])
+  })
+
+  it('finds a Cargo workspace above the install root, as init does', () => {
+    const repo = makeTree('app', {
+      '.git/HEAD': 'ref: refs/heads/main\n',
+      'Cargo.toml': '[workspace]\n[workspace.dependencies]\ntauri = "2.1"\n',
+      'apps/web/src-tauri/Cargo.toml': '[dependencies]\ntauri = { workspace = true }\n',
+    })
+    const root = join(repo, 'apps/web')
+    expect(tauriPinWarnings(root, PKG, [{ dir: root, deps: {} }])).toEqual([
+      `src-tauri/Cargo.toml (workspace): tauri 2.1 is older than the shipped ${TAURI_CLI.version}`,
+    ])
+  })
+
+  it('reads a workspace up to the install root where there is no git', () => {
+    const root = makeTree('app', {
+      'Cargo.toml': '[workspace]\n[workspace.dependencies]\ntauri = "2.1"\n',
+      'src-tauri/Cargo.toml': '[dependencies]\ntauri = { workspace = true }\n',
+    })
+    rmSync(join(root, '.git'), { recursive: true, force: true })
+    expect(tauriPinWarnings(root, PKG, [{ dir: root, deps: {} }])).toEqual([
+      `src-tauri/Cargo.toml (workspace): tauri 2.1 is older than the shipped ${TAURI_CLI.version}`,
+    ])
+  })
+
+  it('says nothing about the shipped pins or a newer one', async () => {
+    const template = readFileSync(join(PKG, 'agent/templates/tauri/Cargo.toml.tpl'), 'utf8')
+    const dir = tauriApp(template.replace(/__\w+__\n?/g, ''), {
+      [TAURI_CLI.name]: TAURI_CLI.version,
+      [TAURI_API.name]: '^3.0.0',
+    })
+    expect((await runCheck(dir, 3)).warnings).toBeUndefined()
+  })
 })
 
 describe('check 3: peers and ai-major-parity', () => {

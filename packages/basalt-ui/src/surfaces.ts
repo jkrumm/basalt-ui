@@ -7,7 +7,8 @@
  */
 // ── Scalar types ──────────────────────────────────────────────────────────────────────────────────
 
-/** The 5 on-disk rule names (agent/rules/basalt-{name}.md); `tests/surfaces.test.ts` holds the set equal.
+/** The 5 doctrine rule names (agent/rules/basalt-{name}.md); `tests/surfaces.test.ts` holds them, with
+ * `site` and `tauri`, equal to the files on disk.
  *
  * One rule file per DOCTRINE, not per subpath: `state` owns the router bridge and the field handles,
  * `page` owns every part a page composes (frames, controls, tables, forms, content and AI), and `ui`

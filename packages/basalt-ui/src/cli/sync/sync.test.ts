@@ -288,6 +288,33 @@ describe('edited and retired files', () => {
     expect(existsSync(join(dir, placed))).toBe(false)
   })
 
+  it('places basalt-tauri on the src-tauri/ beside each code root, and updates it', () => {
+    const shipped = tmp()
+    cpSync(PKG, shipped, { recursive: true })
+    const source = 'agent/rules/basalt-tauri.md'
+    cpSync(fileURLToPath(new URL(`../../../${source}`, import.meta.url)), join(shipped, source))
+    const placed = '.claude/rules/basalt-tauri.md'
+
+    const dir = consumer('multi-root')
+    expect(run(dir, { pkgRoot: shipped }).code).toBe(0)
+    expect(read(dir, placed)).toContain(
+      "paths:\n  - 'apps/admin/src-tauri/**'\n  - 'apps/web/src-tauri/**'\n  - 'packages/ui/src-tauri/**'\n---",
+    )
+    expect(read(dir, placed)).toContain(
+      'Paths in this rule are relative to the app directory: `apps/admin`, `apps/web`, `packages/ui`.',
+    )
+
+    write(shipped, source, `${read(shipped, source)}- a newer bullet\n`)
+    expect(run(dir, { check: true, pkgRoot: shipped }).log).toContain(`${placed}: out of date`)
+    expect(run(dir, { pkgRoot: shipped }).code).toBe(0)
+    expect(read(dir, placed)).toContain('a newer bullet')
+
+    const single = consumer('single-root')
+    run(single, { pkgRoot: shipped })
+    expect(read(single, placed)).toContain("paths:\n  - 'src-tauri/**'\n---")
+    expect(read(single, placed)).not.toContain('relative to the app directory')
+  })
+
   it('keeps an edit through a roots change while the untouched rules move', () => {
     const dir = consumer('single-root')
     run(dir)

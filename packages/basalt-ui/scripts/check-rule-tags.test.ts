@@ -150,12 +150,13 @@ describe('the shipped rules', () => {
     ])
   })
 
-  test('are exactly the six files', () => {
+  test('are exactly the seven files', () => {
     expect(ruleFiles().map((f) => f.split('/').pop())).toEqual([
       'basalt-charts.md',
       'basalt-page.md',
       'basalt-site.md',
       'basalt-state.md',
+      'basalt-tauri.md',
       'basalt-tokens.md',
       'basalt-ui.md',
     ])

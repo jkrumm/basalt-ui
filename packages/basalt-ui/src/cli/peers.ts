@@ -31,7 +31,7 @@ export const BUILD_PEERS: Readonly<Record<Profile, readonly string[]>> = {
 type Triple = [number, number, number]
 
 /** `1`, `1.2`, `1.2.3` (a leading `v` or operator already stripped) as a triple plus how many parts were written. */
-function parseBase(text: string): { base: Triple; parts: number } | null {
+export function parseBase(text: string): { base: Triple; parts: number } | null {
   const match = /^v?(\d+)(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?/.exec(text)
   if (match === null) return null
   const given = [match[1], match[2], match[3]].filter((p) => p !== undefined && !/^[xX*]$/.test(p))

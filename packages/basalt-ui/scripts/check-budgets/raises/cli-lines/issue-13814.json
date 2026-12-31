@@ -1,0 +1,5 @@
+{
+  "by": 161,
+  "reason": "doctor check 3 warns on a tauri or @tauri-apps pin older than the shipped one; sync keys basalt-tauri on src-tauri",
+  "repo": "basalt-ui"
+}
