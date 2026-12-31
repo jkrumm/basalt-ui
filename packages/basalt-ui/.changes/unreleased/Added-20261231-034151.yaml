@@ -1,0 +1,5 @@
+kind: Added
+body: '`ChangeMark` has a sixth state, `asks`: an accent square for a change that waits for its reader, read as "<name>, asks you".'
+time: 2026-12-31T03:41:51.933826+01:00
+custom:
+    Issues: "13608"

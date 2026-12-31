@@ -185,6 +185,7 @@ export const ptBR: BasaltMessages = {
   'change.ready': 'pode começar',
   'change.blocked': 'ainda não pode começar',
   'change.stuck': 'travado',
+  'change.asks': 'aguarda você',
 
   // flow
   'flow.tools': 'Ferramentas da tela',

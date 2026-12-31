@@ -185,6 +185,7 @@ export const es: BasaltMessages = {
   'change.ready': 'puede empezar',
   'change.blocked': 'aún no puede empezar',
   'change.stuck': 'atascado',
+  'change.asks': 'te pregunta',
 
   // flow
   'flow.tools': 'Herramientas del lienzo',

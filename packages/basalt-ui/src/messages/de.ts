@@ -186,6 +186,7 @@ export const de: BasaltMessages = {
   'change.ready': 'kann starten',
   'change.blocked': 'kann noch nicht starten',
   'change.stuck': 'hängt',
+  'change.asks': 'fragt dich',
 
   // flow
   'flow.tools': 'Canvas-Werkzeuge',

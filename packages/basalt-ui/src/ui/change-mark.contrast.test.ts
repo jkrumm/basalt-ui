@@ -33,6 +33,7 @@ describe('change marks on the page and in a well', () => {
             ready: colors.ink[side],
             blocked: colors['ink-muted'][side],
             stuck: colors.warn[side],
+            asks: colors.brand[side],
           }
           for (const [state, ink] of Object.entries(inks)) {
             expect({ state, over, clears: contrastRatio(ink, over) >= FLOOR }).toEqual({
