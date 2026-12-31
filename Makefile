@@ -463,7 +463,7 @@ sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.cla
 # parts.md and copies of the oxlint presets, so both run before sync-self). A measured number is no committed record, so nothing here measures. The
 # marketing sync renders its presets from the built package, and a rebase leaves dist behind the source, so it builds
 # before it (about 30 s in all).
-regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md, sync-self, the marketing manifest, the Astro matrix .md, the oxlint presets); no slot, no browser
+regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md, sync-self, the marketing manifest, the Astro matrix .md, the oxlint and stylelint presets); no slot, no browser
 	@bun packages/basalt-ui/scripts/gen-table-css.ts
 	@bun packages/basalt-ui/scripts/gen-chart-css.ts
 	@bun packages/basalt-ui/src/css/generate.ts
@@ -481,6 +481,7 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts
 	@bun packages/basalt-ui/scripts/gen-core-exports.ts
 	@bun packages/basalt-ui/scripts/gen-platforms.ts
+	@bun packages/basalt-ui/src/lint/stylelint/gen.ts
 	@cd packages/basalt-ui && bun run build > /dev/null
 	@$(MAKE) --no-print-directory sync-self
 	@bun apps/playground-astro/scripts/matrix.ts --render
