@@ -19,8 +19,8 @@ const plan = (text: string): string => {
 const round = (over: Partial<RoundVerdict> = {}): RoundVerdict => ({
   at: '2026-12-10T12:00:00.000Z',
   outName: 'shots-1',
-  detect: { score: 87, counts: { P0: 0, P1: 1 } },
-  reviewer: { score: 91, counts: { P1: 0 }, degraded: false },
+  detect: { counts: { P0: 0, P1: 1, P2: 2, P3: 0 } },
+  reviewer: { counts: { P1: 0 }, degraded: false },
   ...over,
 })
 const record = (file: string, over: Partial<RoundVerdict> = {}): string => {
@@ -28,7 +28,7 @@ const record = (file: string, over: Partial<RoundVerdict> = {}): string => {
   writeVerdict(file, verdictLine(r), r.outName)
   return readFileSync(file, 'utf8')
 }
-const FIRST = '- 2026-12-10 shots-1: detect 87 (P0 0, P1 1); reviewer 91 (P1 0)'
+const FIRST = '- 2026-12-10 shots-1: detect P0 0, P1 1, P2 2, P3 0; reviewer P1 0'
 
 describe('verdictLine', () => {
   test('detect and reviewer', () => {
@@ -39,19 +39,9 @@ describe('verdictLine', () => {
     expect(verdictLine(round({ reviewer: undefined }))).toEndWith('; reviewer not run')
   })
 
-  test('a findings-only reviewer result has no score', () => {
-    const reviewer = { counts: { P1: 1 }, degraded: false }
-    expect(verdictLine(round({ reviewer }))).toEndWith('; reviewer findings (P1 1)')
-  })
-
   test('an inline pass is named', () => {
-    const reviewer = { score: 70, counts: { P1: 3 }, degraded: true }
-    expect(verdictLine(round({ reviewer }))).toEndWith('; reviewer inline 70 (P1 3)')
-  })
-
-  test('nothing measured', () => {
-    const detect = { score: null, counts: { P0: 1, P1: 0 } }
-    expect(verdictLine(round({ detect }))).toContain('detect none (P0 1, P1 0)')
+    const reviewer = { counts: { P1: 3 }, degraded: true }
+    expect(verdictLine(round({ reviewer }))).toEndWith('; reviewer inline P1 3')
   })
 })
 
@@ -64,7 +54,7 @@ describe('writeVerdict', () => {
   test('appends at the end of the section and touches no other byte', () => {
     const head = `# Overview  \n\n## Shot rounds\n\n${FIRST}\n`
     const tail = '\n## Next\n\ttext\n\n\n'
-    const second = '- 2026-12-11 shots-2: detect 87 (P0 0, P1 1); reviewer 91 (P1 0)'
+    const second = '- 2026-12-11 shots-2: detect P0 0, P1 1, P2 2, P3 0; reviewer P1 0'
     const file = plan(head + tail)
     expect(record(file, { at: '2026-12-11T09:00:00.000Z', outName: 'shots-2' })).toBe(
       `${head}${second}\n${tail}`,

@@ -139,7 +139,13 @@ export function RichTooltip({
   const popup = useChunk(POPUP, false)
   return (
     <>
-      <span ref={tip.wrapper} data-slot="rich-tooltip" className="contents" {...tip.handlers}>
+      <span
+        ref={tip.wrapper}
+        data-slot="rich-tooltip"
+        {...(disabled === true && { 'data-disabled': '' })}
+        className="contents"
+        {...tip.handlers}
+      >
         {children}
       </span>
       {popup !== undefined && (

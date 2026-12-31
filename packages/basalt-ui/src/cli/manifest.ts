@@ -98,6 +98,11 @@ export type Manifest = {
    * address is shot as a route, and a state with a `from` is paired with that state in metrics.json.
    */
   states?: Record<string, ManifestState>
+  /**
+   * Per route, the words its first window may hold before `shot detect` notes it (450 when unnamed).
+   * The app's to edit.
+   */
+  words?: Record<string, number>
   classPrefixes?: string[]
   /**
    * The languages the app ships, BCP 47 tags, the source language first. Two or more turn on the
@@ -178,7 +183,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `marketing`, `deepRender`, `authoredContent`, `viewports`, `states`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `marketing`, `deepRender`, `authoredContent`, `viewports`, `states`, `words`, `classPrefixes`, `harnesses`, `hook`,
  * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
@@ -211,6 +216,7 @@ const KNOWN = [
   'catalogs',
   'wordModules',
   'states',
+  'words',
   ...LISTS,
 ]
 
@@ -383,6 +389,7 @@ export function parseManifest(text: string): ManifestRead {
     catalogs,
     wordModules,
     states,
+    words,
   } = raw
   if (!isProfile(profile)) {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
@@ -483,6 +490,17 @@ export function parseManifest(text: string): ManifestRead {
   }
   const statesError = states === undefined ? null : checkStates(states)
   if (statesError !== null) return bad(statesError)
+  if (
+    words !== undefined &&
+    !(
+      isRecord(words) &&
+      Object.entries(words).every(
+        ([route, n]) => route.startsWith('/') && Number.isInteger(n) && (n as number) > 0,
+      )
+    )
+  ) {
+    return bad('`words` must map a route (/work) to a whole number of words above 0')
+  }
   const lists = LISTS.map((key) => raw[key] ?? [])
   if (!lists.every(isStrings)) return bad(`${LISTS.join(', ')} must be arrays of strings`)
   if (!(lists[4] as string[]).every(isBespokeDir)) {
@@ -511,6 +529,7 @@ export function parseManifest(text: string): ManifestRead {
       authoredContent: lists[1] as string[],
       viewports: lists[2] as string[],
       ...(states === undefined ? {} : { states: states as Record<string, ManifestState> }),
+      ...(words === undefined ? {} : { words: words as Record<string, number> }),
       ...((lists[3] as string[]).length > 0 ? { classPrefixes: lists[3] as string[] } : {}),
       ...((lists[4] as string[]).length > 0 ? { bespoke: lists[4] as string[] } : {}),
       ...(marketing.length > 0 ? { marketing } : {}),
@@ -549,6 +568,7 @@ export function serializeManifest(m: Manifest): string {
     authoredContent,
     viewports,
     ...(m.states === undefined ? {} : { states: m.states }),
+    ...(m.words === undefined ? {} : { words: m.words }),
     ...(m.classPrefixes?.length ? { classPrefixes: m.classPrefixes } : {}),
     ...(m.bespoke?.length ? { bespoke: m.bespoke } : {}),
     ...(m.marketing?.length ? { marketing: m.marketing } : {}),

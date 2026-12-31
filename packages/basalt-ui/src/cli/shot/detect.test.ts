@@ -4,11 +4,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { detect, detectFindings, scoreOf } from './detect'
+import { detect, detectFindings } from './detect'
 import type { Finding } from './detect'
 import { planOut, shot } from './index'
 import { AT_REST_NOTE } from './types'
-import type { AnchorMetrics, FilmLive, FilmRoute, ShotMetrics, ShotRecord } from './types'
+import type {
+  AnchorMetrics,
+  FilmLive,
+  FilmRoute,
+  ListDensity,
+  PageDensity,
+  ShotMetrics,
+  ShotRecord,
+} from './types'
 
 const DESKTOP = '1800x1200'
 const PHONE = '390x844'
@@ -541,21 +549,58 @@ describe('detectFindings', () => {
   })
 })
 
-describe('scoreOf', () => {
-  const at = (severity: Finding['severity']): Finding => ({
-    rule: 'r',
-    route: '/',
-    severity,
-    layer: 'style',
-    anchor: 'a',
-    where: [],
-    cite: 'c',
-    defect: 'd',
+describe('density findings', () => {
+  const page = { route: '/work', scheme: 'light', viewport: DESKTOP, overflowX: 0 } as const
+  const list = (over: Partial<ListDensity> = {}): ListDensity => ({
+    list: 'Changes',
+    rows: 20,
+    repeated: [],
+    cut: 0,
+    bare: [],
+    names: [],
+    ...over,
   })
-  test('100 minus 25/10/3/1 per P0/P1/P2/P3, below 0 when the findings outweigh it', () => {
-    expect(scoreOf([])).toBe(100)
-    expect(scoreOf([at('P0'), at('P1'), at('P2'), at('P3')])).toBe(61)
-    expect(scoreOf(Array.from({ length: 5 }, () => at('P0')))).toBe(-25)
+  const read = (
+    density: PageDensity,
+    over: Partial<ShotMetrics> = {},
+    viewport: string = DESKTOP,
+  ) => detectFindings(metrics({ pages: [{ ...page, viewport, density }], ...over }))
+
+  test('words: over 450, or over the number the manifest gives the route, at 1800x1200 alone', () => {
+    expect(read({ words: 450, lists: [] })).toEqual([])
+    expect(read({ words: 451, lists: [] })).toMatchObject([
+      { rule: 'density/words', severity: 'P2', route: '/work' },
+    ])
+    expect(read({ words: 600, lists: [] }, { wordBudgets: { '/work': 600 } })).toEqual([])
+    expect(read({ words: 200, lists: [] }, { wordBudgets: { '/work': 199 } })).toHaveLength(1)
+    expect(read({ words: 900, lists: [] }, {}, '1280x800')).toEqual([])
+  })
+
+  test('same words: on over a third of the rows and five at least', () => {
+    const on = (rows: number, of: number) =>
+      read({ words: 1, lists: [list({ rows: of, repeated: [{ text: 'Sonnet, medium', rows }] })] })
+    expect(on(5, 14)).toMatchObject([{ rule: 'density/same-words', severity: 'P2' }])
+    expect(on(5, 14)[0]?.defect).toContain("'Sonnet, medium' stands on 5 of 14 rows")
+    expect(on(5, 15)).toEqual([])
+    expect(on(4, 6)).toEqual([])
+  })
+
+  test('cut names: over a fifth cut, or one cut name no hover gives; never on a phone', () => {
+    const cut = (n: number, bare: string[] = [], viewport: string = DESKTOP) =>
+      read({ words: 1, lists: [list({ cut: n, bare, names: ['a'] })] }, {}, viewport)
+    expect(cut(4)).toEqual([])
+    expect(cut(5)).toMatchObject([{ rule: 'density/cut-names', severity: 'P2' }])
+    expect(cut(1, ['a'])[0]?.defect).toContain("no hover gives 'a'")
+    expect(cut(9, ['a'], PHONE)).toEqual([])
+  })
+
+  test('a page read at no 1800x1200 window says its words were not counted', async () => {
+    const cwd = tmp()
+    const pages = [{ ...page, viewport: '1280x800', density: { words: 900, lists: [] } }]
+    writeFileSync(join(cwd, 'metrics.json'), JSON.stringify(metrics({ pages })))
+    const lines: string[] = []
+    expect(await detect(['--out', cwd], cwd, { log: (l) => void lines.push(l) })).toBe(0)
+    expect(lines.join('\n')).toContain('words not counted')
   })
 })
 
@@ -579,13 +624,13 @@ describe('detect command', () => {
     const { cwd, out } = setup()
     const { code, text } = await run(['--out', out], cwd)
     expect(code).toBe(0)
-    expect(text).toContain('score 100')
+    expect(text).toContain('[detect] no findings · ')
     const written = JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as {
       findings: unknown[]
-      score: number
       at: string
     }
-    expect(written).toMatchObject({ findings: [], score: 100, at: '2026-10-18T12:00:00.000Z' })
+    expect(written).toMatchObject({ findings: [], at: '2026-10-18T12:00:00.000Z' })
+    expect(written).not.toHaveProperty('score')
     expect(existsSync(join(cwd, '.basalt'))).toBe(false)
   })
 
@@ -664,17 +709,14 @@ describe('detect command', () => {
     expect(text).toContain('P1')
   })
 
-  test('no anchor resolved: "nothing measured", a null score, no numeric result', async () => {
+  test('no anchor resolved: "nothing measured"', async () => {
     const { cwd, out } = setup(metrics({ anchors: [] }))
     const { code, text } = await run(['--out', out], cwd)
     expect(code).toBe(2)
     expect(text).toContain('nothing measured')
-    expect(text).not.toContain('score 75')
-    const written = JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as { score: unknown }
-    expect(written.score).toBeNull()
   })
 
-  test('--facts without --out: the fact count alone, before any shot round, with no score and no file', async () => {
+  test('--facts without --out: the fact count alone, before any shot round, with no file', async () => {
     const cwd = tmp()
     const page = join(cwd, 'src/overview')
     mkdirSync(page, { recursive: true })
@@ -686,7 +728,7 @@ describe('detect command', () => {
     const { code, text } = await run(['--facts', 'src/overview'], cwd)
     expect(code).toBe(0)
     expect(text).toContain('communication-5/repeated-word')
-    expect(text).toContain('facts only, no score')
+    expect(text).toContain(' · facts only')
     expect(text).toContain('src/overview')
     expect(existsSync(join(cwd, '.basalt'))).toBe(false)
     const err = spyOn(console, 'error').mockImplementation(() => undefined)
@@ -707,17 +749,9 @@ describe('detect command', () => {
     const { code, text } = await run(['--out', out, '--verdict', 'plan.md'], cwd)
     expect(code).toBe(2)
     expect(text).toContain('[detect] verdict line -> plan.md')
-    const round = '- 2026-10-18 out: detect 90 (P0 0, P1 1); '
+    const round = '- 2026-10-18 out: detect P0 0, P1 1, P2 0, P3 0; '
     expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
       `# Overview\n\n## Shot rounds\n\n${round}reviewer not run\n`,
-    )
-    writeFileSync(
-      join(out, 'last.json'),
-      JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 2 }, score: 80 }),
-    )
-    await run(['--out', out, '--verdict', 'plan.md'], cwd)
-    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
-      `# Overview\n\n## Shot rounds\n\n${round}reviewer 80 (P1 2)\n`,
     )
     writeFileSync(
       join(out, 'last.json'),
@@ -725,33 +759,8 @@ describe('detect command', () => {
     )
     await run(['--out', out, '--verdict', 'plan.md'], cwd)
     expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
-      `# Overview\n\n## Shot rounds\n\n${round}reviewer findings (P1 2)\n`,
+      `# Overview\n\n## Shot rounds\n\n${round}reviewer P1 2\n`,
     )
-    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
-    writeFileSync(
-      join(out, 'last.json'),
-      JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 2 }, score: null }),
-    )
-    await run(['--out', out, '--verdict', 'plan.md'], cwd)
-    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
-      `# Overview\n\n## Shot rounds\n\n${round}reviewer findings (P1 2)\n`,
-    )
-  })
-
-  test('--verdict: a score that is not a number is refused, not dropped', async () => {
-    const { cwd, out } = setup()
-    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
-    const err = spyOn(console, 'error').mockImplementation(() => undefined)
-    try {
-      writeFileSync(
-        join(out, 'last.json'),
-        JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 0 }, score: '72' }),
-      )
-      expect((await run(['--out', out, '--verdict', 'plan.md'], cwd)).code).toBe(1)
-      expect(String(err.mock.calls[0]?.[0])).toContain('has a score that is not a number')
-    } finally {
-      err.mockRestore()
-    }
   })
 
   test('--verdict: no round, no page plan or a broken last.json exits 1', async () => {
@@ -786,7 +795,7 @@ describe('detect command', () => {
     expect(text).not.toContain("'cadence'")
   })
 
-  test('--facts beside metrics.json: its P2 findings count in the score', async () => {
+  test('--facts beside metrics.json: its P2 findings join the round', async () => {
     const { cwd, out } = setup()
     mkdirSync(join(cwd, 'page'))
     writeFileSync(
@@ -795,7 +804,7 @@ describe('detect command', () => {
     )
     const { code, text } = await run(['--out', out, '--facts', 'page'], cwd)
     expect(code).toBe(0)
-    expect(text).toContain('score 97')
+    expect(text).toContain('1 findings (P2 1)')
   })
 
   test('a positional is refused with the --out form', async () => {

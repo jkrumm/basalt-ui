@@ -56,6 +56,12 @@ export const DEFAULT_VIEWPORTS = ['1800x1200', '390x844']
 /** `--profile app`: a phone, a laptop at 1024, a laptop at 1280 and a wide desktop; the manifest's `viewports` do not apply. */
 export const PROFILE_VIEWPORTS = ['390x844', '1024x768', '1280x800', '1800x1200']
 
+/** The words the first window of a route may hold when the manifest names no number for it. */
+export const WORD_BUDGET = 450
+
+/** The one window the word number is held at. */
+export const WORD_VIEWPORT = '1800x1200'
+
 /** Where shot keeps `last.json`'s sibling `.basalt/last-shot.json`. */
 export const LAST_SHOT = '.basalt/last-shot.json'
 
@@ -191,6 +197,29 @@ export type PageMetrics = {
   short?: string[]
   /** Read on a route that sells only. */
   words?: PageWords
+  /** How much the page says, read at rest on an app's page. Absent: a site's page, or metrics written before it. */
+  density?: PageDensity
+}
+
+/** One list's rows as a reader sees them: what they repeat and which names are cut. */
+export type ListDensity = {
+  /** The list's accessible name, else its `data-slot` or element. */
+  list: string
+  rows: number
+  /** Each text of two or more words on two or more rows; times, figures and a place column are left out. */
+  repeated: { text: string; rows: number }[]
+  /** Rows whose name is cut. */
+  cut: number
+  /** The cut names that no hover gives in full or explains. */
+  bare: string[]
+  /** The first cut names. */
+  names: string[]
+}
+
+export type PageDensity = {
+  /** Every visible word inside main in the first window. */
+  words: number
+  lists: ListDensity[]
 }
 
 /** The words and pictures of a page that sells, as served. Areas in px², `textArea` the summed line boxes. */
@@ -304,6 +333,8 @@ export type ShotMetrics = {
   scaleError?: string
   anchors: AnchorMetrics[]
   pages?: PageMetrics[]
+  /** The manifest's `words`: the number each route's first window may hold. A route it does not name holds WORD_BUDGET. */
+  wordBudgets?: Record<string, number>
   /** `--film`: one entry per selling route. */
   film?: FilmRoute[]
   shots: ShotRecord[]

@@ -91,7 +91,7 @@ describe('reviewer rubric', () => {
     }
   })
 
-  it('states one bar, severities, the score and the output order', () => {
+  it('states one bar, severities and the output order', () => {
     expect(rubric).toContain('P0 and P1 fail the component; P2 and P3 are noted')
     expect(rubric.match(/P0 and P1 fail/g)).toHaveLength(1)
     for (const sev of ['P0', 'P1', 'P2', 'P3']) expect(rubric).toContain(`**${sev}**`)
@@ -101,9 +101,8 @@ describe('reviewer rubric', () => {
     expect(rubric).not.toMatch(/Score:|"score"/)
     expect(rubric).toContain('Stop: yes (<reason>)')
     expect(rubric).toContain('At most five findings')
-    expect(rubric).toContain('with no floor')
+    expect(rubric).not.toContain('100 −')
     expect(rubric).toContain('Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>')
-    expect(rubric).toContain('never a gate')
   })
 
   it('does not contradict the v3 doctrine: tinted delta badge, ink-inverted primary', () => {
@@ -189,21 +188,14 @@ describe('reviewer fails closed, keys mobile items and diffs rounds', () => {
   })
 
   it('states the diff labels and the regression verdict', () => {
-    for (const phrase of [
-      'regression: yes',
-      'regression: no',
-      'never a gate',
-      '`new`',
-      '`carried`',
-      '`fixed`',
-    ]) {
+    for (const phrase of ['regression: yes', 'regression: no', '`new`', '`carried`', '`fixed`']) {
       expect(rubric).toContain(phrase)
     }
   })
 })
 
 describe('reviewer findings, stop rule and verdicts', () => {
-  it('writes no score: the findings are the output and shot detect computes the number', () => {
+  it('writes no score: the findings are the output and the verdict is the counts by rank', () => {
     for (const text of [rubric, rubricSite, wrapper, siteWrapper]) {
       expect(text).not.toMatch(/Score:|"score"/)
     }

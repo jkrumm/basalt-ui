@@ -195,13 +195,14 @@ describe('per-command help', () => {
 })
 
 describe('shot detect help', () => {
-  it('documents the sub-mode, the exit codes, the severity table and the score', () => {
+  it('documents the sub-mode, the exit codes, the severity table and the density rules', () => {
     const { code, log } = capture(() => run(['--help'], dir))
     expect(code).toBe(0)
     expect(log).toContain('shot detect [--out <dir>] [--lint <oxlint-json-file>]')
     expect(log).toContain('0 clean (P2/P3 findings are listed, not failing), 2 a P0 or P1 finding')
     for (const sev of ['P0', 'P1', 'P2', 'P3']) expect(log).toContain(`${sev} `)
-    expect(log).toContain('score = 100')
+    expect(log).toContain('density/cut-names')
+    expect(log).not.toContain('score = 100')
   })
 
   it('states the --out constraint and that routes are separate arguments', () => {

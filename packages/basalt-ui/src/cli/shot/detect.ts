@@ -30,6 +30,9 @@
  * | craft-2/font-sizes              | style   | P1: over 3 text sizes or over 2 figure sizes (not on a site) |
  * | lint/basalt/<rule>              | style   | P1 for an error, P2 for a warning           |
  * | communication-5/repeated-* | content | P2 (`--facts`): a word, phrase or constant said in several places |
+ * | density/words           | content | P2: the first window at 1800x1200 holds over the route's manifest `words` (450) |
+ * | density/same-words      | content | P2: one text on over a third of a list's rows, five at least |
+ * | density/cut-names       | content | P2: over a fifth of a list's names cut, or a cut name no hover gives |
  *
  * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`, or every served page is one in a directory holding a site and an app) is read by the content
  * rubric: no text or figure size cap, no empty region, and no nested radius step where
@@ -40,7 +43,7 @@
  *
  * A subtree under `data-shot-exclude="<name>"` takes no craft-1 or craft-2 finding; the document's overflow (craft-6) still counts it. The run lists it.
  *
- * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
+ * A round's result is its counts by severity: there is no score.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
@@ -54,6 +57,8 @@ import {
   OVERLAY_SLOTS,
   PAGE_ANCHOR,
   SHOT_METRICS,
+  WORD_BUDGET,
+  WORD_VIEWPORT,
   parseViewport,
 } from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
@@ -95,7 +100,6 @@ export type DetectDeps = { now?: () => Date; log?: (line: string) => void }
 
 const LAYERS: readonly Layer[] = ['content', 'layout', 'style']
 const SEVERITIES: readonly Severity[] = ['P0', 'P1', 'P2', 'P3']
-const WEIGHT: Record<Severity, number> = { P0: 25, P1: 10, P2: 3, P3: 1 }
 const FONT_SIZE_LIMIT = 3
 /** The figure ladder: a hero figure and a stat figure (a strip stat, a tile count) beside it. */
 const FIGURE_SIZE_LIMIT = 2
@@ -109,9 +113,6 @@ const USAGE_LINE =
   "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json"
 
 class DetectError extends Error {}
-
-export const scoreOf = (findings: readonly Finding[]): number =>
-  100 - findings.reduce((sum, f) => sum + WEIGHT[f.severity], 0)
 
 const countsOf = (findings: readonly Finding[]): Record<Severity, number> =>
   Object.fromEntries(
@@ -413,6 +414,78 @@ function moveFindings(m: ShotMetrics): Draft[] {
   )
 }
 
+/** A list's repeated text is noted from this many rows, when those are over a third of the list. */
+const REPEAT_ROWS = 5
+/** Over this share of a list's names cut is noted. */
+const CUT_SHARE = 0.2
+
+/** The three readings of how much a page says (`PageDensity`): noted, never failing. */
+function densityFindings(m: ShotMetrics): Draft[] {
+  return (m.pages ?? []).flatMap((p) => {
+    const { density } = p
+    if (!density) return []
+    const at = where(p)
+    const found = (rule: string, anchor: string, field: string, defect: string): Draft => ({
+      rule,
+      severity: 'P2',
+      layer: 'content',
+      anchor,
+      route: p.route,
+      where: at,
+      cite: `metrics.json pages[${p.route} ${at}].density.${field}`,
+      defect,
+    })
+    const out: Draft[] = []
+    const budget =
+      m.wordBudgets?.[p.route] ?? m.wordBudgets?.[p.route.replace(/[?#].*$/, '')] ?? WORD_BUDGET
+    if (p.viewport === WORD_VIEWPORT && density.words > budget)
+      out.push(
+        found(
+          'density/words',
+          PAGE_ANCHOR,
+          'words',
+          `${density.words} words in main in the first window at ${WORD_VIEWPORT}; the route's number is ${budget} (manifest \`words\`, ${WORD_BUDGET} when unnamed).`,
+        ),
+      )
+    // A phone has no hover and cuts by design of its width: names are read where a pointer is.
+    const phone = (parseViewport(p.viewport)?.width ?? 0) < 600
+    density.lists.forEach((list, i) => {
+      for (const { text, rows } of list.repeated)
+        if (rows >= REPEAT_ROWS && rows > list.rows / 3)
+          out.push(
+            found(
+              'density/same-words',
+              list.list,
+              `lists[${i}].repeated`,
+              `'${text}' stands on ${rows} of ${list.rows} rows of '${list.list}': say it once, or mark the rows that differ.`,
+            ),
+          )
+      if (phone || (list.cut <= list.rows * CUT_SHARE && list.bare.length === 0)) return
+      const bare = list.bare.length > 0 ? `; no hover gives ${quoted(list.bare)}` : ''
+      out.push(
+        found(
+          'density/cut-names',
+          list.list,
+          `lists[${i}].cut`,
+          `${list.cut} of ${list.rows} names of '${list.list}' are cut (${quoted(list.names)})${bare}.`,
+        ),
+      )
+    })
+    return out
+  })
+}
+
+const quoted = (names: readonly string[]): string =>
+  names
+    .slice(0, 3)
+    .map((name) => `'${name}'`)
+    .join(', ')
+
+/** Whether an app's pages were read for words and none at the one window the number is held at. */
+const wordsUnread = (m: ShotMetrics): boolean =>
+  (m.pages ?? []).some((p) => p.density) &&
+  !(m.pages ?? []).some((p) => p.density && p.viewport === WORD_VIEWPORT)
+
 /** Every deterministic finding of one round, grouped across scheme × viewport, content → layout → style. */
 export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
   const drafts: Draft[] = []
@@ -537,6 +610,7 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
       ),
     )
   drafts.push(...moveFindings(m))
+  drafts.push(...densityFindings(m))
   if (lint) drafts.push(...lintFindings(lint))
 
   const grouped = new Map<string, Finding>()
@@ -683,12 +757,9 @@ function reviewerOf(outDir: string): RoundVerdict['reviewer'] {
   const path = join(outDir, 'last.json')
   if (!existsSync(path)) return undefined
   const last = readJson(path, 'last.json') as Partial<NonNullable<RoundVerdict['reviewer']>> | null
-  const score = last?.score ?? undefined
-  if (score !== undefined && typeof score !== 'number')
-    throw new DetectError(`last.json ${path} has a score that is not a number`)
   if (typeof last?.counts?.P1 !== 'number')
     throw new DetectError(`last.json ${path} is not a reviewer result (counts.P1)`)
-  return { score, counts: last.counts, degraded: last.degraded === true }
+  return { counts: last.counts, degraded: last.degraded === true }
 }
 
 /** Records the round in the page plan, with the reviewer's result when it has written one. */
@@ -762,7 +833,7 @@ export async function detect(
       )
     }
     // `--facts` without `--out` is the page's own count, run before any shot round: no out dir, no
-    // score, no detect.json. With `--out` the facts join that round's findings and score.
+    // detect.json. With `--out` the facts join that round's findings.
     const factsAlone = values.facts !== undefined && values.out === undefined
     if (factsAlone && values.lint !== undefined)
       throw new DetectError('--lint needs a shot round: pass --out <dir> with --facts')
@@ -788,13 +859,11 @@ export async function detect(
     const counts = countsOf(findings)
     const excluded = metrics ? excludedOf(metrics) : []
     const short = metrics ? declaredOf(metrics, 'short') : []
-    const score = metrics && metrics.anchors.length > 0 ? scoreOf(findings) : null
-    const scoreText =
-      score !== null
-        ? `score ${score}`
-        : metrics
-          ? 'nothing measured (no anchor resolved: not a score)'
-          : 'facts only, no score'
+    const kind = !metrics
+      ? ' · facts only'
+      : metrics.anchors.length === 0
+        ? ' · nothing measured'
+        : ''
     const at = (deps.now ?? (() => new Date()))().toISOString()
     const rel = outDir === undefined ? 'not written' : relative(cwd, join(outDir, 'detect.json'))
     if (outDir !== undefined) {
@@ -808,7 +877,6 @@ export async function detect(
               at,
               out: relative(cwd, outDir),
               counts,
-              score,
               findings,
               ...(excluded.length > 0 && { excluded }),
               ...(short.length > 0 && { short }),
@@ -823,7 +891,7 @@ export async function detect(
         )
       }
       if (values.verdict !== undefined) {
-        recordVerdict(resolve(cwd, values.verdict), outDir, { at, detect: { score, counts } })
+        recordVerdict(resolve(cwd, values.verdict), outDir, { at, detect: { counts } })
         log(`[detect] verdict line -> ${values.verdict}`)
       }
     }
@@ -831,9 +899,11 @@ export async function detect(
       .map((s) => `${s} ${counts[s]}`)
       .join(', ')
     log(
-      `[detect] ${findings.length === 0 ? 'no findings' : `${findings.length} findings (${summary})`} · ${scoreText} · ${rel}`,
+      `[detect] ${findings.length === 0 ? 'no findings' : `${findings.length} findings (${summary})`}${kind} · ${rel}`,
     )
     for (const line of table(findings, metrics)) log(line)
+    if (metrics && wordsUnread(metrics))
+      log(`[detect] words not counted: no page was rendered at ${WORD_VIEWPORT}`)
     for (const { route, name } of excluded)
       log(`[detect] excluded from the measured checks: ${route} ${name}`)
     for (const { route, name } of short)
