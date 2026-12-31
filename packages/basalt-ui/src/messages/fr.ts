@@ -191,6 +191,7 @@ export const fr: BasaltMessages = {
   'change.ready': 'prêt à démarrer',
   'change.blocked': 'pas encore possible',
   'change.stuck': 'bloqué',
+  'change.asks': 'vous sollicite',
 
   // flow
   'flow.tools': 'Outils du canevas',

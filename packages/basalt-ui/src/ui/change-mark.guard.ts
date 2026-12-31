@@ -9,7 +9,7 @@ import type { ChangeMarkProps } from './change-mark'
 type CalledChangeMark = {
   change: string
   label: string
-  state?: 'shipped' | 'working' | 'ready' | 'blocked' | 'stuck'
+  state?: 'shipped' | 'working' | 'ready' | 'blocked' | 'stuck' | 'asks'
 }
 
 export const requiresChangeMark = (

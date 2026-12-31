@@ -180,6 +180,7 @@ export const zhHans: BasaltMessages = {
   'change.ready': '可开始',
   'change.blocked': '暂不能开始',
   'change.stuck': '卡住',
+  'change.asks': '等你回应',
 
   // flow
   'flow.tools': '画布工具',

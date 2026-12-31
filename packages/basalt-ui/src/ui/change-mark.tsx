@@ -28,6 +28,7 @@ export const changeMarkVariants = cva(
         ready: 'border border-foreground',
         blocked: 'border-2 border-dotted border-muted-foreground',
         stuck: 'bg-warn outline-1 outline-warn',
+        asks: 'bg-brand',
       },
     },
     defaultVariants: { state: 'working' },
@@ -37,7 +38,10 @@ export const changeMarkVariants = cva(
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const changeMarkParts = ['change-mark'] as const
 
-/** shipped, at work, can start (full outline), cannot start yet (dotted outline), stuck (amber). */
+/**
+ * shipped, at work, can start (full outline), cannot start yet (dotted outline), stuck (amber), asks
+ * (accent: it waits for the reader).
+ */
 export type ChangeState = NonNullable<VariantProps<typeof changeMarkVariants>['state']>
 
 /** The message key of each state's word. */
@@ -47,6 +51,7 @@ const STATE_WORD = {
   ready: 'change.ready',
   blocked: 'change.blocked',
   stuck: 'change.stuck',
+  asks: 'change.asks',
 } as const satisfies Record<ChangeState, string>
 
 export type ChangeMarkProps = Omit<ComponentProps<'button'>, 'children' | 'className'> & {
@@ -63,7 +68,7 @@ export type ChangeMarkProps = Omit<ComponentProps<'button'>, 'children' | 'class
 
 /**
  * One change as one square, the same in every place: solid grey shipped, solid ink at work, a full
- * outline can start, a dotted outline cannot yet, amber stuck. Hovering or focusing it names it and
+ * outline can start, a dotted outline cannot yet, amber stuck, accent asks the reader. Hovering or focusing it names it and
  * lights every mark of the same `change` on the page. A row of a flat `RowList` joins the same light
  * with its `change`, a `DataTable` row with `getChangeId`, anything else (a bar, a node of a flow)
  * with `useChangeHover(change)`. The element carries `data-change` with that id, so the app
