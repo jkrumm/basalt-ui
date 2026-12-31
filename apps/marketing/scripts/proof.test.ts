@@ -175,6 +175,39 @@ test("a room's watched paths are read at origin/master, the commit its picture i
   }
 });
 
+test("a moving shot's repo moving on is a note, another's is a warning", () => {
+  const root = mkdtempSync(join(tmpdir(), "proof-moving-"));
+  const repo = join(root, "software-factory");
+  const git = (...args: string[]): string => {
+    const done = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+      cwd: repo,
+    });
+    if (!done.success) throw new Error(done.stderr.toString());
+    return done.stdout.toString().trim();
+  };
+  const commit = (text: string): void => {
+    writeFileSync(join(repo, "apps/console/src/app.ts"), text);
+    git("add", "-A");
+    git("commit", "-q", "-m", "console");
+  };
+  try {
+    mkdirSync(join(repo, "apps/console/src"), { recursive: true });
+    git("init", "-q");
+    commit("one");
+    const source = git("rev-parse", "--short", "HEAD");
+    commit("two");
+    const taken = proof.pictures
+      .filter(({ id }) => id === "console")
+      .map((picture) => ({ ...picture, source }));
+    const scope = { root: ROOT, sourceRoot: root };
+    expect(stale(taken, SHOTS, scope).map(({ note }) => note)).toEqual([true]);
+    const still = SHOTS.map((shot) => ({ ...shot, moving: undefined }));
+    expect(stale(taken, still, scope).map(({ note }) => note)).toEqual([undefined]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("a sibling checkout that lacks a watched path is named, and an absent checkout is not", () => {
   const root = mkdtempSync(join(tmpdir(), "proof-siblings-"));
   const app = join(root, "software-factory", "apps", "console", "src");

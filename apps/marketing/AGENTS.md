@@ -36,12 +36,14 @@ bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and t
 bun scripts/facts.ts            # write facts.json again (a running dev server picks it up): no build, no browser
 bun scripts/proof.ts --check    # the committed pictures and transcripts are whole, and a warning per stale picture, per watched path a sibling checkout lacks and per console fixture the software-factory contract no longer parses
 bun scripts/proof.ts --check --strict  # a stale picture, a missing watched path or a drifted console fixture fails the run
-bun scripts/proof.ts --stale    # retake only the pictures whose source changed
+bun scripts/proof.ts --stale    # retake only the pictures whose source changed, a note's picture included
 ```
 
 A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console, the reader, the draw workspace and the mail client, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
 on every pull request and `make proofs` retakes it (after the sibling checkout's frozen install) and lands it; `make release` only files a signal naming it. A fixture a route imports is not watched: retake
 that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
+A `moving` shot (the console: its repo commits faster than a retake lands) prints a `note:` instead of the warning and fails no
+`--strict`; `--stale` retakes it with the others, so `make proofs` runs for it only beside another stale picture (`--only console` by hand).
 
 A picture's page has one of six sources (`scripts/proof/sources.ts`). Another repo is found under
 `PROOF_SOURCE_ROOT` (default `~/SourceRoot`), and the commit it was built from is the picture's `source` in
