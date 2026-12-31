@@ -121,6 +121,7 @@ describe('emitDtcg', () => {
           'status.bad-tint',
           'status.good-tint',
           'status.info-tint',
+          'status.neutral-tint',
           'status.warn-tint',
           'viz.crosshair',
           'viz.grid',
@@ -130,9 +131,11 @@ describe('emitDtcg', () => {
         const name = path.at(-1)!
         const { hex, alpha } = value as { hex: string; alpha: number }
         const tinted = /^(.+)-tint$/.exec(name)?.[1]
-        const css = tinted
-          ? `color-mix(in srgb, var(--basalt-${tinted}) ${declared.get('--basalt-tint-pct')}, transparent)`
-          : declared.get(`--basalt-${name}`)!
+        // The neutral status tint is the `selected` wash, not a share of an ink of its own.
+        const css =
+          tinted && tinted !== 'neutral'
+            ? `color-mix(in srgb, var(--basalt-${tinted}) ${declared.get('--basalt-tint-pct')}, transparent)`
+            : declared.get(`--basalt-${tinted ? 'selected' : name}`)!
         const [, color = '', percent = ''] =
           /^color-mix\(in srgb, (.+) ([\d.]+)%, transparent\)$/.exec(css)!
         const role = /^var\((--basalt-[\w-]+)\)$/.exec(color)?.[1]
@@ -194,7 +197,8 @@ describe('emitDtcg', () => {
         for (const [role, paint] of merged) {
           const [hex = '', alpha] = paint.split(' ')
           const tinted = /^(.+)-tint$/.exec(role)?.[1]
-          if (tinted)
+          if (role === 'neutral-tint') expect(paint).toBe(merged.get('selected')!)
+          else if (tinted)
             expect([name, role, paint]).toEqual([
               name,
               role,
