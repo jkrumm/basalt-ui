@@ -27,6 +27,7 @@ const TEMPLATES = 'agent/templates/tauri'
 /** Template to path below `src-tauri/`. */
 const FILES: readonly (readonly [template: string, path: string])[] = [
   ['build.rs.tpl', 'build.rs'],
+  ['permissions-default.toml.tpl', 'permissions/default.toml'],
   ['main.rs.tpl', 'src/main.rs'],
   ['error.rs.tpl', 'src/error.rs'],
   ['tauri.release.conf.json.tpl', 'tauri.release.conf.json'],
@@ -82,6 +83,14 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
       (command) => `            ${MACOS}\n            ${name}::${command},\n`,
     ),
   )
+  const commands = modules.flatMap((module) => module.commands)
+  const quoted = commands.map((command) => `"${command}"`)
+  // As rustfmt lays out an array: on one line up to 60 characters.
+  const names =
+    quoted.join(', ').length <= 60
+      ? quoted.join(', ')
+      : `${quoted.map((name) => `\n    ${name},`).join('')}\n`
+  const allow = commands.map((command) => `,\n    "allow-${command.replaceAll('_', '-')}"`).join('')
   const crates = [...new Set(modules.flatMap((module) => module.crates))].toSorted()
   const paths = modules.filter((module) => module.takesPaths).flatMap((module) => module.commands)
   const warning =
@@ -102,6 +111,8 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
     '(a second launch focuses the first) and the panic log work without any command.',
   ]
   return {
+    __COMMAND_NAMES__: names,
+    __ALLOW__: allow,
     '__MODS__\n': chosen.map((name) => `${MACOS}\nmod ${name};\n`).join(''),
     '__HANDLER__\n':
       handlers.length === 0

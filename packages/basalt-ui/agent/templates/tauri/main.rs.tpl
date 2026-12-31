@@ -98,3 +98,39 @@ __HANDLER__
         .run(context)
         .expect("error while running the Tauri application");
 }
+
+#[cfg(test)]
+mod tests {
+    use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
+    use tauri::{WebviewWindowBuilder, ipc::CallbackFn, webview::InvokeRequest};
+
+    /// Registered, but neither listed in `build.rs` nor granted by a capability.
+    #[tauri::command]
+    fn ungranted_probe() {}
+
+    #[test]
+    fn a_command_the_capability_does_not_grant_is_rejected() {
+        // The app's own config and permissions; `test = true` embeds no second Info.plist.
+        let app = mock_builder()
+            .invoke_handler(tauri::generate_handler![ungranted_probe])
+            .build(tauri::generate_context!(test = true))
+            .expect("mock app");
+        let window = WebviewWindowBuilder::new(&app, "main", Default::default())
+            .build()
+            .expect("mock window");
+        let rejected = get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: "ungranted_probe".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: "tauri://localhost".parse().expect("url"),
+                body: Default::default(),
+                headers: Default::default(),
+                invoke_key: INVOKE_KEY.to_string(),
+            },
+        )
+        .expect_err("no capability grants the probe");
+        assert!(rejected.to_string().contains("not allowed"), "{rejected}");
+    }
+}
