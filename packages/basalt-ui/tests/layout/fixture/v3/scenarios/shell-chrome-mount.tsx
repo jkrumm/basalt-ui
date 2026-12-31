@@ -174,6 +174,17 @@ function customAction(kind: true | 'icon'): GlobalAction {
   }
 }
 
+function statusActions(): GlobalAction[] {
+  return ['3 agents', 'Load 42%'].map((label, i) => ({
+    kind: 'custom' as const,
+    id: `status-${i}`,
+    label,
+    render: () => (
+      <span className="rounded-full bg-inset px-2.5 py-0.5 text-xs whitespace-nowrap">{label}</span>
+    ),
+  }))
+}
+
 /**
  * Spike S6's cluster, in declaration order: one status `custom` (3 badges, long text at the expanded
  * size class and short below), job progress at priority 2 and two quick actions at priority 3.
@@ -294,7 +305,7 @@ function Body({ spec }: { spec: FixtureSpec }): ReactElement {
       {bar !== undefined && (
         <PageBar
           {...(bar.title !== undefined && { title: bar.title })}
-          {...(bar.parent !== undefined && { parent: parentTarget(bar.parent) })}
+          {...(bar.parent !== undefined && { parent: [bar.parent].flat().map(parentTarget) })}
           {...(bar.favorite === true && {
             favorite: {
               id: 'fixture-record',
@@ -377,6 +388,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     badges,
     ...(spec.globals !== undefined && { globalActions: globalActions(spec.globals) }),
     ...(options.cluster === true && { globalActions: clusterActions() }),
+    ...(spec.statusGroups === true && { globalActions: statusActions() }),
     ...(spec.customAction !== undefined && { globalActions: [customAction(spec.customAction)] }),
     ...(options.globalControls === true && { globalControls: HEADER_GLOBALS }),
     ...(options.footGroup === true && { blocks: [FOOT_GROUP] }),

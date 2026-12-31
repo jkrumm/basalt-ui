@@ -10,7 +10,8 @@
  * a parent whose path an ancestor already links to takes that ancestor's place: the page names its
  * own way up. The parents stay together, where the first ancestor they stand for was. The leaf is the page's `title` when it
  * claimed one (a record route ends on its record's name), else the nav label. A compact screen keeps
- * every ancestor and the leaf and drops the section, which is no link.
+ * every ancestor and the leaf and drops the section, which is no link; where the strip is too narrow
+ * for that, `foldCrumbs` says what it draws.
  *
  * A claim with `parentOnly` says the page's parents are the whole way up: no section, no nav ancestor
  * and no path prefix is drawn before them (a record reached from somewhere its address does not show).
@@ -87,6 +88,38 @@ function decodePathname(path: string): string {
       }
     })
     .join('/')
+}
+
+/** The room a title longer than this keeps beside its path, in px; a shorter one keeps its own line. */
+export const CRUMB_LEAF_ROOM = 160
+
+/** The compact trail's measured widths, in px: each ancestor's whole label, one separator, the leaf on one line. */
+export type CrumbWidths = {
+  readonly ancestors: readonly number[]
+  readonly separator: number
+  readonly gap: number
+  readonly leaf: number
+}
+
+/**
+ * What a compact trail draws in `available` px: the ancestors from `from` on, each whole, the far
+ * ones folded first. `back` when not even the nearest fits: it is then a back chevron.
+ */
+export function foldCrumbs(
+  widths: CrumbWidths,
+  available: number,
+): { readonly from: number; readonly back: boolean } {
+  const count = widths.ancestors.length
+  let need = Math.min(widths.leaf, CRUMB_LEAF_ROOM)
+  let from = count
+  // Nearest first: each ancestor adds its label, one separator and two gaps.
+  while (from > 0) {
+    need += widths.ancestors[from - 1]! + widths.separator + 2 * widths.gap
+    if (need > available) break
+    from -= 1
+  }
+  if (count === 0 || from < count) return { from, back: false }
+  return { from: count - 1, back: true }
 }
 
 export function buildCrumbs(input: CrumbInput): CrumbTrail {

@@ -70,7 +70,7 @@ export type BarSpec = {
    * prints the router's location (`data-testid="location"`), because a memory history never shows in
    * the browser's own address.
    */
-  parent?: { label: string; href: string }
+  parent?: { label: string; href: string } | { label: string; href: string }[]
   /** Gives the bar a `favorite` (the star), so a phone's page bar carries it beside its primary action. */
   favorite?: true
 }
@@ -110,6 +110,8 @@ export type AsideSpec = {
 }
 
 export type FixtureSpec = {
+  /** Two `custom` status chips in the header, which a phone keeps. */
+  statusGroups?: true
   sections: SectionSpec[]
   /** `AppShell chrome`, read by the fixtures that mount one. Omitted: the web build. */
   chrome?: ShellChrome

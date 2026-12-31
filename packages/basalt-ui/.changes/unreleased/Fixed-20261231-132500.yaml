@@ -1,0 +1,5 @@
+kind: Fixed
+body: On a phone a path too long for the header leaves out the far parents, or draws the nearest as a back chevron, instead of cutting every parent to a few letters.
+time: 2026-12-31T13:25:00.000000000Z
+custom:
+    Issues: "13757"
