@@ -8,6 +8,9 @@
  * This is the extension seam. A new invariant is usually a new spec literal in the test file and
  * nothing else; a field one scenario alone reads belongs to that scenario's own spec type.
  */
+
+import type { ShellChrome } from '../../../src/shell/contract'
+
 export type ItemSpec = {
   key: string
   label: string
@@ -108,6 +111,8 @@ export type AsideSpec = {
 
 export type FixtureSpec = {
   sections: SectionSpec[]
+  /** `AppShell chrome`, read by the fixtures that mount one. Omitted: the web build. */
+  chrome?: ShellChrome
   /** −3..+3 density knob. Every touch-target floor must hold at every level. */
   density?: number
   /**

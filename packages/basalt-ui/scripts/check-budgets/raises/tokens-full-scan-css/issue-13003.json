@@ -1,0 +1,5 @@
+{
+  "by": 458,
+  "reason": "A Tauri window under chrome=\"native-overlay\" keeps the arrow cursor, the system scrollbars and an inactive look (plan row rb-sh-mac); the rules live in cursor.css and base.css.",
+  "repo": "shutterflow"
+}

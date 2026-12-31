@@ -1,0 +1,5 @@
+kind: Added
+body: 'Under chrome="native-overlay" the shell behaves like a Mac window: the arrow cursor, the system scrollbars, and faint chrome while another app is in front.'
+time: 2026-12-30T21:15:32.294241053Z
+custom:
+    Issues: "13003"

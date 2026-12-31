@@ -35,20 +35,26 @@ describe('base.css document ground', () => {
 
 describe('base.css touch scrollbars', () => {
   it('hides the custom scrollbar under pointer: coarse and keeps the fine-pointer rules above it', () => {
+    const web = "*:where(:not([data-window='native'], [data-window='native'] *))"
     const coarse = css.indexOf('@media (pointer: coarse) {')
-    expect(coarse).toBeGreaterThan(css.indexOf('*::-webkit-scrollbar-thumb:hover'))
+    expect(coarse).toBeGreaterThan(css.indexOf(`${web}::-webkit-scrollbar-thumb:hover`))
     const hidden = css.slice(coarse)
     expect(hidden).toContain('scrollbar-width: none;')
-    expect(hidden).toContain('*::-webkit-scrollbar {\n      display: none;')
+    expect(hidden).toContain(`${web}::-webkit-scrollbar {\n      display: none;`)
   })
 })
 
 describe('base.css !important budget', () => {
-  it('uses !important only over an inline style: UI SDK writes its drawer viewport box', () => {
+  it('uses !important only over an inline style and over utilities in a native window', () => {
     // no stylesheet rule wins against an inline declaration without it
     const viewport = /\[data-slot='drawer-viewport'\]:has\(> \[data-sheet-inset\]\) \{[^}]*\}/
     expect(declarations).toMatch(viewport)
-    expect([...declarations.replace(viewport, '').matchAll(/!important/g)]).toHaveLength(0)
+    // A native window's rules must beat utilities, which sit in a later layer than this sheet.
+    const native =
+      /(?:^|\n) *(?::root\[data-window='native'\]|\[data-slot='shell'\]\[data-window-active='false'\])[^{}]*\{[^}]*\}/g
+    expect(declarations).toMatch(native)
+    const rest = declarations.replace(viewport, '').replace(native, '')
+    expect([...rest.matchAll(/!important/g)]).toHaveLength(0)
     const touch = readFileSync(
       join(import.meta.dir, '..', 'src', 'css', 'touch.css'),
       'utf8',

@@ -218,7 +218,10 @@ export type Account =
 
 // ---- AppShell (3.1) -----------------------------------------------------------------------
 
-/** `native-overlay`: header 52, lead inset, drag region. */
+/**
+ * `native-overlay`: header 52, lead inset, drag region, and the window habits of a desktop app (arrow
+ * cursor, system scrollbars, faint title row and rail while another app is in front).
+ */
 export type ShellChrome = 'web' | 'native-overlay'
 
 /**
