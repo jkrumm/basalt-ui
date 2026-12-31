@@ -3,7 +3,7 @@
  * a record route and a route that names itself through `staticData.title`.
  */
 import { describe, expect, test } from 'bun:test'
-import { buildCrumbs } from './crumbs'
+import { buildCrumbs, CRUMB_LEAF_ROOM, foldCrumbs } from './crumbs'
 import type { CrumbInput, CrumbNavEntry, CrumbNavItem, CrumbTrail } from './crumbs'
 
 const item = (id: string, label: string, to: string, params?: object): CrumbNavItem => ({
@@ -190,6 +190,20 @@ describe('buildCrumbs', () => {
       compact: true,
     })
     expect(labels(t)).toEqual([undefined, 'Fleet', 'Services', 'checkout'])
+  })
+
+  test('a narrow strip folds the far ancestors first, then draws the nearest as the way back', () => {
+    const widths = { ancestors: [40, 60, 100], separator: 6, gap: 8, leaf: 100 }
+    expect(foldCrumbs(widths, 400)).toEqual({ from: 0, back: false })
+    expect(foldCrumbs(widths, 320)).toEqual({ from: 1, back: false })
+    expect(foldCrumbs(widths, 225)).toEqual({ from: 2, back: false })
+    expect(foldCrumbs(widths, 200)).toEqual({ from: 2, back: true })
+  })
+
+  test('a long title keeps only its room, and a trail with no ancestor has no way back', () => {
+    const one = { ancestors: [40], separator: 6, gap: 8, leaf: 500 }
+    expect(foldCrumbs(one, 40 + 6 + 16 + CRUMB_LEAF_ROOM)).toEqual({ from: 0, back: false })
+    expect(foldCrumbs({ ...one, ancestors: [] }, 50)).toEqual({ from: 0, back: false })
   })
 
   test('a section with no label draws no section part', () => {

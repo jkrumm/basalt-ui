@@ -30,7 +30,8 @@ A page whose way up is not its address adds `parentOnly`: the trail is the paren
 with no section, nav ancestor or path prefix before them.
 The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
 page's store `retain`s (`services` is that store). A phone draws the same trail without the
-section, and the title gives way before the path does. The parent is the way up, never the
+section, and the title gives way before the path does; where it still does not fit, the far
+ancestors fold and then the nearest is a back chevron. The parent is the way up, never the
 current page: it carries no `aria-current`, and a click hands focus to main. A page with no bar
 shows its nav label, and a path no route matches shows `Not found`, in the crumb and in the document title.
 Context menu: a right click or a long press on a nav item or a favorite lists Open, Open in new tab,

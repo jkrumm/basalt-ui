@@ -181,7 +181,7 @@ export type PageBarProps<K extends string = string, L extends string = string> =
   identity?: PageIdentity
   /**
    * The way up, drawn before the title: one parent, or a list with the nearest last. A shell draws
-   * each as a link, after the ancestors its nav and routes name; a phone draws them all, without the section.
+   * each as a link, after the ancestors its nav and routes name; a phone draws them without the section, the far ones folded where they do not fit.
    */
   parent?: { label: string; href: LinkHref } | readonly { label: string; href: LinkHref }[]
   /**

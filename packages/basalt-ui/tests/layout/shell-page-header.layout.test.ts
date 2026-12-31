@@ -213,6 +213,71 @@ layout('an article clears the sticky page bar', () => {
   }
 })
 
+/** The strip as drawn: the ancestors' labels, which are cut, the way up's box and the title's lines. */
+async function stripOf(spec: FixtureSpec, viewport: Viewport) {
+  const page = await openFixture(spec, viewport)
+  await page.raw.waitForSelector('a[data-slot="page-breadcrumb-parent"]')
+  await page.raw.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.settle()
+  const strip = await page.raw.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('[data-slot="shell-breadcrumb"]')!
+    const parents = [...root.querySelectorAll<HTMLElement>('a[data-slot="page-breadcrumb-parent"]')]
+    const leaf = root.querySelector<HTMLElement>('[data-slot="page-breadcrumb-leaf"]')!
+    const up = parents.at(-1)!.getBoundingClientRect()
+    return {
+      parents: parents.map((el) => el.textContent),
+      cut: parents.filter(
+        (el) => el.querySelector('svg') === null && el.scrollWidth > el.clientWidth,
+      ).length,
+      chevron: parents.at(-1)!.querySelector('svg') !== null,
+      upWidth: up.width,
+      upHeight: up.height,
+      titleLines: Math.round(
+        leaf.getBoundingClientRect().height / parseFloat(getComputedStyle(leaf).lineHeight),
+      ),
+      sideways: document.documentElement.scrollWidth - window.innerWidth,
+    }
+  })
+  return strip
+}
+
+const DEEP: FixtureSpec = {
+  ...specOf({
+    title: 'Denser Console',
+    parent: [
+      { label: 'Chats', href: '/chats' },
+      { label: 'Products', href: '/products' },
+      { label: 'software-factory', href: '/products/software-factory' },
+    ],
+  }),
+  statusGroups: true,
+}
+
+layout('a deep trail folds instead of cutting its parents', () => {
+  test('390: no parent label is cut, the title is one line and the way up is 44 px', async () => {
+    const strip = await stripOf(DEEP, PHONE)
+    expect(strip.cut).toBe(0)
+    expect(strip.titleLines).toBe(1)
+    expect(strip.upHeight).toBeGreaterThanOrEqual(44)
+    expect(strip.upWidth).toBeGreaterThanOrEqual(44)
+    expect(strip.sideways).toBeLessThanOrEqual(0)
+  })
+
+  test('800: the four crumbs show whole', async () => {
+    const strip = await stripOf(DEEP, { ...PHONE, width: 800 })
+    expect(strip.parents).toEqual(['Chats', 'Products', 'software-factory'])
+    expect(strip.cut).toBe(0)
+    expect(strip.chevron).toBe(false)
+  })
+
+  test('390: one short parent shows the path', async () => {
+    const spec = specOf({ title: 'Subscriptions', parent: { label: 'Limits', href: '/limits' } })
+    const strip = await stripOf(spec, PHONE)
+    expect(strip.parents).toEqual(['Limits'])
+    expect([strip.cut, strip.chevron, strip.titleLines]).toEqual([0, false, 1])
+  })
+})
+
 layout('a crumb parent is an in-app link', () => {
   test('390: the strip shows the path, and a long name gives way before it', async () => {
     const title = 'Subscriptions of every account and seat in the whole organisation'
