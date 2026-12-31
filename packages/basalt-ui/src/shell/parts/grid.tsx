@@ -498,8 +498,10 @@ export function ShellSurface({
 }
 
 /**
- * Whether the element's content overflows it, re-measured when it or one of its children resizes or
- * a child is added or removed. `false` until measured, so server HTML carries no tab stop.
+ * Whether the element's content overflows it, re-measured when it or a direct child resizes and
+ * when anything below it changes: a nested node can grow while every direct child keeps its box, so
+ * DOM changes and the events that can move layout (a load, typing, a transition, a web font) count too.
+ * `false` until measured, so server HTML carries no tab stop.
  */
 function useScrolls(ref: RefObject<HTMLElement | null>): boolean {
   const [scrolls, setScrolls] = useState(false)
@@ -508,23 +510,39 @@ function useScrolls(ref: RefObject<HTMLElement | null>): boolean {
     if (el === null) return undefined
     const measure = (): void =>
       setScrolls(el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
+    // One measure a frame, however many nodes changed in it.
+    let frame = 0
+    const schedule = (): void => {
+      if (frame !== 0) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        measure()
+      })
+    }
     measure()
-    if (typeof ResizeObserver === 'undefined') return undefined
-    const resize = new ResizeObserver(measure)
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
     const watch = (): void => {
-      resize.disconnect()
-      resize.observe(el)
-      for (const child of el.children) resize.observe(child)
+      resize?.disconnect()
+      resize?.observe(el)
+      for (const child of el.children) resize?.observe(child)
     }
     watch()
-    const mutation = new MutationObserver(() => {
-      watch()
-      measure()
+    const mutation = new MutationObserver((records) => {
+      if (records.some((record) => record.type === 'childList' && record.target === el)) watch()
+      schedule()
     })
-    mutation.observe(el, { childList: true })
+    mutation.observe(el, { childList: true, subtree: true, attributes: true, characterData: true })
+    // Growth with no DOM change: a late resource, an ended motion, a field that sizes to its typing.
+    // Heard on the way down, since a load does not bubble.
+    const late = ['load', 'loadedmetadata', 'input', 'transitionend', 'animationend'] as const
+    for (const type of late) el.addEventListener(type, schedule, true)
+    document.fonts?.addEventListener('loadingdone', schedule)
     return () => {
-      resize.disconnect()
+      cancelAnimationFrame(frame)
+      resize?.disconnect()
       mutation.disconnect()
+      for (const type of late) el.removeEventListener(type, schedule, true)
+      document.fonts?.removeEventListener('loadingdone', schedule)
     }
   }, [ref])
   return scrolls
