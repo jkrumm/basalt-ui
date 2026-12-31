@@ -34,7 +34,7 @@ COPY docs/archive/landing/round-2.md ./docs/archive/landing/round-2.md
 COPY apps/marketing ./apps/marketing
 RUN cd apps/marketing && bun run build
 
-FROM nginx:1.30-alpine
+FROM nginx:1.31-alpine
 COPY --from=builder /app/apps/marketing/dist /usr/share/nginx/html
 COPY --from=builder /app/apps/playground/dist /usr/share/nginx/html/demo
 COPY apps/marketing/nginx.conf /etc/nginx/conf.d/default.conf
