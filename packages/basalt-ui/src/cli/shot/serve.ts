@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { closeSync, createReadStream, existsSync, openSync, readSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -35,6 +35,26 @@ export const MIME: Readonly<Record<string, string>> = {
   '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml',
+}
+
+/** An XML prolog, comments and a doctype may stand before the root element. */
+const SVG_HEAD = /^\s*(?:(?:<\?xml[^>]*>|<!--(?:(?!-->)[\s\S])*-->|<!DOCTYPE[^>]*>)\s*)*<svg[\s/>]/i
+
+/** A file with no extension names no type, and Chromium draws no SVG mask or image without one. */
+function sniffSvg(file: string): string | undefined {
+  const head = Buffer.alloc(4096)
+  const fd = openSync(file, 'r')
+  try {
+    const read = readSync(fd, head)
+    return SVG_HEAD.test(head.toString('utf8', 0, read)) ? MIME['.svg'] : undefined
+  } finally {
+    closeSync(fd)
+  }
+}
+
+const typeOf = (file: string): string => {
+  const ext = extname(file).toLowerCase()
+  return (ext === '' ? sniffSvg(file) : MIME[ext]) ?? 'application/octet-stream'
 }
 
 type Header = (name: string) => string | null
@@ -165,7 +185,7 @@ export function serveDist(
       const file = distFile(root, pathname, spa, req.headers.accept?.includes('text/html'))
       if (file === null) return void res.writeHead(404).end('not found')
       res.writeHead(200, {
-        'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+        'content-type': typeOf(file),
         'cache-control': extname(file) === '.html' ? 'no-store' : 'max-age=3600',
       })
       createReadStream(file).pipe(res)

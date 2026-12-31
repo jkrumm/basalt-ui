@@ -1,0 +1,5 @@
+{
+  "by": 20,
+  "reason": "shot --dist reads the head of an extensionless file and serves an SVG as image/svg+xml, so its mask or img shows in the frames instead of an empty box",
+  "repo": "basalt-ui-startpage"
+}

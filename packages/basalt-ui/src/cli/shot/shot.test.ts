@@ -1257,6 +1257,33 @@ describe('serveDist', () => {
   })
 })
 
+describe('serveDist on an extensionless file', () => {
+  test('an SVG is typed by its root element, anything else stays a byte stream', async () => {
+    const dist = tmp()
+    writeFileSync(join(dist, 'bare'), '<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+    writeFileSync(
+      join(dist, 'prolog'),
+      '\uFEFF<?xml version="1.0"?>\n<!-- a --><!-- b -->\n<!DOCTYPE svg>\n<svg></svg>',
+    )
+    writeFileSync(join(dist, 'markup'), '<!-- <svg> --><p>no</p>')
+    const served = await serveDist(dist)
+    try {
+      const type = (path: string): Promise<string | undefined> =>
+        new Promise((done, failed) => {
+          httpGet(served.origin + path, (res) => {
+            res.resume()
+            done(res.headers['content-type'])
+          }).on('error', failed)
+        })
+      expect(await type('/bare')).toBe('image/svg+xml')
+      expect(await type('/prolog')).toBe('image/svg+xml')
+      expect(await type('/markup')).toBe('application/octet-stream')
+    } finally {
+      served.stop()
+    }
+  })
+})
+
 describe('serveDist on a dotted route', () => {
   test('a navigation gets the app, a missing asset stays a 404', async () => {
     const dist = tmp()
