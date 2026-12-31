@@ -12,8 +12,10 @@ slots: []
 
 Turns a command set into a native-menu template: plain, JSON-safe data with no function in it.
 In the flat form only a command with a chord can be in a menu, because the chord is what the host
-dispatches; an `order` that names an unknown id or one without a chord throws. With `menus` it
-returns submenus, and any command can be an item; an unknown id throws.
+dispatches; an `order` that names an unknown id or one without a chord throws. A native menu cannot
+name the plus key, so the flat form leaves such a command out, and an `order` naming it throws. With
+`menus` it returns submenus, and any command can be an item (a plus-key one without accelerator); an
+unknown id throws.
 
 ## Signature
 

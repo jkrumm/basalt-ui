@@ -5,7 +5,7 @@ never when: 'the pictures are cards with a title and facts (use CardGrid), or th
 instead: [CardGrid]
 subpath: basalt-ui/photos
 peers: []
-slots: [photo-grid]
+slots: [photo-grid, photo-grid-actions]
 ---
 
 # PhotoGrid
@@ -19,10 +19,11 @@ stop and leaves every other key to the page. It fills the box `className` gives 
 ## Signature
 
 ```ts
-PhotoGrid({ photos, layout: kind, rowHeight, groups, groupHeader, src, steps, label, current, onCurrentChange, selection, onSelectionChange, onOpen, badges, dim, drag, onWindow, control, windowed, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, }: PhotoGridProps): ReactElement
+PhotoGrid({ photos, layout: kind, rowHeight, gap, groups, groupHeader, src, steps, label, current, onCurrentChange, selection, onSelectionChange, onOpen, badges, actions, dim, drag, onWindow, control, windowed, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, }: PhotoGridProps): ReactElement
   photos: readonly GridPhoto[]  // The photos in reading order
   layout?: "rows" | "columns"  // `rows` (default): justified rows
   rowHeight: number  // The height a row aims for in px; with `layout="columns"` the column width
+  gap?: number  // The space between two pictures in px, default 8
   groups?: readonly GridGroup[]  // Headed runs of photos (days, albums), rows only
   groupHeader?: ((key: string) => ReactNode)  // What a group's heading shows
   src: (id: string, px: number) => string  // The URL of a photo at `px` pixels on its long edge
@@ -34,6 +35,7 @@ PhotoGrid({ photos, layout: kind, rowHeight, groups, groupHeader, src, steps, la
   onSelectionChange?: ((next: PhotoSelection) => void)  // Without it, a click only makes a photo current
   onOpen: (id: string, box: DOMRect) => void  // Enter or a double click
   badges?: ((id: string) => ReactNode)  // Small signs at the picture's lower edge
+  actions?: ((id: string) => ReactNode)  // The buttons of one photo (stars, reject), drawn at the top of the hovered tile, else of the current one
   dim?: ((id: string) => boolean)  // Whether a photo steps back, at 35 % opacity (rejected, filtered out)
   drag?: { readonly port: DragLike; data(ids: readonly string[]): DragData; }  // Photos are dragged through `port` (`drag` from `basalt-ui/ui/sortable-list`)
   onWindow?: ((window: PhotoGridWindow) => void)  // Called when the mounted photos change, never per scrolled pixel

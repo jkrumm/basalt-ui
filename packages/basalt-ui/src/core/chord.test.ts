@@ -25,6 +25,17 @@ describe('parseChord', () => {
     expect(chordId(parseChord('Esc'))).toBe(chordId(parseChord('Escape')))
   })
 
+  test('the plus key is written as itself at the end, or Plus', () => {
+    for (const source of ['Mod++', 'Mod + +', 'Mod+Plus']) {
+      expect(chordId(parseChord(source))).toBe('mod++')
+    }
+    expect(parseChord('+').key).toBe('+')
+    expect(chordHotkey(parseChord('Mod++'))).toBe('Mod++')
+    expect(chordAria(parseChord('Mod++'))).toBe('Meta+Plus Control+Plus')
+    expect(parseChordSequence('g +').map(chordId)).toEqual(['g', '+'])
+    expect(() => parseChord('Mod+')).toThrow('empty part')
+  })
+
   test('rejects an empty part, two keys and no key', () => {
     expect(() => parseChord('Mod++K')).toThrow('empty part')
     expect(() => parseChord('Mod+K+J')).toThrow('two keys')

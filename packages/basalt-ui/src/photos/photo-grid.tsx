@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref, RefObject } from 'react'
 import { cn } from '../core/cn'
 import type { DragData, DragLike } from '../core/ports'
 import { layoutColumns, layoutRows, revealTop, step, windowOf } from './layout'
@@ -19,12 +19,10 @@ import { pick } from './selection'
 import type { PhotoSelection } from './selection'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const photoGridParts = ['photo-grid', 'photo-grid-cell'] as const
+export const photoGridParts = ['photo-grid', 'photo-grid-cell', 'photo-grid-actions'] as const
 
 /** The space between two pictures: the marks of both neighbours (3 px each) and 2 px between them. */
 const GAP = 8
-/** A cell reaches half the gap past its picture, so its marks are drawn inside its own box. */
-const INSET = GAP / 2
 const HEADER_HEIGHT = 32
 const STEPS: readonly number[] = [320, 640, 1280]
 /** The width a grid with `windowed={false}` is laid out for until it is measured (server HTML). */
@@ -65,6 +63,11 @@ export type PhotoGridProps = {
   layout?: 'rows' | 'columns' | undefined
   /** The height a row aims for in px; with `layout="columns"` the column width. */
   rowHeight: number
+  /**
+   * The space between two pictures in px, default 8. A cell reaches half of it past its picture, so
+   * under 6 the rings of the current and the selected photo overlap the picture's edge.
+   */
+  gap?: number | undefined
   /** Headed runs of photos (days, albums), rows only. Keep the array's identity while it does not change. */
   groups?: readonly GridGroup[] | undefined
   /** What a group's heading shows. Default: its key. */
@@ -83,8 +86,17 @@ export type PhotoGridProps = {
   onSelectionChange?: ((next: PhotoSelection) => void) | undefined
   /** Enter or a double click. `box` is the picture's box in the viewport, for a viewer that grows out of it. */
   onOpen(id: string, box: DOMRect): void
-  /** Small signs at the picture's lower edge. Return undefined for a photo without any. */
+  /**
+   * Small signs at the picture's lower edge. Return undefined for a photo without any. Signs only: a
+   * photo is an option of a list and may hold no control; buttons go in `actions`.
+   */
   badges?: ((id: string) => ReactNode) | undefined
+  /**
+   * The buttons of one photo (stars, reject), drawn at the top of the hovered tile, else of the current
+   * one. They sit outside the list, after it in tab order, in a group named by `label`; each needs a
+   * name of its own. Return undefined for a photo without any.
+   */
+  actions?: ((id: string) => ReactNode) | undefined
   /** Whether a photo steps back, at 35 % opacity (rejected, filtered out). */
   dim?: ((id: string) => boolean) | undefined
   /**
@@ -126,7 +138,7 @@ type Section = {
 }
 
 /** The runs of photos under one heading, with the photos before the first heading as a run of their own. */
-function sectionsOf(layout: PhotoLayout, groups: readonly GridGroup[]): Section[] {
+function sectionsOf(layout: PhotoLayout, groups: readonly GridGroup[], gap: number): Section[] {
   const { count, headers, height } = layout
   const drawn = groups.filter(
     ({ start }, i) => start < count && (groups[i + 1]?.start ?? count) > Math.max(0, start),
@@ -136,11 +148,11 @@ function sectionsOf(layout: PhotoLayout, groups: readonly GridGroup[]): Section[
     start,
     end: drawn[i + 1]?.start ?? count,
     top: headers[i]?.top ?? 0,
-    bottom: headers[i + 1]?.top ?? height + GAP,
+    bottom: headers[i + 1]?.top ?? height + gap,
   }))
   const lead = sections[0]?.start ?? count
   if (lead === 0) return sections
-  const bottom = sections[0]?.top ?? height + GAP
+  const bottom = sections[0]?.top ?? height + gap
   return [{ key: null, start: 0, end: lead, top: 0, bottom }, ...sections]
 }
 
@@ -182,6 +194,7 @@ export function PhotoGrid({
   photos,
   layout: kind = 'rows',
   rowHeight,
+  gap = GAP,
   groups,
   groupHeader,
   src,
@@ -193,6 +206,7 @@ export function PhotoGrid({
   onSelectionChange,
   onOpen,
   badges,
+  actions,
   dim,
   drag,
   onWindow,
@@ -208,21 +222,24 @@ export function PhotoGrid({
   const measured = view.width > 0
   const width = measured ? view.width : windowed ? 0 : UNMEASURED_WIDTH
 
+  /** A cell reaches half the gap past its picture, so its marks are drawn inside its own box. */
+  const half = gap / 2
+
   const layout = useMemo(() => {
-    const inner = Math.max(0, width - GAP)
+    const inner = Math.max(0, width - gap)
     return kind === 'columns'
-      ? layoutColumns(photos, { width: inner, columnWidth: rowHeight, gap: GAP })
+      ? layoutColumns(photos, { width: inner, columnWidth: rowHeight, gap })
       : layoutRows(photos, {
           width: inner,
           rowHeight,
-          gap: GAP,
+          gap,
           headerHeight: HEADER_HEIGHT,
           ...(groups && { groups }),
         })
-  }, [photos, kind, rowHeight, groups, width])
+  }, [photos, kind, rowHeight, gap, groups, width])
   const sections = useMemo(
-    () => sectionsOf(layout, kind === 'rows' ? (groups ?? []) : []),
-    [layout, kind, groups],
+    () => sectionsOf(layout, kind === 'rows' ? (groups ?? []) : [], gap),
+    [layout, kind, groups, gap],
   )
   const order = useMemo(() => photos.map(({ id }) => id), [photos])
   const indexOf = useMemo(() => new Map(order.map((id, i) => [id, i])), [order])
@@ -236,15 +253,9 @@ export function PhotoGrid({
   const show = (top: number, moved: boolean): void => {
     const { height } = view
     const { down } = scroll.current
-    const seen = windowOf(layout, top - INSET, height, 0, 0)
+    const seen = windowOf(layout, top - half, height, 0, 0)
     const range = windowed
-      ? windowOf(
-          layout,
-          top - INSET,
-          height,
-          down ? height : height / 2,
-          down ? height / 2 : height,
-        )
+      ? windowOf(layout, top - half, height, down ? height : height / 2, down ? height / 2 : height)
       : { from: 0, to: layout.count }
     const next = { ...range, first: seen.from, last: seen.to }
     setShown((was) => {
@@ -332,7 +343,7 @@ export function PhotoGrid({
     let keep =
       last === null || last.current !== current || (current !== null && !last.indexOf.has(current))
     if (relaid) {
-      const seen = windowOf(last.layout, top - INSET, last.height, 0, 0)
+      const seen = windowOf(last.layout, top - half, last.height, 0, 0)
       const at = last.current === null ? -1 : (last.indexOf.get(last.current) ?? -1)
       const inView = at >= seen.from && at < seen.to
       keep ||= inView
@@ -341,10 +352,10 @@ export function PhotoGrid({
       if (top > 0 && now !== undefined)
         top += (layout.y[now] as number) - (last.layout.y[held] as number)
     }
-    top = Math.max(0, Math.min(top, layout.height + GAP - view.height))
+    top = Math.max(0, Math.min(top, layout.height + gap - view.height))
     if (keep && currentIndex >= 0) {
       // Short of a cell's own margin, so the ring of the photo comes into view with it.
-      const box = { scrollTop: top, height: view.height - GAP }
+      const box = { scrollTop: top, height: view.height - gap }
       top = revealTop(layout, currentIndex, box) ?? top
     }
     if (top !== el.scrollTop) el.scrollTop = top
@@ -533,6 +544,7 @@ export function PhotoGrid({
         y={(layout.y[index] as number) - top}
         w={layout.w[index] as number}
         h={layout.h[index] as number}
+        gap={gap}
         src={src(id, pixels(index))}
         label={label(index)}
         tabStop={index === tabStop}
@@ -591,12 +603,8 @@ export function PhotoGrid({
     <div
       ref={scroller}
       data-slot="photo-grid"
-      data-typeahead="off"
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a select cannot hold pictures
-      role="listbox"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-multiselectable={selects || selection !== undefined ? true : undefined}
+      // The events bubble up from the list and the actions, the two parts that are operated.
+      role="presentation"
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
       onFocus={(event) => {
@@ -620,12 +628,110 @@ export function PhotoGrid({
         className,
       )}
     >
+      {/* The list is inside the scroller, so the actions scroll with their photo and stay out of it. */}
       <div
-        role="presentation"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a select cannot hold pictures
+        role="listbox"
+        // Its letter keys are commands, not typeahead: the shell reads this on the list.
+        data-typeahead="off"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
+        aria-multiselectable={selects || selection !== undefined ? true : undefined}
         className="relative w-full"
-        style={{ height: layout.count > 0 ? layout.height + GAP : 0 }}
+        style={{ height: layout.count > 0 ? layout.height + gap : 0 }}
       >
         {width > 0 && drawn}
+      </div>
+      {actions && width > 0 && (
+        <TileActions
+          scroller={scroller}
+          layout={layout}
+          order={order}
+          indexOf={indexOf}
+          current={current}
+          gap={gap}
+          label={label}
+          actions={actions}
+        />
+      )}
+    </div>
+  )
+}
+
+/** The actions of the hovered photo, else of the current one, over its tile. */
+function TileActions({
+  scroller,
+  layout,
+  order,
+  indexOf,
+  current,
+  gap,
+  label,
+  actions,
+}: {
+  scroller: RefObject<HTMLDivElement | null>
+  layout: PhotoLayout
+  order: readonly string[]
+  indexOf: ReadonlyMap<string, number>
+  current: string | null
+  gap: number
+  label: (index: number) => string
+  actions: (id: string) => ReactNode
+}): ReactElement | null {
+  // A hover holds only while the current photo stays: a key that moves it takes the actions along.
+  const [hover, setHover] = useState<{ id: string; current: string | null } | null>(null)
+  const hovered = hover?.current === current ? hover.id : null
+  // The keyboard's photo: the pointer does not move the actions from under a focused button.
+  const [held, setHeld] = useState<string | null>(null)
+  const over = useEffectEvent((event: Event): void => {
+    const cell = cellOf(event.target)
+    const under = cell ? order[Number(cell.dataset['index'])] : undefined
+    if (under !== undefined) setHover({ id: under, current })
+  })
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const enter = (event: Event): void => over(event)
+    const leave = (): void => setHover(null)
+    el.addEventListener('pointerover', enter)
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      el.removeEventListener('pointerover', enter)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [scroller])
+
+  const id = [held, hovered, current].find((each) => each !== null && indexOf.has(each))
+  if (id === undefined || id === null) return null
+  const index = indexOf.get(id) as number
+  // The range can be a render older than the photos.
+  if (index >= layout.count) return null
+  const content = actions(id)
+  if (content === undefined || content === null || content === false) return null
+  return (
+    <div
+      className="pointer-events-none absolute z-1 flex justify-end p-1"
+      style={{
+        left: (layout.x[index] as number) + gap / 2,
+        top: (layout.y[index] as number) + gap / 2,
+        width: layout.w[index] as number,
+      }}
+    >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- it only hears its buttons' focus */}
+      <div
+        data-slot="photo-grid-actions"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is a form's group
+        role="group"
+        aria-label={label(index)}
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) setHeld(id)
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setHeld(null)
+        }}
+        className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-1 rounded-chip bg-surface p-0.5"
+      >
+        {content}
       </div>
     </div>
   )
@@ -639,6 +745,7 @@ type CellProps = {
   y: number
   w: number
   h: number
+  gap: number
   src: string
   label: string
   tabStop: boolean
@@ -663,6 +770,7 @@ const Cell = memo(function Cell({
   y,
   w,
   h,
+  gap,
   src,
   label,
   tabStop,
@@ -703,11 +811,12 @@ const Cell = memo(function Cell({
         selected && 'outline-2 outline-foreground/50',
         current && 'outline-2 outline-foreground',
       )}
-      style={{ left: x, top: y, width: w + GAP, height: h + GAP }}
+      style={{ left: x, top: y, width: w + gap, height: h + gap }}
     >
       <span
         data-picture=""
-        className={cn('absolute inset-1 block overflow-hidden bg-muted', dim && 'opacity-35')}
+        className={cn('absolute block overflow-hidden bg-muted', dim && 'opacity-35')}
+        style={{ inset: gap / 2 }}
       >
         <Picture src={src} priority={priority} />
       </span>
@@ -730,7 +839,10 @@ const Cell = memo(function Cell({
         </span>
       )}
       {signs && (
-        <span className="absolute inset-x-1 bottom-1 flex flex-wrap items-center gap-1 p-1">
+        <span
+          className="absolute flex flex-wrap items-center gap-1 p-1"
+          style={{ insetInline: gap / 2, bottom: gap / 2 }}
+        >
           {badges}
         </span>
       )}

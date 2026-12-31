@@ -5,6 +5,21 @@ import { runMenuCommand, toMenuTemplate } from './menu-template'
 
 const run = (): void => {}
 
+describe('the plus key in a native menu', () => {
+  const zoom = defineCommands({ 'view.zoom': { label: 'Zoom', chord: 'Mod++', run } })
+
+  test('the flat form leaves it out and refuses an order naming it', () => {
+    const ids = toMenuTemplate(zoom).flatMap((item) => (item.type === 'item' ? [item.id] : []))
+    expect(ids).not.toContain('view.zoom')
+    expect(() => toMenuTemplate(zoom, { order: ['view.zoom'] })).toThrow('plus key')
+  })
+
+  test('a grouped menu keeps the item without an accelerator', () => {
+    const [group] = toMenuTemplate(zoom, { menus: { View: ['view.zoom'] } })
+    expect(group!.items[0]).toEqual({ type: 'item', id: 'view.zoom', label: 'Zoom', enabled: true })
+  })
+})
+
 /** The 6-command fixture the golden JSON pins. */
 const COMMANDS = defineCommands({
   'file.new': { label: 'New run', chord: 'Mod+N', run },

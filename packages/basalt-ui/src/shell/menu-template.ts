@@ -109,8 +109,10 @@ function accelerator(chord: string): string {
 /**
  * Turns a command set into a native-menu template: plain, JSON-safe data with no function in it.
  * In the flat form only a command with a chord can be in a menu, because the chord is what the host
- * dispatches; an `order` that names an unknown id or one without a chord throws. With `menus` it
- * returns submenus, and any command can be an item; an unknown id throws.
+ * dispatches; an `order` that names an unknown id or one without a chord throws. A native menu cannot
+ * name the plus key, so the flat form leaves such a command out, and an `order` naming it throws. With
+ * `menus` it returns submenus, and any command can be an item (a plus-key one without accelerator); an
+ * unknown id throws.
  *
  * @useWhen the app runs in a native shell (Tauri) whose menu bar should list the commands of the app
  * @neverWhen the app is web only (the palette is the menu)
@@ -171,6 +173,7 @@ export function toMenuTemplate<T extends CommandMap>(
       .filter(
         (entry) =>
           entry.steps.length === 1 &&
+          entry.steps[0]?.key !== '+' &&
           entry.id !== 'shell.palette' &&
           entry.id !== 'shell.shortcuts' &&
           // The record steps live only while a record page is on screen: a native menu item would be dead.
@@ -192,6 +195,11 @@ export function toMenuTemplate<T extends CommandMap>(
         `[basalt] toMenuTemplate: "${id}" is a sequence (${entry.chord}), which a native menu cannot dispatch`,
       )
     }
+    if (entry.steps[0]?.key === '+') {
+      throw new Error(
+        `[basalt] toMenuTemplate: "${id}" uses the plus key, which a native menu cannot name`,
+      )
+    }
     items.push({
       type: 'item',
       id: entry.id,
@@ -209,6 +217,8 @@ function menuChord(entry: CommandEntry): string | undefined {
   const [step, ...rest] = entry.steps
   if (step === undefined || rest.length > 0) return undefined
   if (!(step.mod || step.ctrl || step.meta || step.alt)) return undefined
+  // A native menu has no name for the plus key.
+  if (step.key === '+') return undefined
   // Undo, Redo, Cut, Copy, Paste and Select All belong to the system Edit items.
   const edit = (step.mod || step.meta) && !step.ctrl && !step.alt
   if (edit && (step.shift ? step.key === 'z' : /^[zxcva]$/.test(step.key))) return undefined
