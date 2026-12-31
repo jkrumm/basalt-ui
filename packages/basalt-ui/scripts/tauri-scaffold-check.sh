@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, adds a second route
 # with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo fmt --check`,
-# `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium) and memory-visits.sh,
-# which opens the app's window: a logged-in Mac. A second scaffold without --native, the default starter, gets
+# `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium), a window check (size and place
+# restored the same on three starts) and memory-visits.sh, which open the app's window: a logged-in Mac. A second scaffold without --native, the default starter, gets
 # the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path.
@@ -150,6 +150,54 @@ finish() {
 }
 trap finish EXIT
 
+# The window keeps its size and place: one start moves and sizes it, three later ones report what was restored,
+# which must be the same each time. Opens the window four times, on a debug build that loads dist/ like a release
+# one (memory-visits.sh after it finds that build fresh).
+window_check() {
+  local id name target state
+  id="$(sed -n 's/.*"identifier": *"\([^"]*\)".*/\1/p' src-tauri/tauri.dev.conf.json)"
+  name="$(sed -n 's/^name = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -1)"
+  target="${CARGO_TARGET_DIR}/debug/$name"
+  bun x tauri build --debug --no-bundle --config src-tauri/tauri.dev.conf.json
+  # What an earlier run of this check saved.
+  state="$HOME/Library/Application Support/$id/.window-state.json"
+  rm -f "$state"
+  local set_line line run
+  set_line="$(window_run set)"
+  echo "$set_line"
+  for run in 1 2 3; do
+    line="$(window_run report)"
+    echo "$line (report $run)"
+    if [[ "$line" != "$set_line" ]]; then
+      echo "tauri-scaffold-check: report $run differs from what was set: $set_line" >&2
+      exit 1
+    fi
+  done
+}
+
+# One start of the app with APP_WINDOW_CHECK=$1: prints its "window-check:" line, and fails unless the page
+# loaded (a blocked navigation would still show the window, at the timeout).
+window_run() {
+  local log="$work/window-$1.log" pid waited=0 status=0
+  APP_WINDOW_CHECK="$1" "$target" >"$log" 2>&1 9>&- &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if ((waited++ > 30)); then
+      kill "$pid"
+      echo "tauri-scaffold-check: the app did not quit on APP_WINDOW_CHECK=$1:" >&2
+      cat "$log" >&2
+      exit 1
+    fi
+    sleep 1
+  done
+  wait "$pid" || status=$?
+  if ((status != 0)) || ! grep -q "window: shown, page loaded" "$log" || ! grep "^window-check: [0-9]" "$log"; then
+    echo "tauri-scaffold-check: APP_WINDOW_CHECK=$1 failed (exit $status):" >&2
+    cat "$log" >&2
+    exit 1
+  fi
+}
+
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
 # The crate of the scaffold in the current directory. It is rustfmt-clean as it ships: a template that drifts
@@ -176,6 +224,7 @@ if [[ "$runtime" == wry ]]; then
   # The screen-state lab: one state, then every state into lab/out/ (the browser is installed above).
   make state S=home 9>&-
   make ui-states 9>&-
+  window_check 9>&-
   bash src-tauri/memory-visits.sh 9>&-
 fi
 

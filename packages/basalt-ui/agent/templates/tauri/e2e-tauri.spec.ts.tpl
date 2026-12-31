@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { ux } from 'basalt-ui/testing'
 
-/** The window's minimum width (`minWidth` in `src-tauri/tauri.conf.json`). */
+/** The window's minimum width (`min_inner_size` in `src-tauri/src/window.rs`). */
 const MIN_WIDTH = 720
 
 /** The routes the page links to, the start page first; a second, unknown one where there is only one. */

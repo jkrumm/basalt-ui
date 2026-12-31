@@ -10,16 +10,7 @@
     "beforeBuildCommand": "__BUILD__"
   },
   "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "__NAME__",
-        "width": 1280,
-        "height": 800,
-        "minWidth": 720,
-        "minHeight": 560
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": {
         "default-src": "'self'",

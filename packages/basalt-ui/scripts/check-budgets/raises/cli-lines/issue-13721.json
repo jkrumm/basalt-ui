@@ -1,0 +1,5 @@
+{
+  "by": 39,
+  "reason": "init --tauri writes window.rs and log.rs and gives the seeded layout the title bar chrome under Tauri on macOS",
+  "repo": "basalt-ui"
+}

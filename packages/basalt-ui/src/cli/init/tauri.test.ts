@@ -290,12 +290,9 @@ describe('init --tauri', () => {
     expect(config.productName).toBe('desk-app')
     expect(config.identifier).toBe('com.example.desk-app')
     expect(config.build.beforeDevCommand).toBe('bun run dev --port 5173 --strictPort')
-    expect(config.app.windows[0]).toMatchObject({
-      width: 1280,
-      height: 800,
-      minWidth: 720,
-      minHeight: 560,
-    })
+    expect(read(dir, 'src-tauri/src/window.rs')).toContain(
+      '.inner_size(1280.0, 800.0)\n        .min_inner_size(720.0, 560.0)',
+    )
     expect(read(dir, 'src-tauri/Cargo.toml')).toContain('default = ["wry"]')
     // The CLI and the crates come from one release.
     expect(read(dir, 'src-tauri/Cargo.toml')).toContain(`\ntauri = "=${TAURI_CLI.version}"`)
@@ -375,12 +372,9 @@ describe('init --tauri', () => {
   it('writes no command, no `unsafe` and no macOS crate by default', async () => {
     const dir = app()
     await runInit(ARGS, dir)
-    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual([
-      'error.rs',
-      'lib.rs',
-      'main.rs',
-    ])
-    for (const file of ['error.rs', 'lib.rs', 'main.rs']) {
+    const files = ['error.rs', 'lib.rs', 'log.rs', 'main.rs', 'window.rs']
+    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual(files)
+    for (const file of files) {
       expect(read(dir, `src-tauri/src/${file}`)).not.toMatch(/\bunsafe\b|__[A-Z_]+__/)
     }
     expect(shipped(dir, 'lib.rs')).not.toContain('invoke_handler')
@@ -396,7 +390,9 @@ describe('init --tauri', () => {
       'error.rs',
       'keychain.rs',
       'lib.rs',
+      'log.rs',
       'main.rs',
+      'window.rs',
     ])
     const lib = read(dir, 'src-tauri/src/lib.rs')
     expect(lib).toContain('mod keychain;')
@@ -441,6 +437,57 @@ describe('init --tauri', () => {
     const release = JSON.parse(read(dir, 'src-tauri/tauri.release.conf.json'))
     expect(release.plugins.updater.endpoints[0]).toContain('<your-domain>')
     expect(JSON.parse(read(dir, 'src-tauri/tauri.conf.json')).plugins).toBeUndefined()
+  })
+
+  it('builds the window in code, hidden on the canvas color of both schemes', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    expect(JSON.parse(read(dir, 'src-tauri/tauri.conf.json')).app.windows).toEqual([])
+    const window = read(dir, 'src-tauri/src/window.rs')
+    expect(window).toContain('WebviewWindowBuilder::new(app, "main"')
+    expect(window).toContain('.title("desk-app")')
+    expect(window).toContain('.visible(false)')
+    expect(window).toContain('.on_navigation(')
+    // The page's canvas in tokens.css, light first: the dark value repeats per scheme selector.
+    const tokens = readFileSync(resolve(import.meta.dir, '../../css/tokens.css'), 'utf8')
+    const canvas = [
+      ...new Set([...tokens.matchAll(/--basalt-canvas: #(\w{6});/g)].map(([, hex = '']) => hex)),
+    ]
+    const rust = [
+      ...window.matchAll(/CANVAS_\w+: Color = Color\(0x(\w\w), 0x(\w\w), 0x(\w\w), 0xff\)/g),
+    ]
+    expect(canvas).toHaveLength(2)
+    expect(rust.map(([, r, g, b]) => `${r}${g}${b}`)).toEqual(canvas)
+    expect(read(dir, 'src-tauri/src/lib.rs')).toContain('window::open(app)?;')
+  })
+
+  it('logs to a file, panics included, and pins the window-state plugin to a git rev', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    expect(read(dir, 'src-tauri/src/log.rs')).toContain('tauri_plugin_log::Builder::new()')
+    expect(read(dir, 'src-tauri/src/lib.rs')).toContain('.plugin(log::plugin())')
+    expect(read(dir, 'src-tauri/src/error.rs')).toContain('log::error!("panic: {info}")')
+    const cargo = read(dir, 'src-tauri/Cargo.toml')
+    expect(cargo).toContain('tauri-plugin-log = "=3.0.0-alpha.3"')
+    expect(cargo).toContain(
+      'tauri-plugin-window-state = { version = "=3.0.0-alpha.3", git = "https://github.com/tauri-apps/plugins-workspace", rev = "1069850effdbab17e13202c9762e93a6110ba52b" }',
+    )
+  })
+
+  it('makes the header the title bar in Tauri on macOS, on the seeded layout', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const layout = read(dir, 'src/routes/_app.tsx')
+    expect(layout).toContain("import { isTauri } from '@tauri-apps/api/core'")
+    expect(layout).toContain("? 'native-overlay'")
+    expect(layout).toContain('<AppShell chrome={CHROME} nav={NAV}')
+  })
+
+  it('names the chrome prop to add when the app keeps a layout without the shell line', async () => {
+    const dir = app({ 'src/routes/_app.tsx': '// mine\n' })
+    const { log } = await runInit(ARGS, dir)
+    expect(read(dir, 'src/routes/_app.tsx')).toBe('// mine\n')
+    expect(log).toContain("to do: give AppShell chrome='native-overlay'")
   })
 
   it('writes the screen-state lab beside e2e/, with its two make targets', async () => {

@@ -18,6 +18,12 @@ gains the port.
 
 Needs Rust (rustup); CEF also needs `cmake` and `ninja`, and downloads Chromium on its first build.
 
+## Window and log
+
+`src/window.rs` keeps the window hidden until the page has loaded (3 s at most), on the system theme's canvas color, and restores the size and place it was closed with. The window navigates only to the app's own pages, so open an outside link in the browser instead; on macOS, the page's header is the title bar (`AppShell chrome` in `src/routes/_app.tsx`).
+
+The app's and its plugins' `log` lines, panics included, go to stdout and to the app's log directory (`src/log.rs`).
+
 ## Menu
 
 To add a command to the menu bar, name its id under a menu in `src/desktop.ts`, which builds the bar from
