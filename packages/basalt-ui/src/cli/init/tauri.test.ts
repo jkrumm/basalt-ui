@@ -98,6 +98,8 @@ function subsets(first: string): string[] {
   return later.reduce((sets, name) => [...sets, ...sets.map((set) => `${set},${name}`)], [first])
 }
 
+/** The repo's own oxfmt, which the app's format check runs too: the seeded files must pass it. */
+const OXFMT = resolve(import.meta.dir, '../../../../../node_modules/.bin/oxfmt')
 const ARGS = ['--profile', 'app', '--root', 'src', '--tauri']
 const NATIVE = [...ARGS, '--native', 'share,keychain,quicklook']
 
@@ -449,6 +451,18 @@ describe('init --tauri', () => {
     expect(read(dir, 'src-tauri/Cargo.toml')).not.toMatch(/target_os = "macos"|__[A-Z_]+__/)
     const readme = read(dir, 'src-tauri/README.md')
     expect(readme).not.toMatch(/keychain_get|quicklook_thumbnail|__[A-Z_]+__/)
+  })
+
+  it('seeds the lab and the desktop README already formatted', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const check = Bun.spawnSync([OXFMT, '--check', 'lab/run.ts', 'src-tauri/README.md'], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    expect(check.stdout.toString() + check.stderr.toString()).toContain('correct format')
+    expect(check.exitCode).toBe(0)
   })
 
   it('writes only the commands `--native` names', async () => {

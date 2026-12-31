@@ -1,0 +1,5 @@
+kind: Fixed
+body: A fresh app scaffolded with `init --tauri` (without `--native`) seeds its lab runner and desktop README already formatted, so its format check passes.
+time: 2026-12-31T23:24:14.327469+01:00
+custom:
+    Issues: "13965"

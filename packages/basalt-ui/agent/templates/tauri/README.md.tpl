@@ -3,9 +3,9 @@
 The frontend is the app beside this directory: the Vite dev server on port 5173 in dev, `dist/` in a build.
 The app is `src/lib.rs`; `src/main.rs` is its desktop entry.
 
-| Script | Runtime |
-|-|-|
-| `tauri:dev`, `tauri:build` | wry, the system web view (default) |
+| Script                             | Runtime                                       |
+| ---------------------------------- | --------------------------------------------- |
+| `tauri:dev`, `tauri:build`         | wry, the system web view (default)            |
 | `tauri:dev:cef`, `tauri:build:cef` | CEF, a bundled Chromium with JIT entitlements |
 
 ## Dev beside the installed app
