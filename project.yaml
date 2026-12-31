@@ -45,6 +45,12 @@ steps:
   defaults:
     image: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
+  # `make check-tauri` without its window part (which opens the app and stays on the mini): it may run natively on a
+  # MacBook. `network`: the scaffold installs from npm and crates.io. A cold run there took 27 min, a warm one 5 (31 Dec 2026).
+  tauri-headless:
+    needs: [mac, network]
+    native: true
+    minMemory: 3GiB
   # `check-fast`'s static gates (Makefile `check-static`): scripts/static-steps.sh asks for them with `--off-mini` and no
   # wait, and runs them at home in no slot when no host takes them. Arm64 alone: the VPS uses about three times the CPU seconds.
   # `git`: the app doctors read `git diff`. Their `sync --force` writes the apps' gitignored `.basalt/sources.css`, which a step host

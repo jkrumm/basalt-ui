@@ -54,13 +54,16 @@ describe('the check tiers', () => {
   })
 
   // no CI runner can run it (it opens the app's window on a logged-in Mac), so both local gates call it
-  test('check-fast and check run the Tauri scaffold check in a slot that stays on the Mac', () => {
+  test('check-fast and check run both parts of the Tauri scaffold check, the window one on this Mac', () => {
     const step = recipes('check-tauri')
     expect(step).toContain('scripts/tauri-select.ts --base origin/master')
-    expect(step).toContain('tauri-scaffold-check.sh wry')
+    expect(step).toContain('tauri-scaffold-check.sh wry --headless')
+    expect(step).toContain('tauri-scaffold-check.sh wry --window')
     for (const target of ['check-fast', 'check'])
       expect(recipes(target)).toContain('scripts/tauri-select.ts')
-    expect(readFileSync(join(ROOT, 'Makefile'), 'utf8')).toMatch(/factory slot run --mac --name/)
+    expect(readFileSync(join(ROOT, 'Makefile'), 'utf8')).toMatch(
+      /^tauri-window-slot = .*factory slot run --mac --name/m,
+    )
   })
 
   test('check-fast runs its cheap gates before the unit step, so a red there costs no unit run', () => {

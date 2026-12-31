@@ -27,7 +27,13 @@ describe('the step image', () => {
     const project = Bun.YAML.parse(read('project.yaml')) as {
       steps: {
         defaults: { image: string; platforms: string[] }
-        [name: string]: { make?: string; image?: string; dockerfile?: string; carry?: string[] }
+        [name: string]: {
+          make?: string
+          image?: string
+          dockerfile?: string
+          carry?: string[]
+          native?: boolean
+        }
       }
     }
     const { defaults, ...steps } = project.steps
@@ -44,14 +50,16 @@ describe('the step image', () => {
       'quality-matrix',
       'site-bytes',
       'static',
+      'tauri-headless',
       'unit',
       'unit-fast',
     ])
     for (const [name, step] of Object.entries(steps)) {
       // no step swaps the image for another
       expect(step?.image ?? step?.dockerfile).toBeUndefined()
-      // build makes the package itself and returns what it writes: it carries none
-      if (name !== 'build') expect(step?.carry).toContain('packages/basalt-ui/dist')
+      // build makes the package itself and returns what it writes, and a native step runs on a Mac in no image: neither carries it
+      if (name !== 'build' && !step?.native)
+        expect(step?.carry).toContain('packages/basalt-ui/dist')
     }
   })
 

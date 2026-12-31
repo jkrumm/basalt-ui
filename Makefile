@@ -36,16 +36,19 @@ browser-tier = bun run test:browser $(if $(bail),--bail=1,)
 # and the nightly keep the whole ones. CHECK_WHOLE=1 asks for the whole suites anyway (a policy of the person, not a doubt).
 CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null),1,))
 
-# The Tauri scaffold check (scripts/tauri-select.ts says when), on this macOS host: its memory part opens the app's window,
-# so CI's Linux runners cannot run it. `--mac`: the plain slot may send a step to a Linux host.
-tauri-slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "$(SLOT_PROJECT) tauri" --,)
+# The Tauri scaffold check (scripts/tauri-select.ts says when), on macOS only, so CI's Linux runners cannot run it. Two
+# steps: everything but the app's window is `tauri-headless`, which the factory may run natively on a MacBook
+# (project.yaml `steps`); the window part opens the app on a logged-in Mac, and `--mac` keeps it on this one.
+tauri-headless-slot = $(call slot,tauri-headless)
+tauri-window-slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "$(SLOT_PROJECT) tauri" --,)
 
 check-tauri: ## Scaffold `init --tauri` and check it, when the branch changed what it writes (macOS only; BASE=<ref>, default origin/master)
 	@verdict="$$(bun scripts/tauri-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
 	echo "check-tauri: $$verdict"; \
 	case "$$verdict" in skip:*) exit 0 ;; esac; \
 	if [ "$$(uname -s)" != Darwin ]; then echo "check-tauri: not checked on $$(uname -s), it needs a logged-in Mac"; exit 0; fi; \
-	$(tauri-slot) bash packages/basalt-ui/scripts/tauri-scaffold-check.sh wry
+	$(tauri-headless-slot) bash packages/basalt-ui/scripts/tauri-scaffold-check.sh wry --headless && \
+	$(tauri-window-slot) bash packages/basalt-ui/scripts/tauri-scaffold-check.sh wry --window
 
 # The local gate: the validation CI runs (.github/workflows/ci.yml), all in one target. Builds FIRST
 # on purpose — the playground's typecheck and `bun run pre`'s lint resolve
