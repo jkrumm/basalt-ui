@@ -17,7 +17,8 @@ import { dialogs } from '../../core/messages/dialogs'
  * lists it. Everything but `label` and `run` is optional. `chord` is `Mod+Shift+P` (`Mod` is the
  * platform's command key) or a sequence of chords separated by a space, pressed one after the other
  * (`g n`, each step within a second). Reserved: `Mod+K`, `Mod+B`, `?`, `Mod+1`..`Mod+9`, and for a
- * global command `j` and `k`; no sequence may begin with one of them.
+ * global command `j` and `k`; no sequence may begin with one of them. With `confirm` the chord, a
+ * native menu pick and the palette row ask first, and `run` is called only on the answer.
  */
 export type Command = Omit<Extract<Action, { run: unknown }>, 'id' | 'href' | 'loading'> & {
   /**

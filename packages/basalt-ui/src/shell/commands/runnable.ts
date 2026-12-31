@@ -16,7 +16,7 @@ import type { LiveAction } from '../../core/live-actions'
 import { navFor } from '../../router/nav/registry'
 import { useLocale } from '../../core/use-locale'
 import { reservedOwner } from './define-commands'
-import type { CommandSet } from './define-commands'
+import type { CommandEntry, CommandSet } from './define-commands'
 import { navCommands } from './nav-commands'
 import { openResult } from './palette-sources'
 import { paletteItemOf } from './rank'
@@ -100,6 +100,17 @@ function ownLiveActions({
   }))
 }
 
+/** A command's row: one with `confirm` asks through `ask` before it runs, from the row and the chord. */
+function commandItem(entry: CommandEntry, locale: string, ask: ActionRun | undefined): PaletteItem {
+  const item = paletteItemOf(entry, locale)
+  const { id, label, run, confirm, destructive } = entry
+  if (confirm === undefined || ask === undefined) return item
+  return {
+    ...item,
+    run: () => ask({ id, label, run, confirm, destructive }, undefined),
+  }
+}
+
 /**
  * The set's commands, the nav's destinations and the live actions, in that order, every label read
  * at the provider's locale (an input of the memo, so a language switch relists them).
@@ -107,6 +118,8 @@ function ownLiveActions({
 export function useRunnable(
   commands: CommandSet,
   own?: PaletteActions & { run: ActionRun },
+  /** The scope that asks a command's `confirm`: only a caller that runs the rows passes it. */
+  ask?: ActionRun,
 ): readonly PaletteItem[] {
   const t = useMessages(shell)
   const router = useRouter()
@@ -118,7 +131,7 @@ export function useRunnable(
       ...(own === undefined ? [] : ownLiveActions(own)).map((action) =>
         liveItem(action, locale, router),
       ),
-      ...commands.entries.map((entry) => paletteItemOf(entry, locale)),
+      ...commands.entries.map((entry) => commandItem(entry, locale, ask)),
       ...(nav === undefined ? [] : navCommands(nav, t)).map((cmd): PaletteItem => ({
         id: cmd.id,
         label: cmd.label,
@@ -133,6 +146,6 @@ export function useRunnable(
       })),
       ...live.map((action) => liveItem(action, locale, router)),
     ],
-    [own, commands, nav, live, router, locale, t],
+    [own, ask, commands, nav, live, router, locale, t],
   )
 }

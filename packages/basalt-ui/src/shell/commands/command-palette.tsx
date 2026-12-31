@@ -172,7 +172,7 @@ export function CommandPalette({
 
   // Every command the keyboard can reach: the set's, the nav's and the live actions of the page.
   const { run, dialog } = useActionRunScope()
-  const runnable = useRunnable(commands, actions && { ...actions, run })
+  const runnable = useRunnable(commands, actions && { ...actions, run }, run)
 
   useEffect(
     () =>
