@@ -1,0 +1,5 @@
+kind: Fixed
+body: An app that takes its fields only from basalt-ui/form now gets the styles of the inputs they draw.
+time: 2026-12-31T05:09:35.94373+01:00
+custom:
+    Issues: "13600"
