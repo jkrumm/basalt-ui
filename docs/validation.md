@@ -160,6 +160,7 @@ The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui
 - **Trigger:** `scripts/tauri-select.ts` prints `run` when the diff against the merge base with `BASE` (default `origin/master`), or the working tree, changes under `packages/basalt-ui/` a file the scaffold reads: `agent/templates/**` (not the site-only `site-*.astro.tpl` and `AGENTS-block.site.md.tpl`), `src/cli/init/**`, `src/shell/menu-template.ts`, `src/shell/chrome.tsx`, `src/testing/**` (not its test files, `*.test.ts` and `*.test.tsx`) or the check script; also when there is no merge base. Otherwise `skip`, and nothing is built.
 - **Host:** macOS only. The memory part opens the app's window on a logged-in Mac, so CI's Linux runners cannot run it: on another OS the target says it was not checked there and exits 0. A green CI run proves nothing about it.
 - **Slot:** `factory slot run --mac` (bare `bash` without `factory`), since a plain slot may send the step to a Linux host. From its first `cargo` call to its end the script holds a host-wide lock and waits for it: all runs share one target dir, crate name and single-instance socket.
+- **Kept build:** `$TMPDIR/basalt-tauri-check/<runtime>` holds the cargo target between runs, built without debuginfo or incremental state. A run that ends with it over 5 GiB clears it, and the next one builds cold.
 - **CEF** is run by hand: `bash packages/basalt-ui/scripts/tauri-scaffold-check.sh cef`.
 
 ## Memory ceiling of a test process
