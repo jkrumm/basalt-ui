@@ -166,4 +166,51 @@ describe('belt', () => {
     fireEvent.pointerLeave(outside!)
     expect(inBelt!.hasAttribute('data-lit')).toBe(false)
   })
+
+  const queuedEnd: BeltProps['start'] = {
+    id: 'queued',
+    label: 'queued',
+    count: 9,
+    items: [{ id: '7', label: 'Seven', state: 'blocked' }],
+    parts: [
+      { id: 'ready', label: 'can start', value: 3, href: '#ready' },
+      { id: 'date', label: 'a date', value: 6 },
+    ],
+  }
+
+  test('an end holds squares and linked parts, all on the one tab stop', () => {
+    const pressed: string[] = []
+    const { getByRole, container } = render(
+      belt({
+        start: queuedEnd,
+        onItemPress: (item, station) => pressed.push(`${station}/${item}`),
+      }),
+    )
+    const root = getByRole('toolbar', { name: 'Way' })
+    const link = getByRole('link', { name: /^3\s*can start$/ })
+    expect(link.getAttribute('href')).toBe('#ready')
+    expect(container.querySelector('[data-legend="date"] a')).toBeNull()
+    fireEvent.click(getByRole('button', { name: 'Seven, cannot start yet' }))
+    expect(pressed).toEqual(['queued/7'])
+
+    getByRole('button', { name: '9 queued' }).focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Seven, cannot start yet')
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(link)
+    expect(tabStops(root)).toEqual([link])
+    fireEvent.keyDown(link, { key: 'ArrowRight' })
+    expect(document.activeElement?.getAttribute('data-belt-item')).toBe('s:building')
+  })
+
+  test('outlines only the station or end that asks for it', () => {
+    const { container } = render(
+      belt({
+        start: { ...queuedEnd, outlined: true },
+        stations: stations.map((s) => ({ ...s, outlined: s.id === 'checking' })),
+      }),
+    )
+    const outlined = [...container.querySelectorAll('[data-outlined]')]
+    expect(outlined.map((el) => el.getAttribute('data-station'))).toEqual(['queued', 'checking'])
+  })
 })

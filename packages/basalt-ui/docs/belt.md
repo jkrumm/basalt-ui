@@ -12,7 +12,8 @@ slots: [belt]
 
 A way of stations, left to right: one well cut into arrows, each station with its name, its count
 and one square per item (`ChangeMark`, so hovering one lights the same change elsewhere). The two
-ends are wider and say what their count is made of. A station and a square each take a press and a
+ends are wider, say what their count is made of (a part with an `href` links there) and hold squares
+of their own. A station or an end can be `outlined`. A station and a square each take a press and a
 menu; the belt is one tab stop, walked with the arrow keys, Home and End. Narrower than its `wide`
 size the arrows become tiles and the ends rows.
 
