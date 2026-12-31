@@ -29,6 +29,7 @@ import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
 import { appModules } from './app-modules'
 import { asyncModules } from './async-modules'
+import { chunkLayers } from './chunk-layers'
 import { codeLanguagesPlugin } from './code-languages'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
@@ -110,9 +111,8 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
  * raw), the render engines under the primitives, tables and charts, and basalt-ui's tokens and
  * charts. Left to the bundler, one route chunk can hold all of them with the page (Vite 8.4.2:
  * 830 kB for one chart and one table). The lazy engines and charts are split by `entriesAware`, which
- * keeps them out of the first load. Each group takes its modules' dependencies with it, so no chunk
- * imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0 that app threw on
- * load. No group takes a module that evaluates asynchronously (async-modules.ts): a lazy chunk
+ * keeps them out of the first load. No first-load chunk imports back into one that imports it (a
+ * `maxSize` cut did, and on Vite 8.0.0 that app threw on load): chunk-layers.ts. No group takes a module that evaluates asynchronously (async-modules.ts): a lazy chunk
  * imports back into the groups, and an entry that awaits one at the top level would never finish.
  * No group takes the entry's own module either (entry-modules.ts): the manifest keeps its entry chunk.
  * An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a library build keeps
@@ -123,12 +123,18 @@ const ENGINES_CHUNK =
   /node_modules[\\/](?:@base-ui|@ui-sdk|@floating-ui|@tanstack[\\/](?:charts|react-table|table-core|react-virtual|virtual-core)|d3-[a-z-]+)[\\/]/
 const CHARTS_CHUNK = /node_modules[\\/]basalt-ui[\\/]dist[\\/](?:tokens|charts)[\\/]/
 const INITIAL = ['$initial' as const]
+/** The first-load layers below the `initial` catch-all, lowest first. React's group is below them all. */
+const LAYERS = [ENGINES_CHUNK, CHARTS_CHUNK]
 
 /**
  * `tags` came with rolldown 1.0.0. A release candidate (Vite 8.0.0) ignores it, and a tagged group
  * would then take the lazy modules too, so there the vendor groups stand alone.
  */
-function chunkGroups(rolldownVersion: string, isApart: (id: string) => boolean) {
+function chunkGroups(
+  rolldownVersion: string,
+  isApart: (id: string) => boolean,
+  layerOf: (id: string) => number | undefined,
+) {
   const sync =
     (pattern?: RegExp) =>
     (id: string): boolean =>
@@ -139,13 +145,15 @@ function chunkGroups(rolldownVersion: string, isApart: (id: string) => boolean) 
     { name: 'charts', test: sync(CHARTS_CHUNK), entriesAware: true },
   ]
   if (!/^[1-9]\d*\.\d+\.\d+$/.test(rolldownVersion)) return [react, ...lazy]
-  return [
-    react,
-    { name: 'engines', test: sync(ENGINES_CHUNK), tags: INITIAL, priority: 4 },
-    { name: 'charts', test: sync(CHARTS_CHUNK), tags: INITIAL, priority: 3 },
-    { name: 'initial', test: sync(), tags: INITIAL, priority: 2 },
-    ...lazy,
-  ]
+  // A first-load group takes no dependency along: `chunkLayers` places each where no circle can form.
+  const first = (name: string, priority: number, layer?: number) => ({
+    name,
+    test: (id: string): boolean => (layer === undefined || layerOf(id) === layer) && !isApart(id),
+    tags: INITIAL,
+    priority,
+    includeDependenciesRecursively: false,
+  })
+  return [react, first('engines', 4, 0), first('charts', 3, 1), first('initial', 2), ...lazy]
 }
 
 function ownSplitting(output: unknown): boolean {
@@ -160,6 +168,7 @@ function vendorChunks(
   options: { build?: { lib?: unknown; rolldownOptions?: { output?: unknown } } },
   rolldownVersion: string,
   isApart: (id: string) => boolean,
+  layerOf: (id: string) => number | undefined,
 ): UserConfig | null {
   const { build } = options
   if (build?.lib !== undefined && build.lib !== false) return null
@@ -167,7 +176,7 @@ function vendorChunks(
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: chunkGroups(rolldownVersion, isApart) } },
+        output: { codeSplitting: { groups: chunkGroups(rolldownVersion, isApart, layerOf) } },
       },
     },
   }
@@ -240,6 +249,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
   // The modules no group may take: filled when the client's module graph is complete, read when its
   // chunks are cut.
   let apart = new Set<string>()
+  let layers: ReadonlyMap<string, number> = new Map()
 
   const main: Plugin = {
     name: 'basalt',
@@ -252,7 +262,12 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     configEnvironment(name, options, env) {
       return name === 'client' && env.command === 'build'
-        ? vendorChunks(options, this.meta.rolldownVersion, (id) => apart.has(id))
+        ? vendorChunks(
+            options,
+            this.meta.rolldownVersion,
+            (id) => apart.has(id),
+            (id) => layers.get(id),
+          )
         : null
     },
     configResolved(config) {
@@ -269,6 +284,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       if (error === undefined && building && this.environment.name === 'client') {
         // Spread, not `Set#union`: Vite 8 also runs on Node 20, which has none.
         apart = new Set([...asyncModules(this), ...entryModules(this)])
+        layers = chunkLayers(this, LAYERS)
       }
     },
     buildStart() {

@@ -221,6 +221,51 @@ describe('first load', () => {
     expect(engines?.code).not.toContain('page')
   })
 
+  it('what only a lazy page takes from a first-load module stays out, with no circle', async () => {
+    const app = makeApp('parts')
+    const files = {
+      // An engine that reads a helper of no group, which would sit in `initial` and close a circle.
+      'node_modules/d3-a/package.json':
+        '{ "name": "d3-a", "module": "index.js", "sideEffects": false }',
+      'node_modules/d3-a/index.js':
+        "export { used } from './used.js'\nexport { unused } from './unused.js'\n",
+      'node_modules/d3-a/used.js':
+        "import { help } from 'helper'\nexport const used = help('used')\n",
+      'node_modules/d3-a/unused.js':
+        "import { extra } from './extra.js'\nexport const unused = extra + 'unused-part'\n",
+      'node_modules/d3-a/extra.js': "export const extra = 'extra-part'\n",
+      'node_modules/helper/package.json': '{ "name": "helper", "module": "index.js" }',
+      'node_modules/helper/index.js': 'export const help = (value) => `helped ${value}`\n',
+      // In the first load; the part of it nobody there calls still names what the lazy page takes.
+      'src/own.ts': [
+        "import { help } from 'helper'",
+        "import { used } from 'd3-a'",
+        "import { unused } from '../node_modules/d3-a/unused.js'",
+        'export const own = help(used)',
+        'export const later = () => unused',
+        '',
+      ].join('\n'),
+      'src/lazy.ts': "import { unused } from 'd3-a'\nconsole.log(unused)\n",
+      'src/main.tsx':
+        "import { used } from 'd3-a'\nimport { own } from './own'\nconsole.log(used, own)\nvoid import('./lazy')\n",
+    }
+    for (const [file, code] of Object.entries(files)) {
+      mkdirSync(dirname(join(app.dir, file)), { recursive: true })
+      writeFileSync(join(app.dir, file), code)
+    }
+    const out = (await build(config(app, { build: { write: false } }))) as { output: Chunk[] }
+    const chunks = new Map(out.output.map((file) => [file.fileName, file]))
+    const first = new Set(out.output.filter((file) => file.isEntry).map((file) => file.fileName))
+    for (const name of first) for (const dep of chunks.get(name)?.imports ?? []) first.add(dep)
+    const code = [...first].map((name) => chunks.get(name)?.code).join('\n')
+    expect(code).toContain('helped')
+    expect(code).not.toContain('extra-part')
+    const circle = (name: string, path: readonly string[]): boolean =>
+      path.includes(name) ||
+      (chunks.get(name)?.imports ?? []).some((dep) => circle(dep, [...path, name]))
+    expect([...chunks.keys()].filter((name) => circle(name, []))).toEqual([])
+  })
+
   it('the build manifest keeps the entry, with its own modules', async () => {
     const app = lazyApp()
     // A lazy page that awaits (so no group takes it) and loads its own part lazily shares Vite's
