@@ -149,7 +149,8 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
   legend?: boolean | undefined
   /**
    * Writes each state's `label` into its stretches of neighbouring bands, left aligned: the `short`
-   * one where the long one does not fit, none where neither does (the tooltip has it).
+   * one where the long one does not fit, none where neither does (the tooltip has it); the `absentState`
+   * is never written, its band stays quiet and its legend key names it.
    */
   labels?: boolean | undefined
   /**
@@ -450,7 +451,15 @@ function inkOnFill(fill: string): string {
 function labelOf<T>(input: LayoutInput<T>, stretch: Stretch): Label | undefined {
   const head = stretch.runs[0]
   const state = head && input.states.get(head.state)
-  if (!head || !state || head.marked || input.height < LABEL_SIZE + 2) return undefined
+  // The absent state stays quiet: its band is not a measurement to name, and its legend key carries the name.
+  if (
+    !head ||
+    !state ||
+    head.marked ||
+    head.state === input.absentState ||
+    input.height < LABEL_SIZE + 2
+  )
+    return undefined
   let end = head.f0
   for (const run of stretch.runs) {
     if (run.fill !== head.fill || run.marked) break
