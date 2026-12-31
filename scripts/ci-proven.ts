@@ -515,7 +515,7 @@ function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
   return found?.workflow_runs ? runsOfPull(found.workflow_runs, pull) : null
 }
 
-function jobsOf(repo: string, runId: number): RunJob[] | null {
+export function jobsOf(repo: string, runId: number): RunJob[] | null {
   const found = gh(['api', `repos/${repo}/actions/runs/${runId}/jobs?per_page=100`]) as {
     jobs?: RunJob[]
   } | null

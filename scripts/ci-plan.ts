@@ -7,7 +7,8 @@
  *
  * `selected` is a pull request head: the unit suite runs whole, as on every run, and the layout, quality-matrix and Astro-matrix jobs run
  * what the head's changes reach against its merge base (scripts/layout-select.ts, scripts/matrix-select.ts). `master` is a push to master: the whole unit and layout suites, the core cells of
- * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src or bun.lock. `full` is the nightly run and a dispatch: every file, every cell and every part.
+ * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src or bun.lock
+ * or while master stands red on a part (scripts/ci-astro-red.ts). `full` is the nightly run and a dispatch: every file, every cell and every part.
  * Two modes run a part of that, on what scripts/ci-proven.ts found proven: `stamp` (the push of a release commit) no browser suite, and
  * `browser` (a dispatch on a commit whose static jobs and unit suite are proven) what `full` runs without those.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
@@ -29,6 +30,8 @@ import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { readAstroState } from './ci-astro-red'
+import type { AstroState } from './ci-astro-red'
 import { SMOKE_PARTS } from './matrix-select'
 
 const MODES = ['selected', 'master', 'stamp', 'browser', 'full'] as const
@@ -246,6 +249,8 @@ export interface PlanInput {
   astro: MatrixAnswer
   /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes a non-test file under packages/basalt-ui/src or bun.lock */
   pushed?: MatrixAnswer
+  /** master mode: whether master stands red on the Astro matrix (scripts/ci-astro-red.ts); anything but `green` measures every part */
+  standing?: AstroState
 }
 
 const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
@@ -267,8 +272,21 @@ const MASTER_ASTRO: MatrixAnswer = {
   reasons: [],
 }
 
-/** A push to master: the Astro selection of the pushed range when it is every part, else one part per family. */
-export function masterAstro(pushed: MatrixAnswer | undefined): MatrixAnswer {
+/**
+ * A push to master: every part while master stands red on one or that is unknown, else the Astro selection of the pushed
+ * range when it is every part, else one part per family.
+ */
+export function masterAstro(
+  pushed: MatrixAnswer | undefined,
+  standing: AstroState = 'green',
+): MatrixAnswer {
+  if (standing !== 'green') {
+    const why =
+      standing === 'red'
+        ? 'the last run of every part on master is red: every part until one is green'
+        : "master's recent push runs do not tell whether it is red on a part: every part"
+    return { ...WHOLE, reasons: [why] }
+  }
   return pushed?.mode === 'all' ? pushed : MASTER_ASTRO
 }
 
@@ -312,7 +330,7 @@ export function buildPlan(input: PlanInput): Plan {
     : stamp
       ? NONE
       : input.mode === 'master'
-        ? masterAstro(input.pushed)
+        ? masterAstro(input.pushed, input.standing)
         : input.astro
   return {
     mode: input.mode,
@@ -649,7 +667,15 @@ if (import.meta.main) {
       astro = matrixAnswer(base, true)
     }
     const pushed = mode === 'master' ? pushedAstro(flag('--before')) : undefined
+    const standing =
+      mode === 'master'
+        ? readAstroState(
+            process.env['GITHUB_REPOSITORY'] ?? '',
+            process.env['GITHUB_REF_NAME'] ?? '',
+          )
+        : undefined
     const plan = buildPlan({
+      standing,
       mode,
       layoutSuite,
       layoutSelected,

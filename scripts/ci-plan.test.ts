@@ -188,6 +188,14 @@ describe('buildPlan', () => {
     expect(buildPlan(input({ mode: 'master', pushed: SKIP })).astro.parts).toEqual([...SMOKE_PARTS])
   })
 
+  it('a push measures every Astro part while master stands red on one, or cannot be read', () => {
+    for (const standing of ['red', 'unknown'] as const) {
+      const plan = buildPlan(input({ mode: 'master', pushed: SKIP, standing }))
+      expect(plan.astro.mode).toBe('all')
+      expect(outputs(plan)['astro_shards']).not.toBe('0')
+    }
+  })
+
   it('a push to master runs the whole unit and layout suites, the core in one job and one Astro part per family', () => {
     const plan = buildPlan(input({ mode: 'master' }))
     expect(plan.layout.whole).toBe(true)
