@@ -163,6 +163,17 @@
     scrollbar-gutter: auto !important;
   }
 
+  /* The lead inset under a native window: the strip the window's buttons cover (`data-chrome` on the shell root,
+     set by chrome.tsx; 80 px, its `NATIVE_LEAD_INSET_PX`). A host sets `data-window-fullscreen` on the root in
+     full screen, where the buttons are gone, and the inset is 0. Not inline, so that rule can win. */
+  [data-slot='shell'][data-chrome='native-overlay'] {
+    --basalt-chrome-lead-inset: 80px;
+  }
+
+  [data-slot='shell'][data-chrome='native-overlay'][data-window-fullscreen] {
+    --basalt-chrome-lead-inset: 0px;
+  }
+
   /* A native window in the back (`data-window-active="false"` on the shell root): the title row and the rail
      fade to faint ink and a filled button there loses its fill. Page content does not change. A filled mark that
      is no button (the brand letter) keeps its fill, so it keeps its own ink too. */

@@ -77,6 +77,15 @@ layout('chrome native-overlay', () => {
       expect(await p.computed(slot('shell'), '--basalt-chrome-lead-inset')).toBe('80px')
     })
 
+    test(`the lead inset is 0 in full screen at ${viewport.width}x${viewport.height}`, async () => {
+      const p = await open(specOf(), viewport)
+      await p.raw.evaluate(() =>
+        document.querySelector('[data-slot="shell"]')?.setAttribute('data-window-fullscreen', ''),
+      )
+      expect(await p.computed(slot('shell'), '--basalt-chrome-lead-inset')).toBe('0px')
+      expect(Math.round((await p.box('titlebar', TITLEBAR)).box.width)).toBe(0)
+    })
+
     test(`the rail still starts under the header at ${viewport.width}`, async () => {
       const p = await open(specOf(), viewport)
       const header = (await p.box('header', HEADER)).box

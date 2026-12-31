@@ -77,19 +77,21 @@ export function ChromeHost({
 }
 
 /**
- * Writes the two geometry properties onto the shell root: `--basalt-shell-header-h` (the grid's header
- * row) and `--basalt-chrome-lead-inset`. Inline, because the root's own classes declare `--basalt-shell-header-h`
- * and an inline value is the one that wins whatever layer those classes sit in. `web` removes both.
+ * Writes the header row onto the shell root: `--basalt-shell-header-h` (the grid's header row), inline,
+ * because the root's own classes declare it and an inline value is the one that wins whatever layer those
+ * classes sit in. `native-overlay` also sets `data-chrome` on the root; base.css reads it for
+ * `--basalt-chrome-lead-inset`, which is 80 px there and 0 while the host sets `data-window-fullscreen`
+ * (the window's buttons are gone in full screen). `web` removes both.
  */
 function applyChrome(root: HTMLElement | null, chrome: ShellChrome): void {
   if (root === null) return
   if (chrome === 'native-overlay') {
     root.style.setProperty('--basalt-shell-header-h', `${NATIVE_HEADER_PX}px`)
-    root.style.setProperty('--basalt-chrome-lead-inset', `${NATIVE_LEAD_INSET_PX}px`)
+    root.dataset['chrome'] = chrome
     return
   }
   root.style.removeProperty('--basalt-shell-header-h')
-  root.style.removeProperty('--basalt-chrome-lead-inset')
+  delete root.dataset['chrome']
 }
 
 /**

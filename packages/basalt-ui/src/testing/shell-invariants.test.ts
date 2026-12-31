@@ -140,6 +140,23 @@ describe('judgeNative', () => {
     expect(broken).toContain('inside the 80 px lead inset')
   })
 
+  test('in full screen the inset and the strip are 0, and an 80 px inset there breaks', () => {
+    const g = nativeFrame()
+    if (g.native) {
+      g.native.fullscreen = true
+      g.native.leadInset = 0
+      g.native.titlebar = { top: 0, bottom: 52, left: 0, right: 0 }
+      g.native.leadContentLeft = 0
+    }
+    expect(judgeNative(g)).toEqual([])
+    if (g.native) g.native.leadInset = 80
+    expect(judgeNative(g).join('\n')).toContain(
+      '--basalt-chrome-lead-inset 80 is not 0 in full screen',
+    )
+    if (g.native) g.native.leadInset = Number.NaN
+    expect(judgeNative(g).join('\n')).toContain('is not 0 in full screen')
+  })
+
   test('a drag attribute on a button or a second region breaks, so does a draggable control', () => {
     const g = nativeFrame()
     if (g.native) {
