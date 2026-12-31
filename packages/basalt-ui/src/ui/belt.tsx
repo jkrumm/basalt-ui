@@ -3,6 +3,8 @@ import { useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
+import { AppLink } from '../core/link'
+import type { LinkHref } from '../core/ports'
 import { ChangeMark } from './change-mark'
 import type { ChangeState } from './change-mark'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from './context-menu'
@@ -31,9 +33,17 @@ export type BeltStation = {
   label: string
   /** One square each; the station's count is their number. */
   items: readonly BeltItem[]
+  /** Draws a line around the station, to mark what holds the rest back now. Say why beside the belt. */
+  outlined?: boolean | undefined
 }
 
-export type BeltPart = { id: string; label: string; value: number }
+export type BeltPart = {
+  id: string
+  label: string
+  value: number
+  /** Where the legend entry leads, such as the list filtered to this part. */
+  href?: LinkHref | undefined
+}
 
 /** A wider end of the belt: a count, and what it is made of as a split bar with its parts named. */
 export type BeltEnd = {
@@ -41,7 +51,11 @@ export type BeltEnd = {
   /** The words beside the count ("queued", "shipped in 24 hours"). */
   label: string
   count: number
+  /** One square each, as at a station. `count` stays the number shown, so it may be higher. */
+  items?: readonly BeltItem[] | undefined
   parts?: readonly BeltPart[] | undefined
+  /** As at a station: the end is what holds the rest back now. */
+  outlined?: boolean | undefined
 }
 
 export type BeltProps = {
@@ -85,8 +99,11 @@ type Place = keyof typeof CUT
 // ends rows of their own. The ground is positioned first, so what follows it is `relative` to paint above.
 const STATION =
   'group/station relative flex min-w-0 flex-col pointer-coarse:min-h-11 pt-3 pr-3 pb-3 @max-wide:ms-0 @max-wide:px-3 @max-wide:py-2'
-const GROUND =
-  'absolute inset-0 bg-inset group-has-[[data-belt-station]:hover]/station:bg-selected @max-wide:rounded-ctrl @max-wide:[clip-path:none]'
+const SHAPE = 'absolute @max-wide:rounded-ctrl @max-wide:[clip-path:none]'
+const GROUND = 'bg-inset group-has-[[data-belt-station]:hover]/station:bg-selected'
+// A linked legend entry takes its own press above the station's hit area, 44 px tall for a thumb.
+const PART_LINK =
+  'pointer-events-auto relative z-1 min-h-6 rounded-chip underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2'
 // The whole station is the button's hit area; the squares sit above it.
 const PRESS =
   'flex min-w-0 items-baseline gap-2 text-start text-sm whitespace-nowrap outline-offset-2 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-brand'
@@ -113,6 +130,7 @@ type ShellProps = {
   id: string
   place: Place
   wide?: boolean
+  outlined?: boolean
   menu: ReactNode
   press: (() => void) | undefined
   roving: Roving
@@ -121,10 +139,19 @@ type ShellProps = {
   children?: ReactNode
 }
 
+const shape = (place: Place): string =>
+  cn(
+    SHAPE,
+    CUT[place],
+    (place === 'first' || place === 'only') && 'rounded-s-ctrl',
+    (place === 'last' || place === 'only') && 'rounded-e-ctrl',
+  )
+
 function Station({
   id,
   place,
   wide = false,
+  outlined = false,
   menu,
   press,
   roving,
@@ -136,20 +163,23 @@ function Station({
     <div
       data-name="belt-station"
       data-station={id}
+      data-outlined={outlined ? '' : undefined}
       className={cn(
         STATION,
         place === 'first' || place === 'only' ? 'ps-4' : '-ms-1.5 ps-6',
         wide && '@max-wide:col-span-full @max-wide:py-3',
       )}
     >
+      {outlined && (
+        // the line is the same shape under a smaller ground; a border would be cut off the arrow
+        <>
+          <span aria-hidden="true" className={cn(shape(place), 'inset-0 bg-foreground/60')} />
+          <span aria-hidden="true" className={cn(shape(place), 'inset-0.5 bg-inset')} />
+        </>
+      )}
       <span
         aria-hidden="true"
-        className={cn(
-          GROUND,
-          CUT[place],
-          (place === 'first' || place === 'only') && 'rounded-s-ctrl',
-          (place === 'last' || place === 'only') && 'rounded-e-ctrl',
-        )}
+        className={cn(shape(place), GROUND, outlined ? 'inset-0.5' : 'inset-0')}
       />
       <WithMenu menu={menu}>
         <button
@@ -167,7 +197,12 @@ function Station({
   )
 }
 
-function Split({ parts }: { parts: readonly BeltPart[] }): ReactElement {
+type SplitProps = {
+  parts: readonly BeltPart[]
+  roving: (part: string) => Roving
+}
+
+function Split({ parts, roving }: SplitProps): ReactElement {
   const format = useFormat()
   return (
     <>
@@ -186,22 +221,83 @@ function Split({ parts }: { parts: readonly BeltPart[] }): ReactElement {
           ) : null,
         )}
       </span>
-      <span className="pointer-events-none relative mt-2 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-        {parts.map((part, i) => (
-          <span key={part.id} data-legend={part.id} className="inline-flex items-center gap-1">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'size-1.5 shrink-0 rounded-full',
-                SHADES[Math.min(i, SHADES.length - 1)],
-              )}
-            />
-            <span className="text-foreground tabular-nums">{format.number(part.value)}</span>
-            {part.label}
-          </span>
-        ))}
+      <span
+        className={cn(
+          'pointer-events-none relative mt-2 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground',
+          // Wrapped rows of links sit 44 px apart for a thumb, so no two hit areas overlap.
+          parts.some((part) => part.href !== undefined) && 'pointer-coarse:gap-y-5',
+        )}
+      >
+        {parts.map((part, i) => {
+          const content = (
+            <>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-1.5 shrink-0 rounded-full',
+                  SHADES[Math.min(i, SHADES.length - 1)],
+                )}
+              />
+              <span className="text-foreground tabular-nums">{format.number(part.value)}</span>
+              {part.label}
+            </>
+          )
+          if (part.href === undefined) {
+            return (
+              <span key={part.id} data-legend={part.id} className="inline-flex items-center gap-1">
+                {content}
+              </span>
+            )
+          }
+          const { tabIndex, 'data-belt-item': key } = roving(part.id)
+          return (
+            // the installed link takes no data attribute, so its key sits on a box around it
+            <span key={part.id} data-legend={part.id} data-belt-item={key} className="contents">
+              <AppLink
+                href={part.href}
+                tabIndex={tabIndex}
+                className={cn('inline-flex items-center gap-1', PART_LINK)}
+              >
+                {content}
+              </AppLink>
+            </span>
+          )
+        })}
       </span>
     </>
+  )
+}
+
+type SquaresProps = {
+  station: string
+  items: readonly BeltItem[]
+  roving: (item: string) => Roving
+  onItemPress: BeltProps['onItemPress']
+  itemMenu: BeltProps['itemMenu']
+}
+
+function Squares({
+  station,
+  items,
+  roving,
+  onItemPress,
+  itemMenu,
+}: SquaresProps): ReactElement | null {
+  if (items.length === 0) return null
+  return (
+    <div className="relative mt-2 flex w-fit flex-wrap gap-(--basalt-hit-gap) [--basalt-hit-gap:4px] pointer-coarse:[--basalt-hit-gap:12px]">
+      {items.map((item) => (
+        <WithMenu key={item.id} menu={itemMenu?.(item.id, station)}>
+          <ChangeMark
+            {...roving(item.id)}
+            change={item.id}
+            label={item.label}
+            state={item.state}
+            onClick={onItemPress && (() => onItemPress(item.id, station))}
+          />
+        </WithMenu>
+      ))}
+    </div>
   )
 }
 
@@ -217,7 +313,8 @@ function step(key: string, at: number, count: number): number | undefined {
 /**
  * A way of stations, left to right: one well cut into arrows, each station with its name, its count
  * and one square per item (`ChangeMark`, so hovering one lights the same change elsewhere). The two
- * ends are wider and say what their count is made of. A station and a square each take a press and a
+ * ends are wider, say what their count is made of (a part with an `href` links there) and hold squares
+ * of their own. A station or an end can be `outlined`. A station and a square each take a press and a
  * menu; the belt is one tab stop, walked with the arrow keys, Home and End. Narrower than its `wide`
  * size the arrows become tiles and the ends rows.
  *
@@ -247,19 +344,24 @@ export function Belt({
   const format = useFormat()
   const root = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<string | null>(null)
-  const keys = [
-    ...(start ? [`s:${start.id}`] : []),
-    ...stations.flatMap((s) => [`s:${s.id}`, ...s.items.map((i) => `i:${s.id}:${i.id}`)]),
-    ...(end ? [`s:${end.id}`] : []),
+  const keysOf = (of: BeltStation | BeltEnd): string[] => [
+    `s:${of.id}`,
+    ...(of.items ?? []).map((i) => `i:${of.id}:${i.id}`),
+    ...('parts' in of ? (of.parts ?? []) : [])
+      .filter((part) => part.href !== undefined)
+      .map((part) => `p:${of.id}:${part.id}`),
   ]
+  const keys = [start, ...stations, end].flatMap((of) => (of ? keysOf(of) : []))
   const stop = active !== null && keys.includes(active) ? active : keys[0]
   const roving = (key: string): Roving => ({
     tabIndex: key === stop ? 0 : -1,
     'data-belt-item': key,
   })
-  const buttons = (): HTMLElement[] => [
-    ...(root.current?.querySelectorAll<HTMLElement>('[data-belt-item]') ?? []),
-  ]
+  // a part's key sits on the box around its link, so the link is what takes the focus
+  const buttons = (): HTMLElement[] =>
+    [...(root.current?.querySelectorAll<HTMLElement>('[data-belt-item]') ?? [])].map(
+      (el) => el.querySelector<HTMLElement>(':scope > a') ?? el,
+    )
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const all = buttons()
@@ -271,8 +373,8 @@ export function Belt({
     all[next]?.focus()
   }
   const onFocus = (event: FocusEvent<HTMLElement>): void => {
-    const key = event.target.getAttribute('data-belt-item')
-    if (key !== null) setActive(key)
+    const key = event.target.closest('[data-belt-item]')?.getAttribute('data-belt-item')
+    if (key !== null && key !== undefined) setActive(key)
   }
   const last = (start ? 1 : 0) + stations.length + (end ? 1 : 0) - 1
   const placeOf = (i: number): Place => {
@@ -294,6 +396,7 @@ export function Belt({
       id={of.id}
       wide
       place={placeOf(i)}
+      outlined={of.outlined === true}
       menu={stationMenu?.(of.id)}
       press={onStationPress && (() => onStationPress(of.id))}
       roving={roving(`s:${of.id}`)}
@@ -307,7 +410,16 @@ export function Belt({
         </>
       }
     >
-      {of.parts !== undefined && <Split parts={of.parts} />}
+      <Squares
+        station={of.id}
+        items={of.items ?? []}
+        roving={(item) => roving(`i:${of.id}:${item}`)}
+        onItemPress={onItemPress}
+        itemMenu={itemMenu}
+      />
+      {of.parts !== undefined && (
+        <Split parts={of.parts} roving={(part) => roving(`p:${of.id}:${part}`)} />
+      )}
     </Station>
   )
 
@@ -334,10 +446,11 @@ export function Belt({
             key={station.id}
             id={station.id}
             place={placeOf(i + (start ? 1 : 0))}
+            outlined={station.outlined === true}
             menu={stationMenu?.(station.id)}
             press={onStationPress && (() => onStationPress(station.id))}
             roving={roving(`s:${station.id}`)}
-            nameClassName={'text-muted-foreground'}
+            nameClassName="text-muted-foreground"
             name={
               <>
                 <span className="truncate">{station.label}</span>
@@ -349,21 +462,13 @@ export function Belt({
               </>
             }
           >
-            {station.items.length > 0 && (
-              <div className="relative mt-2 flex w-fit flex-wrap gap-(--basalt-hit-gap) [--basalt-hit-gap:4px] pointer-coarse:[--basalt-hit-gap:12px]">
-                {station.items.map((item) => (
-                  <WithMenu key={item.id} menu={itemMenu?.(item.id, station.id)}>
-                    <ChangeMark
-                      {...roving(`i:${station.id}:${item.id}`)}
-                      change={item.id}
-                      label={item.label}
-                      state={item.state}
-                      onClick={onItemPress && (() => onItemPress(item.id, station.id))}
-                    />
-                  </WithMenu>
-                ))}
-              </div>
-            )}
+            <Squares
+              station={station.id}
+              items={station.items}
+              roving={(item) => roving(`i:${station.id}:${item}`)}
+              onItemPress={onItemPress}
+              itemMenu={itemMenu}
+            />
           </Station>
         ))}
         {end !== undefined && endOf(end, last)}

@@ -16,7 +16,10 @@ const UNDER_CARD =
 
 /** Uses that are no control fill: the file, how many it holds and what each paints. */
 const ALLOWED: Readonly<Record<string, { count: number; why: string }>> = {
-  'ui/belt.tsx': { count: 1, why: "the stations' well, a region the squares and labels sit on" },
+  'ui/belt.tsx': {
+    count: 2,
+    why: "the stations' well, a region the squares and labels sit on, and the same under an outline",
+  },
   'ui/card.tsx': { count: 1, why: 'the card\'s inset band (data-surface="inset"), a region' },
   'ui/kbd.tsx': { count: 1, why: 'a key cap, printed text that takes no input' },
   'ui/table.tsx': { count: 1, why: 'the sticky table head, which must cover the rows under it' },
