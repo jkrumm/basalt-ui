@@ -102,6 +102,21 @@ describe('RowList with a size', () => {
     expect(container.querySelector('[data-phase="empty"]')).not.toBeNull()
   })
 
+  test("labelLines 'all' wraps the whole name and grows the row, at every size", () => {
+    const label = 'A sentence that is never cut. '.repeat(7).trim()
+    for (const size of [32, 48, 72] as const) {
+      const { container, unmount } = render(
+        <RowList size={size} items={[{ key: 'a', label, labelLines: 'all' }]} />,
+      )
+      const name = container.querySelector('[data-slot="row-list-target"] > span')!
+      expect(name.className).not.toMatch(/truncate|line-clamp/)
+      const line = container.querySelector('[data-slot="row-list-line"]')!
+      expect(line.className.split(' ')).toContain(`min-h-${size / 4}`)
+      expect(line.className.split(' ')).not.toContain(`h-${size / 4}`)
+      unmount()
+    }
+  })
+
   test('a fault row is tinted and carries one button', () => {
     const back = mock(() => {})
     const { getByRole, container } = render(

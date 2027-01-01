@@ -48,7 +48,8 @@ export type FlatRowListProps = FrameState & {
   /**
    * Draws the flat list: no card, rows of this height, 48 px for a 32 px row with a second line in a
    * narrow box. The second line is a detail, place, seat, act note or a chart under a figure; a
-   * coarse pointer keeps 48 px there for every 32 px row. A 72 px row wraps a name with `labelLines` onto two lines.
+   * coarse pointer keeps 48 px there for every 32 px row. A 72 px row wraps a name with `labelLines` onto two lines;
+   * `labelLines: 'all'` wraps the whole name at every size and the row grows.
    */
   size: RowSize
   /** The list's name and its visible heading. Leave it out under a heading that exists. */
@@ -110,8 +111,20 @@ const stacks = (item: RowListItem): boolean =>
   factsOf(item) !== '' ||
   (item.chart !== undefined && item.value !== undefined)
 
-const lineHeight = (size: RowSize, item: RowListItem): string =>
-  size === 32 && stacks(item) ? STACKED : HEIGHT[size]
+/** `labelLines: 'all'` wraps the whole name, so the height is a floor the row grows past. */
+const GROWS: Record<RowSize, string> = {
+  32: 'min-h-8 py-1.5 pointer-coarse:min-h-11 @max-lg:pointer-coarse:min-h-12',
+  48: 'min-h-12 py-1.5',
+  72: 'min-h-18 py-1.5',
+}
+const GROWS_STACKED =
+  'min-h-8 py-1.5 pointer-coarse:min-h-11 @max-lg:min-h-12 @max-lg:pointer-coarse:min-h-12'
+
+function lineHeight(size: RowSize, item: RowListItem): string {
+  const grows = item.labelLines === 'all'
+  if (size === 32 && stacks(item)) return grows ? GROWS_STACKED : STACKED
+  return grows ? GROWS[size] : HEIGHT[size]
+}
 
 /**
  * `pe-9` is the hover bleed and the 28 px the "..." stands in, so it never covers a figure.
@@ -395,17 +408,15 @@ function FlatRow(props: FlatRowProps): ReactElement {
   // A fault row says it with its tint; its words stay quiet.
   const stuck = item.sign?.tone === 'warn' && item.tone === undefined
   const nameId = useId()
-  // Only 72 px hold two lines of the name above the detail.
-  const wraps = size === 72 && item.labelLines !== undefined
+  // A clamped name takes two lines, which only 72 px hold above the detail.
+  const nameClass =
+    item.labelLines === 'all'
+      ? 'block wrap-break-word'
+      : size === 72 && item.labelLines !== undefined
+        ? 'line-clamp-2 wrap-break-word'
+        : 'block truncate'
   const name = (
-    <span
-      id={nameId}
-      className={cn(
-        wraps ? 'line-clamp-2 wrap-break-word' : 'block truncate',
-        'text-sm',
-        mono && 'font-mono tabular-nums',
-      )}
-    >
+    <span id={nameId} className={cn(nameClass, 'text-sm', mono && 'font-mono tabular-nums')}>
       {item.label}
     </span>
   )

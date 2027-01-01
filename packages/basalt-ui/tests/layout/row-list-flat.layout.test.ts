@@ -99,6 +99,33 @@ layout('a flat list under the pointer and the keys', () => {
   })
 })
 
+layout("a flat row with labelLines 'all' at 390 px", () => {
+  test('shows every word and grows to hold it', async () => {
+    const page = await open({ name: 'phone', width: 390, height: 1400 })
+    const got = await page.raw.evaluate(() =>
+      [...document.querySelectorAll('[data-testid="whole"] [data-slot="row-list-row"]')].map(
+        (row) => {
+          const name = row.querySelector('[data-slot="row-list-target"] > span')!
+          const box = row.getBoundingClientRect()
+          return {
+            whole: name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight,
+            inside: name.getBoundingClientRect().bottom <= box.bottom,
+            row: box.height,
+          }
+        },
+      ),
+    )
+    expect(got.map((row) => row.whole && row.inside)).toEqual([true, true, true])
+    expect(got[0]!.row).toBeGreaterThan(72)
+    expect(got[1]!.row).toBeGreaterThan(48)
+    // A short name keeps the height of its size.
+    expect(got[2]!.row).toBe(32)
+    await page.raw
+      .locator('[data-testid="whole"]')
+      .screenshot({ path: '/tmp/flat-whole-14043.png' })
+  })
+})
+
 layout('a flat row in a box under 512 px', () => {
   test('keeps its chart under the figure, inside the row', async () => {
     const page = await open()
