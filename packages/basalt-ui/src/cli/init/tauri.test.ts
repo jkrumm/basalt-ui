@@ -7,7 +7,9 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -146,6 +148,9 @@ describe('init --tauri in a Cargo workspace above the app', () => {
     const crate = read(dir, CRATE_PATH + '/Cargo.toml')
     expect(crate).not.toContain('[workspace]')
     expect(crate).not.toContain('[lints]')
+    expect(JSON.parse(read(dir, CRATE_PATH + '/mac-release.json')).app).toBe(
+      '../../../target/release/bundle/macos/desktop.app',
+    )
   })
 
   it('reads --root src typed in the app as that app, so its shell files are wired and fenced', async () => {
@@ -347,6 +352,9 @@ describe('init --tauri', () => {
       'tauri.conf.json',
       'tauri.cef.conf.json',
       'entitlements.plist',
+      'release-entitlements.plist',
+      'mac-release.sh',
+      'mac-release.json',
       'capabilities/default.json',
       'icons/icon.png',
       '.gitignore',
@@ -375,6 +383,14 @@ describe('init --tauri', () => {
     expect(scripts['tauri:build:cef']).toEndWith('-- --no-default-features')
     expect(commands.flat()).toContain(`${TAURI_CLI.name}@${TAURI_CLI.version}`)
     expect(commands.flat()).toContain('@tauri-apps/api@3.0.0-alpha.4')
+    expect(commands.flat()).toContain('basalt-config@^2.3.0')
+    expect(scripts['release:mac']).toBe('bash src-tauri/mac-release.sh')
+    expect(JSON.parse(read(dir, 'src-tauri/mac-release.json'))).toEqual({
+      app: 'target/release/bundle/macos/desk-app.app',
+      entitlements: 'release-entitlements.plist',
+      expect: { executables: ['Contents/MacOS/desk-app'] },
+      pack: { kind: 'dmg', update: 'tauri' },
+    })
   })
 
   it('seeds the commands, the native menu and the desktop entry that main.tsx imports', async () => {
@@ -741,6 +757,81 @@ describe('init --tauri', () => {
         beforeDevCommand: 'bun run dev --port 5199 --strictPort',
       },
     })
+  })
+
+  it('raises a basalt-config too old to hold the release tool, which a plain init keeps', async () => {
+    const installs = async (argv: string[], declared: string): Promise<string[]> => {
+      const pkg = { name: 'desk', devDependencies: { 'basalt-config': declared } }
+      const dir = app({ 'package.json': JSON.stringify(pkg) })
+      return (await runInit(argv, dir)).commands
+        .flat()
+        .filter((arg) => arg.startsWith('basalt-config@'))
+    }
+    expect(
+      await installs(
+        ARGS.filter((arg) => arg !== '--tauri'),
+        '^1.4.0',
+      ),
+    ).toEqual([])
+    expect(await installs(ARGS, '^1.4.0')).toHaveLength(1)
+    expect(await installs(ARGS, '^2.5.0')).toEqual([])
+  })
+
+  it('releases build, sign, notarize, verify, pack, and after a stop builds nothing again', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const bundle = join(dir, 'src-tauri/target/release/bundle/macos/desk-app.app')
+    // Stand-ins that note their call; `notarize` stores the submission as the tool does, then stops once.
+    const stubs: Record<string, string> = {
+      tauri: `echo build >>"$LOG"; mkdir -p '${bundle}/Contents'`,
+      'basalt-apple-slot': 'echo slot >>"$LOG"; exec "$@"',
+      'basalt-mac-release': `echo "$1" >>"$LOG"
+[[ "$1" != notarize ]] && exit 0
+echo '{"id":"1","codeHash":"abc"}' >'${bundle}.notary.json'
+[[ -e "$STOP" ]] && { rm "$STOP"; exit 1; }
+exit 0`,
+      codesign: 'echo CDHash=abc',
+      plutil: 'echo 0.1.0',
+    }
+    for (const [name, body] of Object.entries(stubs)) {
+      put(dir, `stubs/${name}`, `#!/usr/bin/env bash\n${body}\n`)
+      chmodSync(join(dir, 'stubs', name), 0o755)
+    }
+    // The script's one real tool, wherever this machine keeps it.
+    symlinkSync(Bun.which('jq') ?? 'jq', join(dir, 'stubs/jq'))
+    const release = (): { code: number | null; calls: string[]; err: string } => {
+      rmSync(join(dir, 'calls'), { force: true })
+      const result = Bun.spawnSync(['bash', join(dir, 'src-tauri/mac-release.sh')], {
+        env: {
+          PATH: `${join(dir, 'stubs')}:/usr/bin:/bin`,
+          LOG: join(dir, 'calls'),
+          STOP: join(dir, 'stop'),
+        },
+      })
+      const calls = existsSync(join(dir, 'calls')) ? read(dir, 'calls').trimEnd().split('\n') : []
+      return { code: result.exitCode, calls, err: result.stderr.toString() }
+    }
+    const refused = release()
+    expect(refused.code).toBe(1)
+    expect(refused.err).toContain('placeholders')
+    expect(refused.calls).toEqual([])
+
+    put(dir, 'src-tauri/tauri.release.conf.json', '{}\n')
+    // Without the tool it says what to add, before it builds.
+    renameSync(join(dir, 'stubs/basalt-mac-release'), join(dir, 'tool'))
+    const untooled = release()
+    expect(untooled.err).toContain('basalt-config ^2.3.0')
+    expect(untooled.calls).toEqual([])
+    renameSync(join(dir, 'tool'), join(dir, 'stubs/basalt-mac-release'))
+    put(dir, 'stop', '')
+    const stopped = release()
+    expect(stopped.code).toBe(1)
+    expect(stopped.calls).toEqual(['build', 'slot', 'sign', 'notarize'])
+    const resumed = release()
+    expect(resumed.code).toBe(0)
+    expect(resumed.calls).toEqual(['slot', 'notarize', 'verify', 'pack'])
+    // A finished release leaves no submission behind, so the next one builds.
+    expect(release().calls).toEqual(['build', 'slot', 'sign', 'notarize', 'verify', 'pack'])
   })
 
   it('changes nothing on a second run', async () => {

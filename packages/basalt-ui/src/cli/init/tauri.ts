@@ -39,6 +39,9 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['tauri.dev.conf.json.tpl', 'tauri.dev.conf.json'],
   ['dev.sh.tpl', 'dev.sh'],
   ['entitlements.plist.tpl', 'entitlements.plist'],
+  ['release-entitlements.plist.tpl', 'release-entitlements.plist'],
+  ['mac-release.sh.tpl', 'mac-release.sh'],
+  ['mac-release.json.tpl', 'mac-release.json'],
   ['capability.json.tpl', 'capabilities/default.json'],
   ['gitignore.tpl', '.gitignore'],
   ['README.md.tpl', 'README.md'],
@@ -209,6 +212,7 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   'tauri:build': 'tauri build',
   'tauri:dev:cef': `bash src-tauri/dev.sh ${CEF}`,
   'tauri:build:cef': `tauri build ${CEF}`,
+  'release:mac': 'bash src-tauri/mac-release.sh',
 }
 
 /** `src/commands.ts`, the native menu built from it and `desktop.ts`, which `main.tsx` imports. */
@@ -568,6 +572,9 @@ export function placeTauri(ctx: Ctx): void {
     __RUN_DEV__: dev,
     __BUILD__: `${manager} run build`,
     __RUN__: run,
+    __RELEASE__: `${manager} run release:mac`,
+    // From src-tauri/: a member's binaries land in the workspace's target/.
+    __APP__: `${plan === null ? '' : `${relative(resolve(app.dir, 'src-tauri'), plan.workspace.dir).split(sep).join('/')}/`}target/release/bundle/macos/${name}.app`,
   }
   // Each template with its values filled in: the src-tauri/ files and the lab's, one substitution.
   const fill = (template: string): string =>

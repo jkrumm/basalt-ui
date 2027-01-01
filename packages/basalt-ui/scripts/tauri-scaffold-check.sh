@@ -2,7 +2,7 @@
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, adds a second route
 # with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then writes the crate's lockfile
 # once and runs `cargo fmt --check`, `clippy` and `test` for one runtime, both `--locked`, and `basalt-rust check`
-# (not under --workspace: there the root owns those files). wry also runs the seeded desktop spec (Chromium), a window check (size and place
+# (not under --workspace: there the root owns those files). wry also bundles the app ad-hoc signed and runs `basalt-mac-release verify` on it, runs the seeded desktop spec (Chromium), a window check (size and place
 # restored the same on three starts) and memory-visits.sh, which open the app's window: a logged-in Mac. A second scaffold without --native, the default starter, gets
 # the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
@@ -295,7 +295,14 @@ if [[ "$shape" == --workspace ]]; then
   (unset CARGO_TARGET_DIR; bun x tauri build --debug --no-bundle)
   [[ -x "$root/target/debug/$name" ]] || { echo "tauri-scaffold-check: no binary at $root/target/debug/$name" >&2; exit 1; }
 fi
+# The release config names a bundle that the release tool reads: an ad-hoc signed debug build of it verifies.
 if [[ "$runtime" == wry && "$part" != window ]]; then
+  APPLE_SIGNING_IDENTITY=- bun x tauri build --debug --bundles app --config src-tauri/tauri.release.conf.json
+  sed "s|\"app\": \".*/release/bundle/|\"app\": \"$CARGO_TARGET_DIR/debug/bundle/|" src-tauri/mac-release.json >src-tauri/mac-release.check.json
+  bun x basalt-mac-release verify --config src-tauri/mac-release.check.json
+  [[ -x "$CARGO_TARGET_DIR/debug/bundle/macos/$name.app/Contents/MacOS/$name" ]] ||
+    { echo "tauri-scaffold-check: the bundle holds no Contents/MacOS/$name, which mac-release.json expects" >&2; exit 1; }
+  rm src-tauri/mac-release.check.json
   bun x playwright install chromium >/dev/null
   bun x playwright test e2e/tauri.spec.ts 9>&-
   # The screen-state lab: one state, then every state into lab/out/ (the browser is installed above).

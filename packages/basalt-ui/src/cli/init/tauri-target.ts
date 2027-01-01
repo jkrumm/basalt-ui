@@ -10,6 +10,12 @@ export const TAURI_CLI = { name: '@tauri-apps/cli', version: '3.0.0-alpha.7' } a
 /** The frontend's `invoke`, pinned like the CLI to the release the crates come from. */
 export const TAURI_API = { name: '@tauri-apps/api', version: '3.0.0-alpha.4' } as const
 
+/**
+ * The release script's `basalt-mac-release` starts at this range, above the app profile's peer range, so a
+ * declared 1.x is raised to it. A declaration the peer rule keeps is caught by the script, which names this range.
+ */
+export const RELEASE_TOOL = { name: 'basalt-config', range: '^2.3.0' } as const
+
 /** The macOS commands `--native` can add, in the order `lib.rs` lists their modules. */
 export const NATIVE = ['keychain', 'quicklook', 'share'] as const
 export type Native = (typeof NATIVE)[number]
