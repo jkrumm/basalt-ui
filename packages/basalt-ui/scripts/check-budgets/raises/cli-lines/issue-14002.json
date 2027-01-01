@@ -1,5 +1,0 @@
-{
-  "by": 15,
-  "reason": "init --tauri writes the Mac release script and its config, and raises basalt-config to a version that holds the release tool",
-  "repo": "basalt-ui"
-}

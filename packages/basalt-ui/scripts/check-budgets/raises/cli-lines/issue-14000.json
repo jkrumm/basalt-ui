@@ -1,5 +1,0 @@
-{
-  "by": 17,
-  "reason": "init --tauri --native pads the commands table of src-tauri/README.md per chosen rows, so the app format check passes",
-  "repo": "basalt-ui"
-}
