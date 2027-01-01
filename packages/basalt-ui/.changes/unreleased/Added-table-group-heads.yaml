@@ -1,5 +1,0 @@
-kind: Added
-body: "A DataTable group takes `heads`, the groups with their counts, so a group draws before any of its rows is loaded, and `onOpen` reports each group opened so the rows load then."
-time: 2026-12-31T23:28:00.000000000Z
-custom:
-    Issues: "13997"

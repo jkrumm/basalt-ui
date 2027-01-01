@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`init --tauri --native` writes the commands table in `src-tauri/README.md` already formatted, so a fresh app''s format check passes.'
-time: 2027-01-01T00:26:40.750968264Z
-custom:
-    Issues: "14000"

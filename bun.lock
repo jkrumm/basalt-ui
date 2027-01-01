@@ -180,7 +180,7 @@
     },
     "packages/basalt-ui": {
       "name": "basalt-ui",
-      "version": "3.92.0",
+      "version": "3.93.0",
       "bin": {
         "basalt-ui": "./bin/basalt-ui.mjs",
       },

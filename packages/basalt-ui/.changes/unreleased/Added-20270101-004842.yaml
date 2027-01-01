@@ -1,5 +1,0 @@
-kind: Added
-body: A Tauri app from `init --tauri` ships `src-tauri/scroll-frames.sh`, which flings a photo grid and steps through its stage in the real window and fails on missed frames, blank cells or a slow key-to-picture.
-time: 2027-01-01T00:48:42.094575+01:00
-custom:
-    Issues: "14001"

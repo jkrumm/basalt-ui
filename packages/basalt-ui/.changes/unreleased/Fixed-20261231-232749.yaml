@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A Mac window in full screen has no lead inset: the shell sets `--basalt-chrome-lead-inset` to 0 while the root carries `data-window-fullscreen`.'
-time: 2026-12-31T23:27:49.826531+01:00
-custom:
-    Issues: "13970"
