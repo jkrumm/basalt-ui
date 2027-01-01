@@ -1,5 +1,23 @@
 # Release process
 
+## Who releases
+
+A lead lands its change with its fragment and ends. It does not release: a run per change started more full CI runs
+than there were releases, because a proof went stale while its release waited in line. The factory files the release as
+its own Issue (`Release basalt-ui…`, one open at a time, naming the waiting changes), and only that Issue's lead runs
+`make release`. It needs no permission: the library maintainer role decides (since 2026-12-03).
+
+A change an app asked for (a fragment with `Issues`) waits no longer than eight hours for its release. The factory
+keeps that promise by filing the release Issue in time.
+
+Three things are released at once, by the lead that finds or lands them, and its ship note names the exception:
+
+- a broken published version;
+- a security fix;
+- a half release (§ One run, one merge window).
+
+## Commands
+
 ```bash
 make release-dry   # preview only — last-tag → next-version, the notes, what a release does before publishing, the bump Issues
 make release       # the whole release: see § One run, one merge window
@@ -8,7 +26,7 @@ make proofs        # retake the stale proof pictures: see § Proof pictures
 
 ## One run, one merge window
 
-A lead releases with this one command, from any worktree of the repo. It runs in the main checkout (a release cuts
+The release lead releases with this one command, from any worktree of the repo. It runs in the main checkout (a release cuts
 from `master` only) and takes the merge lock itself, so do not wrap it in `factory merge-lock` (a wrapped run still
 works, but waits for CI and for npm inside the window):
 
@@ -214,9 +232,7 @@ runs, and the cure is the next patch release.
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.
 
-**When to release.** Release when an app waits: no change an app asked for (a fragment with `Issues`) waits longer
-than eight hours for its release. No permission is needed, the library maintainer role decides (since 2026-12-03), and
-there is no fixed schedule. Release only through `make release`, never by dispatching the workflow by hand:
+**When to release:** § Who releases. Release only through `make release`, never by dispatching the workflow by hand:
 `release.yml` is `workflow_dispatch`-only so that merged never means published. Say which version went out and why.
 
 **Commit type discipline (affects npm versioning):**

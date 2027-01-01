@@ -40,6 +40,8 @@ bun scripts/release-plugin.ts notes <next version>                       # what 
 
 ## Releasing
 
+Only the lead of the release Issue releases, and a lead with one of the exceptions (`docs/release.md` § Who releases). Any other lead lands its change with its fragment and ends.
+
 One command. Do not dispatch CI or take the merge lock yourself: the run waits for CI before the merge line and takes the lock (`docs/release.md` § One run, one merge window). A release retakes no proof pictures: `make proofs` does (§ Proof pictures).
 
 ```bash
