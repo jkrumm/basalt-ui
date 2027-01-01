@@ -4,6 +4,7 @@
  */
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { Check } from 'lucide-react'
 import { externalHref } from 'basalt-ui'
 import { RowList } from 'basalt-ui/cards'
 import { Button } from 'basalt-ui/ui/button'
@@ -43,7 +44,7 @@ export function SlotRows(): ReactElement {
           },
           {
             label: FLAT_ROWS.queued,
-            lead: '2',
+            signAct: { icon: Check, label: FLAT_ROWS.undo, onPress: () => setPicked(null) },
             actNote: FLAT_ROWS.behind,
             act: { label: FLAT_ROWS.undo, onClick: () => setPicked(null) },
             secondAct: { label: FLAT_ROWS.look, href: externalHref('https://example.com/look') },

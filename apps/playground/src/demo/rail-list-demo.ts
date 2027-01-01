@@ -3,7 +3,7 @@
  * lines are fixture data, so they stay in one language.
  */
 import { linkOptions } from '@tanstack/react-router'
-import { Archive, Boxes, Mail, Pin, Users } from 'lucide-react'
+import { Archive, Boxes, Check, Mail, Pin, Users } from 'lucide-react'
 import { navTarget } from 'basalt-ui/router'
 import type { RailBlock, RailListGroup, RailListRow, RailListRowState } from 'basalt-ui/shell'
 import {
@@ -112,7 +112,10 @@ export function railListBlock({ rows, signs }: RailListState): RailBlock {
         dense(loud, 'rail', 'Dense rail rows', 'asks', '12:41'),
         dense(loud, 'queue', 'Queue order', 'stuck', '08:02'),
         dense(loud, 'slots', 'Test slot waits', 'work'),
-        dense(loud, 'deploy', 'Deploy lock', 'ended', 'Tue'),
+        {
+          ...dense(loud, 'deploy', 'Deploy lock', 'ended', 'Tue'),
+          signAct: { icon: Check, label: RAIL_LIST_END, onPress: () => {} },
+        },
       ],
     },
     {
