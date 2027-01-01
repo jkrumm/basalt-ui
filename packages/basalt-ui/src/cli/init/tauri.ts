@@ -60,14 +60,20 @@ const ROOT_FILES: readonly (readonly [template: string, path: string])[] = [
 /** The basalt-config release the templates' Rust files are copied from. */
 export const RUST_STANDARD = 'basalt-config@2.6.1'
 
+type Row = readonly [command: string, args: string, resolves: string]
+
 /** What one `--native` name adds beside its `src/<name>.rs`: handlers, macOS crates, a README row. */
 const MODULES: Readonly<
-  Record<Native, { commands: string[]; crates: string[]; row: string; takesPaths: boolean }>
+  Record<Native, { commands: string[]; crates: string[]; row: Row; takesPaths: boolean }>
 > = {
   keychain: {
     commands: ['keychain_set', 'keychain_get', 'keychain_delete'],
     crates: ['security-framework = "=3.7.0"'],
-    row: '| `keychain_set`, `keychain_get`, `keychain_delete` | `account`, `secret` for set | the secret or `null` for get |',
+    row: [
+      '`keychain_set`, `keychain_get`, `keychain_delete`',
+      '`account`, `secret` for set',
+      'the secret or `null` for get',
+    ],
     takesPaths: false,
   },
   quicklook: {
@@ -79,18 +85,28 @@ const MODULES: Readonly<
       'objc2-foundation = "=0.3.2"',
       'objc2-quick-look-thumbnailing = "=0.3.2"',
     ],
-    row: '| `quicklook_thumbnail` | `path`, `size`, `scale?` | PNG bytes |',
+    row: ['`quicklook_thumbnail`', '`path`, `size`, `scale?`', 'PNG bytes'],
     takesPaths: true,
   },
   share: {
     commands: ['share'],
     crates: ['objc2 = "=0.6.5"', 'objc2-app-kit = "=0.3.2"', 'objc2-foundation = "=0.3.2"'],
-    row: '| `share` | `paths` | nothing, once the share sheet opens |',
+    row: ['`share`', '`paths`', 'nothing, once the share sheet opens'],
     takesPaths: true,
   },
 }
 
 const MACOS = '#[cfg(target_os = "macos")]'
+
+/** A Markdown table as the formatter lays it out, each column as wide as its longest cell. */
+function tableLines(head: Row, rows: readonly Row[]): string[] {
+  const widths = head.map((title, at) =>
+    Math.max(title.length, ...rows.map((row) => row[at]?.length ?? 0)),
+  )
+  const line = (cells: readonly string[]): string =>
+    `| ${cells.map((cell, at) => cell.padEnd(widths[at] ?? 0)).join(' | ')} |`
+  return [line(head), line(widths.map((width) => '-'.repeat(width))), ...rows.map(line)]
+}
 
 /** The template values that depend on the chosen commands. A key that ends its line takes the line along. */
 function nativeValues(chosen: readonly Native[]): Record<string, string> {
@@ -119,9 +135,10 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
     'every one rejects with `{ code, message }`, also when it panics (`src/error.rs`). macOS only, except single',
     'instance (a second launch focuses the first) and the log.',
     '',
-    '| Command | Arguments | Resolves |',
-    '|-|-|-|',
-    ...modules.map((module) => module.row),
+    ...tableLines(
+      ['Command', 'Arguments', 'Resolves'],
+      modules.map((module) => module.row),
+    ),
   ]
   const none = [
     'The new desktop shell starts with no native command of its own. To add one, write it with `#[tauri::command]`,',

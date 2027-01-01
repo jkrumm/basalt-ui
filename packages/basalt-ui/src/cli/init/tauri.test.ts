@@ -453,9 +453,13 @@ describe('init --tauri', () => {
     expect(readme).not.toMatch(/keychain_get|quicklook_thumbnail|__[A-Z_]+__/)
   })
 
-  it('seeds the lab and the desktop README already formatted', async () => {
+  it.each([
+    ['no --native', ARGS],
+    ['--native share', [...ARGS, '--native', 'share']],
+    ['every --native', NATIVE],
+  ])('seeds the lab and the desktop README already formatted, %s', async (_, argv) => {
     const dir = app()
-    await runInit(ARGS, dir)
+    await runInit(argv, dir)
     const check = Bun.spawnSync([OXFMT, '--check', 'lab/run.ts', 'src-tauri/README.md'], {
       cwd: dir,
       stdout: 'pipe',
