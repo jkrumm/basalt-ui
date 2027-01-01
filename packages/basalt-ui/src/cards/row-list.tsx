@@ -182,10 +182,12 @@ export type RowListProps<I = unknown> = FrameHead &
      */
     active?: string | null | undefined
     /**
-     * The body holds this many rows of height at every phase; more rows scroll. A whole number, 1 or
-     * more. Default 5.
+     * A number (whole, 1 or more; default 5) holds that many rows of height at every phase; more rows
+     * scroll. `'fit'` is for a page that owns the scroll: the list is as tall as its rows, nothing in it
+     * scrolls, and every `label` and `detail` wraps whole unless its row sets `labelLines` or
+     * `detailLines`. The loading state draws 5 rows.
      */
-    bodyRows?: ListRows
+    bodyRows?: ListRows | 'fit'
     /**
      * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
      * row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
@@ -380,6 +382,8 @@ type RowProps = {
   /** The shared tracks the list draws its rows on: `CHART_COLUMNS`, `COLUMNS` or none. */
   tracks: 'chart' | 'status' | undefined
   phase: Box['phase']
+  /** `bodyRows: 'fit'`: a name and a detail wrap whole unless the row counts its lines. */
+  whole: boolean
 }
 
 /** Calls the chart slot as a component, so a throw lands in the card's boundary. */
@@ -387,7 +391,9 @@ function RowChart({ chart, phase }: { chart: BoxSlot; phase: Box['phase'] }): Re
   return chart({ height: ROW_CHART_HEIGHT, phase })
 }
 
-function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElement {
+function Row({ item, mono, lines, current, tracks, phase, whole }: RowProps): ReactElement {
+  const labelLines = item.labelLines ?? (whole ? 'all' : undefined)
+  const detailLines = item.detailLines ?? (whole ? 'all' : undefined)
   const columns = tracks === 'status'
   const charted = tracks === 'chart'
   const marked = item.mark !== undefined
@@ -407,14 +413,16 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
         style: { paddingInlineStart: `calc(var(--spacing) * ${indent * 3})` } as CSSProperties,
       })}
     >
-      <span className="flex min-w-0 items-baseline gap-2">
+      <span className={cn('flex min-w-0 items-baseline gap-2', whole && 'flex-wrap gap-y-0')}>
         <span
           data-slot="row-list-label"
           className={cn(
             'min-w-0 text-sm',
             // The widest a label holds its track open against the chart.
             charted && 'max-w-[50cqi]',
-            detailClass(item.labelLines),
+            detailClass(labelLines),
+            // Also breaks an unbroken token inside a chart's `auto` track.
+            whole && 'wrap-anywhere',
             mono && 'font-mono tabular-nums',
           )}
           title={item.label}
@@ -422,7 +430,10 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
           {item.label}
         </span>
         {item.meta !== undefined && (
-          <span data-slot="row-list-meta" className="shrink-0 text-xs text-muted-foreground">
+          <span
+            data-slot="row-list-meta"
+            className={cn('text-xs text-muted-foreground', whole ? 'wrap-anywhere' : 'shrink-0')}
+          >
             {item.meta}
           </span>
         )}
@@ -432,7 +443,8 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
           data-slot="row-list-detail"
           className={cn(
             'text-xs text-muted-foreground',
-            detailClass(item.detailLines),
+            detailClass(detailLines),
+            whole && 'wrap-anywhere',
             // Fills the name's track and never widens it, so the detail gives way before the chart's track is empty.
             charted && 'contain-inline-size',
           )}
@@ -505,7 +517,7 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
   const row = cn(
     ROW_BASE,
     ROW_HEIGHT[lines],
-    (item.labelLines !== undefined || item.detailLines !== undefined) && 'py-1.5',
+    (labelLines !== undefined || detailLines !== undefined) && 'py-1.5',
     columns && 'col-span-3 grid grid-cols-subgrid gap-0',
     charted && 'col-span-4 grid grid-cols-subgrid gap-0',
   )
@@ -549,7 +561,8 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
  * its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
  * every phase (a row with `labelLines` or `detailLines` makes it a floor that grows while every row fits `bodyRows`),
- * scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
+ * scrolls past `bodyRows` and its loading skeleton draws the rows it will become. `bodyRows: 'fit'`
+ * drops the fixed body: rows wrap whole, the list is as tall as its rows and the page scrolls.
  * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions` and `menu`
  * entries (submenus and ticked choices), then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
@@ -594,6 +607,7 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  *
  * @example
  * <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
+ * <RowList title="Inbox" items={threads} lines={2} bodyRows="fit" />
  *
  * @example
  * // A flat list of changes in two groups, under the page's own heading.
@@ -681,7 +695,11 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
     setAt(row)
     link?.enter(row)
   }
-  const rows = listRows(props.bodyRows, FEWEST_ROWS)
+  const fit = props.bodyRows === 'fit'
+  const rows = listRows(
+    typeof props.bodyRows === 'number' ? props.bodyRows : undefined,
+    FEWEST_ROWS,
+  )
   const lines = props.lines ?? 1
   const mono = props.mono ?? false
   const hairline = props.separator === 'hairline'
@@ -699,7 +717,7 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
       : undefined
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const resolved = resolveFrame({ phase, empty: emptyState }, 'RowList')
-  const scrolls = items.length > rows && resolved.body
+  const scrolls = !fit && items.length > rows && resolved.body
   return (
     <div
       data-slot="row-list"
@@ -727,12 +745,16 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
         />
         <Inset
           className={cn('flex grow flex-col', lines === 1 && ROW_STEP)}
-          style={bodyHeight(
-            rows,
-            lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
-            growsBody(items, rows) ||
-              (items.length <= rows && items.some((item) => item.labelLines !== undefined)),
-          )}
+          style={
+            fit
+              ? undefined
+              : bodyHeight(
+                  rows,
+                  lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
+                  growsBody(items, rows) ||
+                    (items.length <= rows && items.some((item) => item.labelLines !== undefined)),
+                )
+          }
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase
@@ -743,7 +765,7 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
               className="flex flex-1 flex-col"
             >
               {() => (
-                <ScrollRegion label={title}>
+                <ScrollRegion label={title} fit={fit}>
                   {/* The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one. */}
                   <ul
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles
@@ -815,6 +837,7 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 current={keyOf(item) === active}
                                 tracks={tracks}
                                 phase={resolved.tag === 'stale' ? 'stale' : 'ready'}
+                                whole={fit}
                               />
                               {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                             </li>

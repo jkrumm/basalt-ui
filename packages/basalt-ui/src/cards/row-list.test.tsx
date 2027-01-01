@@ -46,6 +46,33 @@ const borderClasses = (root: ParentNode): string[] =>
       .filter((c) => /^(border|divide)(-|$)/.test(c) && !/^border-(0|none)$/.test(c)),
   )
 
+describe("RowList body 'fit'", () => {
+  const long = Array.from({ length: 8 }, (_, i) => ({ label: `row ${i}`, detail: 'second line' }))
+
+  test('no height, no inner scroll, no cue, and every line wraps', () => {
+    const { container } = draw({ items: long, bodyRows: 'fit' })
+    expect(container.querySelector<HTMLElement>('[data-slot="inset"]')?.style.height).toBe('')
+    expect(container.querySelector('[data-slot="list-scroll"]')?.className).not.toContain(
+      'overflow-y-auto',
+    )
+    expect(container.querySelector('[data-slot="row-list-scroll-cue"]')).toBeNull()
+    expect(container.querySelectorAll('[data-slot="row-list-row"]')).toHaveLength(8)
+    for (const slot of ['row-list-label', 'row-list-detail']) {
+      expect(container.querySelector(`[data-slot="${slot}"]`)?.className).not.toContain('truncate')
+    }
+  })
+
+  test("a row's own line count still clamps it", () => {
+    const { container } = draw({
+      items: [{ label: 'a', detail: 'b', detailLines: 2 }],
+      bodyRows: 'fit',
+    })
+    expect(container.querySelector('[data-slot="row-list-detail"]')?.className).toContain(
+      'line-clamp-2',
+    )
+  })
+})
+
 describe('RowList', () => {
   test('a value with a valueTooltip names it to a screen reader and marks the shot trigger', () => {
     const full = '10 December 2026 at 03:23'
