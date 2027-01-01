@@ -1,0 +1,1 @@
+A DataTable can draw the headings and counts of its groups before any row of a group loads, and the page loads a group's rows when the group opens. A Mac window in full screen no longer keeps the space for the traffic lights.
