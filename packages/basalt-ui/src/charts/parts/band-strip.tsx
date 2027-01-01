@@ -434,14 +434,13 @@ function stretchesOf(runs: readonly Run[]): Stretch[] {
   return out
 }
 
-/** The ink on a fill: a fill that lets the card through is read as what it shows on the card. */
+/**
+ * The ink on a fill: a fill that lets the card through is read as what it shows on the card. An alpha
+ * layer is `color-mix(in srgb, c N%, transparent)`; with the card in place of `transparent` it is the
+ * layer composited over the card, and a layer wrapped in another composes as it lies.
+ */
 function inkOnFill(fill: string): string {
-  const mixed = /^color-mix\(in srgb, (.*) (\d+)%, transparent\)$/.exec(fill)
-  if (!mixed) return inkOn(fill)
-  const color = mixed[1] as string
-  return inkOn(
-    Number(mixed[2]) >= 100 ? color : `color-mix(in srgb, ${color} ${mixed[2]}%, ${CV.surface})`,
-  )
+  return inkOn(fill.replaceAll(', transparent)', `, ${CV.surface})`))
 }
 
 /**
