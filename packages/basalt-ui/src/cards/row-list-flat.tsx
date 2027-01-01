@@ -143,6 +143,8 @@ type Tracks = {
   seat: boolean
   chart: boolean
   value: boolean
+  /** A row makes its sign a button: the lead track holds 44 px under a finger. */
+  acted: boolean
   /** The characters of the longest value: the track every row of the list keeps. */
   valueChars: number
 }
@@ -153,13 +155,17 @@ const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
       ? 'picture'
       : items.some((item) => item.lead !== undefined)
         ? 'text'
-        : items.some((item) => item.sign !== undefined || item.mark !== undefined)
+        : items.some(
+              (item) =>
+                item.sign !== undefined || item.signAct !== undefined || item.mark !== undefined,
+            )
           ? 'sign'
           : undefined,
   place: items.some((item) => item.place !== undefined),
   seat: items.some((item) => item.seat !== undefined),
   chart: items.some((item) => item.chart !== undefined),
   value: items.some((item) => item.value !== undefined),
+  acted: items.some((item) => item.signAct !== undefined),
   valueChars: items.reduce((most, item) => Math.max(most, item.value?.length ?? 0), 0),
 })
 
@@ -200,8 +206,51 @@ function Picture({ src, name }: { src: string; name: string }): ReactElement {
 const LEAD_WIDTH = { picture: 'w-23', text: 'w-7', sign: 'w-4' } as const
 const BELOW_INSET = { picture: 'ps-28', text: 'ps-12', sign: 'ps-9' } as const
 
-function Lead({ item, lead }: { item: RowListItem; lead: keyof typeof LEAD_WIDTH }): ReactElement {
-  const box = cn('flex shrink-0 items-center justify-center', LEAD_WIDTH[lead])
+function Lead({
+  item,
+  lead,
+  rowName,
+  wide,
+}: {
+  item: RowListItem
+  lead: keyof typeof LEAD_WIDTH
+  /** A row of the list has a sign button. */
+  wide: boolean
+  /** The id of the row's name, which follows the act's name in the button's accessible name. */
+  rowName: string
+}): ReactElement {
+  const id = useId()
+  const box = cn(
+    'flex shrink-0 items-center justify-center',
+    LEAD_WIDTH[lead],
+    wide && lead !== 'picture' && 'pointer-coarse:w-11',
+  )
+  const sign = item.sign
+  const act = item.signAct
+  // First: an act is never dropped, so it stands where a picture or lead would.
+  if (act !== undefined) {
+    const Icon = act.icon
+    return (
+      <span
+        data-slot="row-list-sign"
+        className={cn(box, 'relative h-4', TONE_INK[sign?.tone ?? 'neutral'])}
+      >
+        {sign !== undefined && <span className="sr-only">{sign.label}</span>}
+        {/* Out of the flow and above the row's target: the columns stay, a press does not open. */}
+        <button
+          type="button"
+          id={id}
+          aria-label={act.label}
+          aria-labelledby={`${id} ${rowName}`}
+          data-slot="row-list-sign-act"
+          onClick={act.onPress}
+          className="absolute top-1/2 left-1/2 z-1 flex size-6 -translate-1/2 items-center justify-center rounded-chip border-0 bg-transparent p-0 text-inherit hover:bg-accent focus-ring pointer-coarse:size-11"
+        >
+          <Icon aria-hidden="true" size={16} />
+        </button>
+      </span>
+    )
+  }
   if (lead === 'picture' && item.picture !== undefined) {
     return (
       <span data-slot="row-list-picture" className={box}>
@@ -219,7 +268,6 @@ function Lead({ item, lead }: { item: RowListItem; lead: keyof typeof LEAD_WIDTH
       </span>
     )
   }
-  const sign = item.sign
   if (sign !== undefined) {
     const Icon = sign.icon
     return (
@@ -413,7 +461,9 @@ function FlatRow(props: FlatRowProps): ReactElement {
   const facts = factsOf(item)
   return (
     <>
-      {tracks.lead !== undefined && <Lead item={item} lead={tracks.lead} />}
+      {tracks.lead !== undefined && (
+        <Lead item={item} lead={tracks.lead} rowName={nameId} wide={tracks.acted} />
+      )}
       {/* The button shares the flexible area, so a row that has one keeps its columns where the others are. */}
       <span className="flex min-w-0 flex-1 items-center gap-3">
         <span
@@ -713,6 +763,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
                     className={cn(
                       'min-w-0 pe-2 pb-2',
                       tracks.lead === undefined ? 'ps-2' : BELOW_INSET[tracks.lead],
+                      tracks.acted && tracks.lead !== 'picture' && 'pointer-coarse:ps-16',
                     )}
                   >
                     {item.below}
