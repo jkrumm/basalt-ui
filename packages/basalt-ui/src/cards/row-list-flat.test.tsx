@@ -119,6 +119,23 @@ describe('RowList with a size', () => {
     }
   })
 
+  test('a sign button stands where a lead or a picture would, so it is never dropped', () => {
+    const close = mock(() => {})
+    const signAct = { icon: Dot, label: 'Close', onPress: close }
+    const { getByRole } = render(
+      <RowList
+        size={72}
+        items={[
+          { label: 'Queued', lead: '2', signAct },
+          { label: 'Pictured', picture: 'shot.png', signAct },
+        ]}
+      />,
+    )
+    fireEvent.click(getByRole('button', { name: 'Close Queued' }))
+    fireEvent.click(getByRole('button', { name: 'Close Pictured' }))
+    expect(close).toHaveBeenCalledTimes(2)
+  })
+
   test('a fault row is tinted and carries one button', () => {
     const back = mock(() => {})
     const { getByRole, container } = render(

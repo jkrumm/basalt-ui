@@ -71,6 +71,27 @@ describe('rail list', () => {
     expect(document.activeElement).toBe(talk)
   })
 
+  test('a sign button runs its act without following the row, Left of its link', () => {
+    let pressed = 0
+    let followed = 0
+    const signAct = { icon: Icon, label: 'Close', onPress: () => (pressed += 1) }
+    const rows = [{ id: 't', title: 'Just talk', state: 'ended' as const, signAct, href }]
+    render(
+      <RailList
+        block={{ ...block, groups: [{ id: 'talk', rows }] }}
+        onFollow={() => (followed += 1)}
+      />,
+    )
+    const talk = link(/ended.*Just talk/i)
+    const close = screen.getByRole('button', { name: 'Close Just talk' })
+    expect(talk.contains(close)).toBe(false)
+    act(() => talk.focus())
+    fireEvent.keyDown(talk, { key: 'ArrowLeft' })
+    expect(document.activeElement).toBe(close)
+    fireEvent.click(close)
+    expect([pressed, followed]).toEqual([1, 0])
+  })
+
   test('Right reaches the row\'s "..." and Left returns', () => {
     render(<RailList block={block} />)
     const talk = link(/Just talk/)

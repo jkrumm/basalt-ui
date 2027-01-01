@@ -129,6 +129,15 @@ export type RowListItem = RowTarget & {
    * screen reader. A `warn` sign on a row with no `tone` also turns the `detail` to the warn ink (stuck).
    */
   sign?: { icon: IconComponent; label: string; tone?: Tone | undefined } | undefined
+  /**
+   * Flat lists only: makes the sign a button, drawn as `icon` where the `sign` stands, in its ink (a
+   * check that closes the row): a press, Enter or Space runs `onPress` and does not open the row.
+   * `label` names the act; the row's name follows it in the button's accessible name, and the `sign`
+   * keeps its `label`. On touch the sign column of the whole
+   * list widens to hold a 44 px target off the name. The button stands in place of a `picture` or
+   * `lead` of its row.
+   */
+  signAct?: { icon: IconComponent; label: string; onPress: () => void } | undefined
   /** Flat lists of 72 px rows only: a picture in place of the sign, 92 by 56, decoration. */
   picture?: string | undefined
   /** Flat lists only: the 112 px column (a product, a repo). */

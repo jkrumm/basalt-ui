@@ -1,0 +1,10 @@
+/*
+ * The `sign-act` fixture's Tailwind v4 entry, compiled WITH preflight.
+ * `sign-act.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source './fixture/sign-act-fixture.tsx';
+@source '../../src/ui';
+@source '../../src/core';
+@source '../../src/cards';
+@source '../../src/shell';

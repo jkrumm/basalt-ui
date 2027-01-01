@@ -133,6 +133,47 @@ function StateSign({ state }: { state: RailListRowState | undefined }): ReactEle
   )
 }
 
+/** The sign's column of a list with a sign button: wide enough on touch that 44 px miss the title. */
+const ACT_SLOT = 'flex size-3.5 shrink-0 justify-center self-center pointer-coarse:w-7'
+
+/**
+ * A row's sign as a button, a sibling of the link that lies over the room the link keeps for the
+ * sign: a link cannot hold a button, and a press must not follow the row.
+ */
+function SignAct({
+  act,
+  titleId,
+  under,
+  said,
+}: {
+  act: NonNullable<RailListRow['signAct']>
+  titleId: string
+  under: boolean
+  /** The row has a second line, so its sign stands at the top and not in the middle. */
+  said: boolean
+}): ReactElement {
+  const id = useId()
+  const Icon = act.icon
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      id={id}
+      aria-label={act.label}
+      aria-labelledby={`${id} ${titleId}`}
+      data-slot="shell-rail-list-sign-act"
+      onClick={act.onPress}
+      className={cn(
+        'absolute z-1 flex size-6 items-center justify-center rounded-ctrl text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring pointer-coarse:top-0 pointer-coarse:size-11',
+        under ? 'start-3.75 pointer-coarse:start-2.5' : 'start-1.25 pointer-coarse:start-0',
+        said ? 'top-1 pointer-coarse:items-start pointer-coarse:pt-2.25' : 'top-0.5',
+      )}
+    >
+      <Icon className="size-3.5" aria-hidden />
+    </button>
+  )
+}
+
 /** The delay of a row's facts, on hover and on keyboard focus. */
 export const FACTS_DELAY = 400
 
@@ -516,6 +557,7 @@ function Row({
   row,
   under,
   signed,
+  acted,
   tipped,
   stop,
   onFocus,
@@ -527,6 +569,8 @@ function Row({
   row: RailListRow
   under: boolean
   signed: boolean
+  /** A row of the list makes its sign a button. */
+  acted: boolean
   tipped: boolean
   port: DragLike | undefined
   list: string
@@ -539,6 +583,9 @@ function Row({
   )
   const Glyph = row.icon
   const Mark = row.mark?.icon
+  const titleId = useId()
+  const t = useMessages(shell)
+  const press = row.signAct
   return (
     <Item
       name={row.title}
@@ -551,6 +598,7 @@ function Row({
         under && 'before:absolute before:inset-y-1 before:start-3 before:w-px before:bg-border',
       )}
     >
+      {press !== undefined && <SignAct act={press} titleId={titleId} under={under} said={!dense} />}
       <Tipped tipped={tipped} facts={row.facts}>
         <AppLink
           href={row.href}
@@ -566,11 +614,25 @@ function Row({
           )}
         >
           <span className="flex w-full items-baseline gap-1.5">
-            {signed && <StateSign state={row.state} />}
+            {press !== undefined ? (
+              // The button covers this room; the link still says the state.
+              <span className={ACT_SLOT}>
+                {row.state !== undefined && (
+                  <span className="sr-only">{t(STATE_SIGNS[row.state].word)}</span>
+                )}
+              </span>
+            ) : acted ? (
+              <span className={ACT_SLOT}>
+                <StateSign state={row.state} />
+              </span>
+            ) : (
+              signed && <StateSign state={row.state} />
+            )}
             {Glyph !== undefined && (
               <Glyph className="size-3.5 shrink-0 self-center text-muted-foreground" aria-hidden />
             )}
             <span
+              id={titleId}
               className={cn(
                 'min-w-0 flex-1 truncate text-foreground',
                 row.fresh === true && 'font-semibold',
@@ -600,6 +662,7 @@ function Row({
                 'w-full truncate text-xs leading-4 text-faint pointer-coarse:pe-9 touch-tablet:pe-10',
                 // Under the title: past the sign and the glyph, where the row has them.
                 signed && Glyph !== undefined ? 'ps-10' : (signed || Glyph !== undefined) && 'ps-5',
+                acted && (Glyph !== undefined ? 'pointer-coarse:ps-13.5' : 'pointer-coarse:ps-8.5'),
               )}
             >
               {row.say}
@@ -625,7 +688,8 @@ export function RailList({
   const [focused, setFocused] = useState<string>()
   const stop = tabStop(block.groups, focused)
   const rows = block.groups.flatMap((group) => group.rows ?? [])
-  const signed = rows.some((row) => row.state !== undefined)
+  const acted = rows.some((row) => row.signAct !== undefined)
+  const signed = acted || rows.some((row) => row.state !== undefined)
   const tipped =
     rows.some((row) => row.facts !== undefined) ||
     block.groups.some((group) => group.head?.facts !== undefined)
@@ -672,6 +736,7 @@ export function RailList({
                       row={row}
                       under={group.head !== undefined}
                       signed={signed}
+                      acted={acted}
                       tipped={tipped}
                       port={block.drop?.port}
                       list={list}

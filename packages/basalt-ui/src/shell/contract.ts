@@ -81,6 +81,14 @@ export type RailListRow = {
    * titles stay in one column.
    */
   state?: RailListRowState
+  /**
+   * Makes the row's sign a button, drawn as `icon` where the state's sign stands (a check that
+   * closes the chat): a press, Enter or Space runs `onPress` and does not follow the row. `label`
+   * names the act; the row's title follows it in the button's accessible name, and the row's link
+   * still says its `state`. Reached by Left from the row. On touch the sign's column of the whole
+   * list widens to hold a 44 px target.
+   */
+  signAct?: RailListAct & { icon: IconComponent }
   /** A glyph before the title, after the state's sign: what kind of thing the row is. */
   icon?: IconComponent
   /**
