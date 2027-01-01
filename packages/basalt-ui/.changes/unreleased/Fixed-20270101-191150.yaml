@@ -1,0 +1,5 @@
+kind: Fixed
+body: A bare hairline RowList draws its dividers straight from end to end, not curved at the row's ends.
+time: 2027-01-01T19:11:50.707123+01:00
+custom:
+    Issues: "14391"

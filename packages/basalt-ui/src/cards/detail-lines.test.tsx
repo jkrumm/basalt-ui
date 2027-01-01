@@ -79,7 +79,7 @@ describe('RowList label', () => {
     expect(labels[0]!.className).not.toContain('truncate')
     expect(labels[1]!.className).toContain('truncate')
     expect(container.querySelector('[data-slot="row-list-row"]')!.className).toContain(
-      'border-grid',
+      'before:bg-grid',
     )
     expect(container.querySelector<HTMLElement>('[data-slot="inset"]')!.style.minHeight).not.toBe(
       '',

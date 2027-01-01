@@ -182,10 +182,10 @@ describe('RowList', () => {
     const ruled = draw({ separator: 'hairline' })
     const rows = [...ruled.container.querySelectorAll('[data-slot="row-list-row"]')]
     for (const row of rows) {
-      expect(row.className).toContain('border-grid')
+      expect(row.className).toContain('before:bg-grid')
       expect(row.className).not.toContain('border-foreground')
     }
-    expect(rows[0]!.className).toContain('last:border-b-0')
+    expect(rows[0]!.className).toContain('first:before:hidden')
   })
 
   test('a row and its target share one radius, stepped down from the inset', () => {
