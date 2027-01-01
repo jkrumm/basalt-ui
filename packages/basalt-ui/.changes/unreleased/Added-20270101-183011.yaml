@@ -1,5 +1,5 @@
 kind: Added
-body: 'A rail list row and a flat RowList row can make their leading sign a button with signAct (icon, label, onPress): a check that closes a chat, by mouse, keyboard and a 44 px touch target, without opening the row.'
+body: 'A rail list row and a flat `RowList` row can make their leading sign a button with `signAct` (icon, label, onPress): a check that closes a chat, by mouse, keyboard and a 44 px touch target, without opening the row.'
 time: 2027-01-01T18:30:11.646701+01:00
 custom:
     Issues: "14370"
