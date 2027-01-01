@@ -16,7 +16,8 @@ focused row takes a surface, and `separator="hairline"` opts in to a rule in the
 row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
 its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
 every phase (a row with `labelLines` or `detailLines` makes it a floor that grows while every row fits `bodyRows`),
-scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
+scrolls past `bodyRows` and its loading skeleton draws the rows it will become. `bodyRows: 'fit'`
+drops the fixed body: rows wrap whole, the list is as tall as its rows and the page scrolls.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions` and `menu`
 entries (submenus and ticked choices), then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
@@ -78,6 +79,7 @@ RowList(props: FlatRowListProps): ReactElement
 
 ```tsx
 <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
+<RowList title="Inbox" items={threads} lines={2} bodyRows="fit" />
 ```
 
 ## Example

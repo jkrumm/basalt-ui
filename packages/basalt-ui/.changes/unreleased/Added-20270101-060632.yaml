@@ -1,0 +1,5 @@
+kind: Added
+body: '`RowList bodyRows="fit"` wraps every row whole and grows with its rows without scrolling inside, for a page that owns the scroll.'
+time: 2027-01-01T06:06:32.934754+01:00
+custom:
+    Issues: "14123"
