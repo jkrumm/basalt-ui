@@ -59,11 +59,37 @@ The policy's `img-src` is `'self' data: blob:`. Add any outside image host or cu
 
 ## Updates
 
-The updater is built only when the config holds `plugins.updater`. Fill in both placeholders in
-`tauri.release.conf.json`, add `--config src-tauri/tauri.release.conf.json` to the release build, and keep
-signing (`bundle.createUpdaterArtifacts`, the private key) and publishing in your release job.
-`requireSignedVersion` is on, so a release signature must carry the version, or the update is refused.
+The updater is built only when the config holds `plugins.updater`: fill in both placeholders in
+`tauri.release.conf.json`, which the release below builds with. `requireSignedVersion` is on, so a release signature
+must carry the version, or the update is refused.
 With the endpoint placeholder left in, the app does not start; with the key placeholder, every update is refused.
 
 Before shipping, set your own `identifier` in `tauri.conf.json` (and in `tauri.dev.conf.json`, ending in `.dev`) and replace `icons/icon.png`.
-Signing and notarizing are the app's own.
+
+## Release
+
+`__RELEASE__` turns the app into a notarized Mac release, which your app publishes itself. It builds the wry app, signs
+it (Developer ID), notarizes, verifies and packs it with `basalt-mac-release` (`basalt-config`), then prints the
+paths of the dmg, update archive and signature in `src-tauri/dist/`. CEF releases are not covered.
+
+You need macOS, Xcode's tools, `jq` and the variables below. An empty one is read with `secrets-run` from the item
+`APPLE_CREDENTIALS_ITEM=<op://vault/item>`, under the field in brackets.
+
+| Variable                                                                                      | Value                           |
+| --------------------------------------------------------------------------------------------- | ------------------------------- |
+| `APPLE_TEAM_ID` (`team-id`)                                                                   | `<your-team-id>`                |
+| `ASC_KEY_P8` (`asc-key-p8`)                                                                   | `<App Store Connect API key>`   |
+| `ASC_KEY_ID` (`asc-key-id`)                                                                   | `<key-id>`                      |
+| `ASC_ISSUER_ID` (`asc-issuer-id`)                                                             | `<issuer-id>`                   |
+| `TAURI_SIGNING_PRIVATE_KEY` or `TAURI_SIGNING_PRIVATE_KEY_PATH` (`tauri-signing-private-key`) | `<updater private key>`         |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                                                          | `<key password>`, if it has one |
+
+Create the updater key pair once with `tauri signer generate`; the public half is `pubkey`. Do the first real release
+on a logged-in Mac with the Developer ID Application certificate in the keychain, since macOS may ask to allow the
+key. `SIGNING_KEYCHAIN` with `SIGNING_KEYCHAIN_PASS_FILE` unlocks a keychain first.
+
+Apple can take hours. After a stop, run the same command again: a submitted app is not built or signed again, and the
+wait goes on. After a change to the code, delete the file the command names, so it builds again.
+
+Publish the update feed at the `endpoints` address yourself. For an update it answers JSON with `version`, `url` (of
+the `.app.tar.gz`) and `signature` (the text of its `.sig` file), and `204` when there is none.

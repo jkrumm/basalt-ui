@@ -1,0 +1,5 @@
+kind: Added
+body: 'The Tauri starter has a release path: the release:mac script builds, signs, notarizes, verifies and packs a Mac app with basalt-mac-release, and publishes nothing. An app with a src-tauri/ already keeps its own.'
+time: 2027-01-01T00:40:03.858255+01:00
+custom:
+    Issues: "14002"

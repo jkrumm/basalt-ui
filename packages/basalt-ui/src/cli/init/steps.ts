@@ -30,7 +30,7 @@ import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../project'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { VITE_CONFIGS } from '../router-wiring'
-import { ownsTauri, TAURI_API, TAURI_CLI } from './tauri-target'
+import { ownsTauri, RELEASE_TOOL, TAURI_API, TAURI_CLI } from './tauri-target'
 import type { CargoPort, Native } from './tauri-target'
 import { isSiblingApp, peerHome, unplacedPeers } from '../resolver'
 import { sync } from '../sync'
@@ -608,10 +608,12 @@ export function installPeers(ctx: Ctx): void {
     Object.entries(group)
       .filter(([name, spec]) => !met(name, spec))
       .map(([name, spec]) => `${name}@${spec}`)
-  // The desktop CLI and `invoke`, only where `src-tauri/` is `init`'s to write.
+  // The desktop CLI, `invoke` and the release tool, only where `src-tauri/` is `init`'s to write.
   if (ownsTauri(ctx)) {
     plan.dev[TAURI_CLI.name] = TAURI_CLI.version
     plan.runtime[TAURI_API.name] = TAURI_API.version
+    plan.dev[RELEASE_TOOL.name] = RELEASE_TOOL.range
+    plan.ranges[RELEASE_TOOL.name] = RELEASE_TOOL.range
   }
   const runtime = missing(plan.runtime)
   const dev = missing(plan.dev)

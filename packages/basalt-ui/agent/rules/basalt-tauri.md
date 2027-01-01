@@ -17,9 +17,9 @@ not guarded:
 - Focus: closing any overlay (dialog, sheet, menu, popover) returns focus to what opened it. A control removed while it has focus hands focus on to another one, never to `body`.
 - Narrow window: every control stays reachable at the minimum window width (`min_inner_size` in `src-tauri/src/window.rs`, 720): no sideways scroll, nothing covered.
 - `e2e/tauri.spec.ts` holds focus, width, DOM growth and `Element.animate` in the Playwright lane. Add each new overlay and route to what it covers.
+- Never sign or notarize by hand: the `release:mac` script (`src-tauri/mac-release.sh`) does.
 - A command is listed in `build.rs` and granted in the capabilities. Menus come from `src/commands.ts`; a tray and a global shortcut are added in Rust and run a command id.
-- A red lint is an instruction: fix it, and excuse only with `#[expect]` and a reason on the smallest item.
-- Run `cargo check -p <crate>` after an edit, and read the pinned version's source for an API.
+- A red lint is an instruction: fix it, and excuse only with `#[expect]` and a reason on the smallest item. Run `cargo check -p <crate>` after an edit, and read the pinned version's source for an API.
 - Start a new module once a file passes 800 lines. A new crate, dependency or `pub` item gets its reason in the commit.
 - A public error is its own type, never a plain string or a `Box<dyn Error>`. A trait sits only at an I/O boundary, with its fake.
 - Files a user owns are written only by the module that owns writes. Blocking work goes through `error::blocking`. Regenerate a lock conflict, never merge it.
