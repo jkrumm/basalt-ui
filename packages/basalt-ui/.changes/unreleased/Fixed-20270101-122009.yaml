@@ -1,5 +1,0 @@
-kind: Fixed
-body: A second Escape pressed while `PhotoStage` still zooms back to fit now reaches the app, and `control.close()` called then flies from fit.
-time: 2027-01-01T12:20:09.515862+01:00
-custom:
-    Issues: "14249"

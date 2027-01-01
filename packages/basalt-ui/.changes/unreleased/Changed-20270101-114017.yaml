@@ -1,5 +1,0 @@
-kind: Changed
-body: "A flat `RowList` (`size`) loads as its own chunk, so a card list's first load is 2.8 kB smaller (gzip); a flat list shows its loading rows until the chunk arrives, and a test awaits its rows."
-time: 2027-01-01T11:40:17.382597941Z
-custom:
-    Issues: "14252"

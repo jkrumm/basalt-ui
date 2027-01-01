@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`RowList` with `bodyRows=\"fit\"` wraps a long `value` and `valueDetail` instead of squeezing the name to a letter per line."
-time: 2027-01-01T10:55:26.316134165Z
-custom:
-    Issues: "14241"

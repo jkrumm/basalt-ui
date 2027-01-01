@@ -676,7 +676,7 @@
     },
     {
       "id": "cards-row-list-flat-chunk",
-      "since": "next",
+      "since": "3.95.0",
       "kind": "manual",
       "from": "basalt-ui/cards#RowList.size",
       "to": "a flat list (size) loads as its own chunk: a test that reads its rows right after render awaits them",

@@ -1,5 +1,0 @@
-kind: Added
-body: '`Slider` takes `origin`: the ink of a one-thumb slider runs from that value to the thumb, not from `min`.'
-time: 2027-01-01T11:51:05.945610568Z
-custom:
-    Issues: "14256"
