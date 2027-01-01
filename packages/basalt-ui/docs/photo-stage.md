@@ -37,7 +37,7 @@ PhotoStage(props: PhotoStageProps): ReactElement | null
   openFrom?: StageFrame  // The box in viewport pixels the current picture flies out of when the stage mounts, the shape of the photo: a thumbnail's picture
   closeTo?: (id: string) => StageFrame | null  // The box `control.close()` flies a photo back to, `null` when it has none on the screen
   keepZoom?: boolean  // With one photo on the stage, a step keeps the zoom and shows the same relative point, and the originals of the first two of `near` are decoded ahead while zoomed
-  focus?: (id: string) => { readonly x: number; readonly y: number; } | null  // With `keepZoom`, the point of a photo a step brings to the middle, in fractions of the picture
+  focus?: (id: string) => { readonly x: number; readonly y: number; } | null  // The point of a photo, in fractions of the picture, that `control.actual()`, `control.toggle()` and a `keepZoom` step bring to the middle, as far as a pan reaches
 ```
 
 `GridPhoto`, `PhotoOriginal`, `PhotoStageControl`, `PhotoStageProps`, `StageFrame` import from `basalt-ui/photos`: `import type { GridPhoto, PhotoOriginal, PhotoStageControl, PhotoStageProps, StageFrame } from 'basalt-ui/photos'`.
