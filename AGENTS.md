@@ -133,7 +133,7 @@ chore: bump dev dep
 
 ## Release Process
 
-One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand. Release when an app waits: no change an app asked for (a fragment with `Issues`) waits longer than eight hours, and no permission is needed (the library maintainer role decides). Before a release, Read `docs/release.md`.
+One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand. A lead lands its change with its fragment and ends, without releasing: the factory files the release as its own Issue (`Release basalt-ui…`), and only its lead runs `make release`, so one run serves many changes. Excepted, each released at once: a broken published version, a security fix and a half release. Before a release, Read `docs/release.md`.
 
 ```bash
 make release-dry   # preview only
