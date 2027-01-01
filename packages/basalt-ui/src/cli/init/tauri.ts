@@ -1,7 +1,6 @@
 /**
  * `init --profile app --tauri`: a Tauri 3 desktop shell in `src-tauri/` beside the app's Vite config, joined as a member of a Cargo workspace above it,
- * wry by default and CEF behind the `cef` feature. Written once: an existing `src-tauri/` is the
- * app's own, and nothing in it is touched.
+ * wry by default and CEF behind the `cef` feature. Written once: an existing `src-tauri/` is the app's own, and nothing in it is touched.
  */
 import {
   copyFileSync,
@@ -45,6 +44,7 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['README.md.tpl', 'README.md'],
   ['icon.png', 'icons/icon.png'],
   ['memory-visits.sh', 'memory-visits.sh'],
+  ['scroll-frames.sh', 'scroll-frames.sh'],
   ['tauri.conf.json.tpl', 'tauri.conf.json'],
   ['Cargo.toml.tpl', 'Cargo.toml'],
 ]

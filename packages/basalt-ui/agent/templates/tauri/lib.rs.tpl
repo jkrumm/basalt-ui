@@ -68,6 +68,210 @@ fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     });
 }
 
+/// The frame check's run in the page: it goes to the route, flings the photo grid for 20 s, opens a photo,
+/// steps 50 times and leaves its figures, or its `error`, in `window.appFrames`.
+#[cfg(all(debug_assertions, desktop))]
+const FRAMES_RUN: &str = r#"async (route, stall) => {
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const done = (result) => {
+    window.appFrames ??= result
+  }
+  const until = async (test, ms) => {
+    const end = performance.now() + ms
+    while (performance.now() < end) {
+      const found = test()
+      if (found) return found
+      await sleep(50)
+    }
+    return null
+  }
+  const gaps = []
+  let measuring = false
+  let each = null
+  let last = performance.now()
+  const loop = (now) => {
+    if (measuring) gaps.push(now - last)
+    each?.(now - last)
+    last = now
+    requestAnimationFrame(loop)
+  }
+  requestAnimationFrame(loop)
+  setInterval(() => {
+    if (document.hidden || performance.now() - last > 2000) done({ error: 'window not visible' })
+  }, 250)
+
+  const CELL = '[data-slot="photo-grid-cell"]'
+  const current = () => document.querySelector('[data-slot="photo-stage"] [data-current]')
+  // The photo the stage shows with its picture drawn, else null.
+  const shown = () => {
+    const layer = current()
+    const drawn = [...(layer?.querySelectorAll('img') ?? [])].some(
+      (img) => img.complete && img.naturalWidth > 0 && getComputedStyle(img).visibility !== 'hidden',
+    )
+    return drawn ? layer.dataset.photo : null
+  }
+  try {
+    if (location.pathname + location.search !== route) {
+      const link = document.querySelector('a[href=' + JSON.stringify(route) + ']')
+      if (link) link.click()
+      else {
+        history.pushState({}, '', route)
+        dispatchEvent(new PopStateEvent('popstate'))
+      }
+    }
+    const grid = await until(() => {
+      const found = document.querySelector('[data-slot="photo-grid"]')
+      return found?.querySelector(CELL) ? found : null
+    }, 10000)
+    if (!grid) return done({ error: 'no grid on the route ' + route })
+    await sleep(1000)
+    const inView = () => {
+      const port = grid.getBoundingClientRect()
+      return [...grid.querySelectorAll(CELL)].filter((cell) => {
+        const box = cell.getBoundingClientRect()
+        return box.bottom > port.top && box.top < port.bottom
+      })
+    }
+
+    if (stall > 0) {
+      setInterval(() => {
+        const end = performance.now() + stall
+        while (performance.now() < end);
+      }, 1000)
+    }
+    let cells = 0
+    let blank = 0
+    const count = () => {
+      for (const cell of inView()) {
+        const img = cell.querySelector('img')
+        cells += 1
+        if (!img?.complete || img.naturalWidth === 0) blank += 1
+      }
+    }
+    // Speed in px per ms, so a late frame moves the grid as far as two on time.
+    let speed = 0
+    let way = 1
+    measuring = true
+    each = (ms) => {
+      // After this frame is painted.
+      setTimeout(count, 0)
+      if (speed < 0.2) speed = 8
+      speed *= 0.998 ** ms
+      const end = grid.scrollHeight - grid.clientHeight
+      if (grid.scrollTop >= end - 1) way = -1
+      if (grid.scrollTop <= 0) way = 1
+      grid.scrollTop += way * speed * ms
+    }
+    await sleep(20000)
+    each = null
+    await sleep(500)
+
+    const visible = inView()
+    const cell = visible[Math.floor(visible.length / 2)]
+    cell.focus({ preventScroll: true })
+    const key = (target, name) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+    key(cell, 'Enter')
+    if (!(await until(shown, 5000))) return done({ error: 'no photo stage after opening a photo' })
+    await sleep(500)
+
+    const toPicture = []
+    let stepped = 0
+    for (let i = 0; i < 50; i++) {
+      const before = current()?.dataset.photo
+      const stage = document.querySelector('[data-slot="photo-stage"]')
+      key(stage, 'ArrowRight')
+      let frames = 0
+      let now = null
+      do {
+        await frame()
+        frames += 1
+        now = shown()
+      } while (frames < 60 && (now === null || now === before))
+      if (now !== null && now !== before) stepped += 1
+      toPicture.push(frames)
+      await sleep(150)
+    }
+    measuring = false
+    if (stepped === 0) return done({ error: 'the photo stage did not step on arrow-right' })
+
+    const round = (value, to = 10) => Math.round(value * to) / to
+    const sorted = [...gaps].sort((a, b) => a - b)
+    const usual = sorted[Math.floor(sorted.length / 2)]
+    const total = gaps.reduce((sum, gap) => sum + gap, 0)
+    const hitched = gaps.reduce((sum, gap) => sum + (gap > usual * 1.5 ? gap - usual : 0), 0)
+    toPicture.sort((a, b) => a - b)
+    done({
+      frames: gaps.length,
+      frameMs: round(usual),
+      gapsOver29: gaps.filter((gap) => gap > 29).length,
+      longestGapMs: round(sorted.at(-1)),
+      blankShare: round(cells ? blank / cells : 1, 10000),
+      keys: stepped,
+      keyToPictureP95Frames: toPicture[Math.ceil(toPicture.length * 0.95) - 1],
+      hitchMsPerS: round(hitched / (total / 1000)),
+    })
+  } catch (error) {
+    done({ error: String(error) })
+  }
+}"#;
+
+/// `APP_FRAMES=<route>` brings the window to the front, runs [`FRAMES_RUN`] on that route, prints its figures
+/// and quits: `scroll-frames.sh` judges them. `APP_STALL=40` busy-waits that long once a second in the page.
+/// Debug builds only.
+#[cfg(all(debug_assertions, desktop))]
+#[expect(clippy::print_stderr, reason = "scroll-frames.sh reads this line")]
+fn frames<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
+    use std::sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    };
+    use std::{thread, time::Duration};
+    let Ok(route) = std::env::var("APP_FRAMES") else {
+        return;
+    };
+    let stall = std::env::var("APP_STALL")
+        .ok()
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(0);
+    thread::spawn(move || {
+        // The frontend loads and mounts.
+        thread::sleep(Duration::from_secs(3));
+        let Some(window) = app.get_webview_window("main") else {
+            return;
+        };
+        // A window behind another one gets no frames.
+        if let Err(error) = window
+            .unminimize()
+            .and_then(|()| window.show())
+            .and_then(|()| window.set_always_on_top(true))
+            .and_then(|()| window.set_focus())
+        {
+            ::log::warn!("frames: window not brought to the front: {error}");
+        }
+        let route = serde_json::Value::from(route);
+        if let Err(error) = window.eval(format!("({FRAMES_RUN})({route}, {stall})")) {
+            ::log::warn!("frames: run not started: {error}");
+        }
+        let printed = Arc::new(AtomicBool::new(false));
+        loop {
+            thread::sleep(Duration::from_secs(1));
+            let (app, printed) = (app.clone(), printed.clone());
+            let read = window.eval_with_callback("window.appFrames ?? null", move |json| {
+                if json.starts_with('{') && !printed.swap(true, Ordering::Relaxed) {
+                    eprintln!("frames: {json}");
+                    app.exit(0);
+                }
+            });
+            if let Err(error) = read {
+                ::log::warn!("frames: figures not read: {error}");
+                return;
+            }
+        }
+    });
+}
+
 /// The app's commands, for the invoke handler and for `src/lib/bindings.ts`. A new command is listed here
 /// and in `build.rs`, and a capability grants it.
 fn commands() -> tauri_specta::Builder<tauri::DynRuntime> {
@@ -122,6 +326,8 @@ pub fn run() {
         window::open(app)?;
         #[cfg(debug_assertions)]
         tour(app.handle().clone());
+        #[cfg(all(debug_assertions, desktop))]
+        frames(app.handle().clone());
         Ok(())
     });
     let run = builder
