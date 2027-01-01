@@ -89,7 +89,7 @@ const CARDS = cn(
  * for one cause, say it once and the others stand blank by design; `states="cell"` has each cell say
  * it. Every cell of a `strip`, `cards` or `flush` group carries a baseline: a delta naming its base, a
  * verdict, a meter or a trend; a group of three or more bare numbers warns in development. `tiles` takes figures
- * with no base, each on its own tinted tile.
+ * with no base, each on its own tinted tile; a tile wraps its title, subtitle and foot line instead of cutting them.
  *
  * `flush` is the summary strip of a list page: it sits under the `PageBar` of a fill page, with no
  * card, and every cell carries the line that gives its figure a base. A bare number does not

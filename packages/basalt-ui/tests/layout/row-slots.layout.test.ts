@@ -1,7 +1,7 @@
 /**
  * A `RowList` row with a mark, a chart, a status and a value, and a `StatCell` of meter rows, stay on
  * one line in a 320 px and a 640 px box: the label and the value are whole, the chart and the meter
- * give way.
+ * give way. A tile's title, subtitle and foot line wrap at 320 px, so none is cut.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
@@ -99,4 +99,30 @@ layout('a row with a mark, a chart and a meter stays on one line', () => {
       expect(spread(got.meters.map((m) => m.width))).toBeLessThan(0.5)
     })
   }
+})
+
+layout('a tile wraps a long caption and foot line', () => {
+  test('nothing is cut at 320 px', async () => {
+    const page = await open()
+    const got = await page.raw.evaluate(() => {
+      const texts = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-testid="tiles"] :is([data-slot="stat-caption"], [data-slot="stat-foot"]) p',
+        ),
+      ]
+      const cells = [
+        ...document.querySelectorAll<HTMLElement>('[data-testid="tiles"] [data-slot="stat-cell"]'),
+      ]
+      return {
+        texts: texts.length,
+        cut: texts.filter(
+          (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+        ).length,
+        heights: cells.map((el) => el.getBoundingClientRect().height),
+      }
+    })
+    expect(got.texts).toBe(5)
+    expect(got.cut).toBe(0)
+    expect(spread(got.heights)).toBeLessThan(0.5)
+  })
 })

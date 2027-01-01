@@ -52,6 +52,8 @@ const ROW_TREND_HEIGHT = 16
 // is the card hero's size from `@regular` and a step down in a narrow container, where two cells
 // share a line.
 const T_CAPTION = 'row-start-1 flex h-4 min-w-0 items-center gap-1'
+// A tile wraps its caption and foot line: its tracks grow, and the group's subgrid keeps its neighbours level.
+const T_CAPTION_WRAP = 'row-start-1 flex min-h-4 min-w-0 items-start gap-1'
 const T_FIGURE = 'row-start-2 flex h-8 pt-1 min-w-0 items-center gap-2 @regular:h-9'
 // A solo empty cause or an error cause may wrap to more lines than the figure track is tall: the track grows with it.
 // The figure is never cut for its status. A status too wide for the room beside the figure wraps there in 14 px lines: two fit
@@ -70,9 +72,9 @@ const T_ROWS = [
   'row-start-8 h-5 min-w-0',
   'row-start-9 h-5 min-w-0',
 ] as const
-const T_FOOT = 'row-start-10 flex h-4 min-w-0 items-center'
+const T_FOOT = 'row-start-10 flex min-h-4 min-w-0 items-center'
 /** The foot of a cell that draws nothing between figure and foot: it takes the delta line, at its height. */
-const T_FOOT_ON_BASE = 'row-start-3 flex h-6 min-w-0 items-center'
+const T_FOOT_ON_BASE = 'row-start-3 flex min-h-6 min-w-0 items-center'
 
 /** Spans the meter, chart and row tracks (4 to 9): where `empty.cause` is read. */
 const SPAN_BODY = 'col-start-1 row-start-4 row-end-10 flex min-w-0 items-center gap-2'
@@ -155,7 +157,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * `meter`, `chart` or `rows` draws it on the delta line, so no empty line sits above it. It owns its height at every phase
  * (only a status past two lines beside its figure, or dropped under it, makes the ready cell taller) and its loading skeleton draws the
  * declared shape; `chart` is called only in `ready` and `stale`,
- * in a 28 px box.
+ * in a 28 px box. In a `tiles` group the title, subtitle and foot line wrap instead of being cut, and
+ * the group's shared tracks grow with the longest.
  * Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
  * in new tab and Copy link as well.
  *
@@ -218,6 +221,9 @@ export function StatCell(props: StatCellProps): ReactElement {
   const { href, onClick, phase, empty, swatch, subMono } = props
   const variant = useContext(StatGroupContext)
   const collapsed = useContext(StatGroupCollapsedContext)
+  const wraps = variant === 'tiles'
+  // `hyphens-auto` follows the page's `lang`; a word with no break point still breaks inside the tile.
+  const line = wraps ? 'min-w-0 wrap-break-word hyphens-auto' : 'truncate'
   const resolved = resolveFrame({ phase, empty }, 'StatCell')
   const printed = phase !== undefined || resolved.tag !== 'ready'
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
@@ -250,26 +256,37 @@ export function StatCell(props: StatCellProps): ReactElement {
       variant === 'strip' &&
       'border-l-0 pl-[calc(var(--basalt-card-edge)+1px)] [&>:not([data-slot=stat-caption]):not([data-slot=stat-target]):not([data-slot=target-menu])]:invisible',
   )
+  const heading = (
+    <>
+      <p className={cn(line, 'text-xs font-medium text-muted-foreground')}>{title}</p>
+      {subtitle !== undefined && (
+        <p className={cn(line, 'text-xs text-muted-foreground', !wraps && 'shrink-[2]')}>
+          {subtitle}
+        </p>
+      )}
+    </>
+  )
   const inner = (
     <>
       {href !== undefined && <Target label={title} href={href} />}
       {onClick !== undefined && <Target label={title} onClick={onClick} />}
-      <div data-slot="stat-caption" className={T_CAPTION}>
+      <div data-slot="stat-caption" className={wraps ? T_CAPTION_WRAP : T_CAPTION}>
         {swatch !== undefined && (
           <span
             data-slot="stat-swatch"
             aria-hidden="true"
-            className="mr-0.5 size-2 shrink-0 rounded-full"
+            className={cn('mr-0.5 size-2 shrink-0 rounded-full', wraps && 'mt-1')}
             style={{ background: `light-dark(${swatch.light}, ${swatch.dark})` }}
           />
         )}
         {Icon !== undefined && (
-          <Icon className="mr-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Icon
+            className={cn('mr-0.5 size-3.5 shrink-0 text-muted-foreground', wraps && 'mt-px')}
+            aria-hidden="true"
+          />
         )}
-        <p className="truncate text-xs font-medium text-muted-foreground">{title}</p>
-        {subtitle !== undefined && (
-          <p className="shrink-[2] truncate text-xs text-muted-foreground">{subtitle}</p>
-        )}
+        {/* In a tile the subtitle drops under a title that leaves it no room; elsewhere both are cut. */}
+        {wraps ? <div className="flex min-w-0 flex-wrap gap-x-1">{heading}</div> : heading}
         {info !== undefined && (
           <InfoGlyph title={title} className="z-1 -my-1">
             {info}
@@ -356,14 +373,23 @@ export function StatCell(props: StatCellProps): ReactElement {
         </div>
       )}
       {sub !== undefined && (
-        <div data-slot="stat-foot" className={footOnBase ? T_FOOT_ON_BASE : T_FOOT}>
+        <div
+          data-slot="stat-foot"
+          // A short foot stays level with its neighbour's first line, not centred in the taller track.
+          className={cn(
+            footOnBase ? T_FOOT_ON_BASE : T_FOOT,
+            wraps && 'items-start',
+            wraps && footOnBase && 'pt-1',
+          )}
+        >
           {resolved.tag === 'loading' ? (
             <div className={cn(BAR, 'h-3 w-3/4')} />
           ) : (
             <p
               data-monospace={subMono === true ? '' : undefined}
               className={cn(
-                'truncate text-xs text-muted-foreground',
+                line,
+                'text-xs text-muted-foreground',
                 subMono === true && 'font-mono tabular-nums',
               )}
             >
