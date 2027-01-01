@@ -18,8 +18,22 @@ const ITEMS: readonly RowListItem[] = [
 ;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
   async () => {}
 document.body.classList.add('bg-background')
+const WAITING: readonly RowListItem[] = [
+  {
+    label: 'Infrastructure cost overview',
+    detail: "Last month's billing data is still incomplete",
+    value: 'waiting for an answer from the accounting team',
+    valueDetail: 'asked on Monday, reminded on Wednesday',
+  },
+]
+
 createRoot(document.getElementById('root')!).render(
-  <div data-testid="fit" style={{ width: 320 }}>
-    <RowList title="Open Issues" items={ITEMS} lines={2} bodyRows="fit" />
-  </div>,
+  <>
+    <div data-testid="fit" style={{ width: 320 }}>
+      <RowList title="Open Issues" items={ITEMS} lines={2} bodyRows="fit" />
+    </div>
+    <div data-testid="bare" style={{ width: 320, paddingInline: 12 }}>
+      <RowList bare title="Waiting" items={WAITING} lines={2} bodyRows="fit" />
+    </div>
+  </>,
 )

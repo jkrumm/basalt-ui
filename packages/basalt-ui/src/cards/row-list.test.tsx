@@ -46,6 +46,19 @@ const borderClasses = (root: ParentNode): string[] =>
       .filter((c) => /^(border|divide)(-|$)/.test(c) && !/^border-(0|none)$/.test(c)),
   )
 
+describe('a bare RowList', () => {
+  test('draws no card, head or scroll cue and keeps the name of the list', () => {
+    const { container, getByRole } = render(
+      <RowList bare title="Open Issues" items={N02} bodyRows={1} />,
+    )
+    expect(container.querySelector('[data-slot="card"], [data-slot="card-band"]')).toBeNull()
+    expect(container.querySelector('[data-slot="inset"]')).toBeNull()
+    expect(container.querySelector('[data-slot="row-list-scroll-cue"]')).toBeNull()
+    expect(container.querySelector('h3')).toBeNull()
+    expect(getByRole('list', { name: 'Open Issues' }).children).toHaveLength(2)
+  })
+})
+
 describe("RowList body 'fit'", () => {
   const long = Array.from({ length: 8 }, (_, i) => ({ label: `row ${i}`, detail: 'second line' }))
 

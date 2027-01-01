@@ -171,6 +171,18 @@ export type RowListItem = RowTarget & {
 
 export type RowListProps<I = unknown> = FrameHead &
   FrameState & {
+    /**
+     * Draw the rows alone, for a host that already draws a card and a title: no card, no head and no
+     * padding of its own, so the words start on the host's content edge. The surface of a hovered or
+     * current row reaches 8 px past that edge, so the host needs that much padding. `title` is then
+     * only the list's accessible name and the noun of its error line. `subtitle`, `icon`, `info`,
+     * `badge`, `headingLevel` and the count of a list that scrolls go with the head, so a bare list
+     * usually takes `bodyRows: 'fit'`.
+     *
+     * @example
+     * <RowList bare title="Open Issues" items={rows} bodyRows="fit" />
+     */
+    bare?: boolean | undefined
     /** Rows in display order: the list never re-sorts. */
     items: readonly RowListItem[]
     /**
@@ -185,7 +197,8 @@ export type RowListProps<I = unknown> = FrameHead &
      * A number (whole, 1 or more; default 5) holds that many rows of height at every phase; more rows
      * scroll. `'fit'` is for a page that owns the scroll: the list is as tall as its rows, nothing in it
      * scrolls, and every `label` and `detail` wraps whole unless its row sets `labelLines` or
-     * `detailLines`. The loading state draws 5 rows.
+     * `detailLines`. A `value` and `valueDetail` wrap too, in at most 40 % of the list's width.
+     * The loading state draws 5 rows.
      */
     bodyRows?: ListRows | 'fit'
     /**
@@ -382,7 +395,7 @@ type RowProps = {
   /** The shared tracks the list draws its rows on: `CHART_COLUMNS`, `COLUMNS` or none. */
   tracks: 'chart' | 'status' | undefined
   phase: Box['phase']
-  /** `bodyRows: 'fit'`: a name and a detail wrap whole unless the row counts its lines. */
+  /** `bodyRows: 'fit'`: the figure wraps, and a name and a detail too unless the row counts its lines. */
   whole: boolean
 }
 
@@ -500,6 +513,8 @@ function Row({ item, mono, lines, current, tracks, phase, whole }: RowProps): Re
         <span
           className={cn(
             'flex shrink-0 flex-col items-end text-sm tabular-nums',
+            // A long figure gives the name its room: it wraps in at most this share of the list.
+            whole && 'max-w-[40cqi] text-end wrap-anywhere',
             columns && 'col-start-3 ps-3',
             charted && 'col-start-4 ps-3',
           )}
@@ -718,140 +733,147 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const resolved = resolveFrame({ phase, empty: emptyState }, 'RowList')
   const scrolls = !fit && items.length > rows && resolved.body
+  const bare = props.bare === true
+  const bodyClass = cn('flex grow flex-col', lines === 1 && ROW_STEP)
+  const bodyStyle = fit
+    ? undefined
+    : bodyHeight(
+        rows,
+        lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
+        growsBody(items, rows) ||
+          (items.length <= rows && items.some((item) => item.labelLines !== undefined)),
+        bare ? 0 : undefined,
+      )
+  const body = (
+    <HostTitleContext.Provider value={title}>
+      <CardPhase
+        phase={phase}
+        empty={emptyState}
+        arms={rows < STACKED_ARM_ROWS ? 'line' : 'stack'}
+        skeleton={<RowSkeleton rows={rows} lines={lines} />}
+        className="flex flex-1 flex-col"
+      >
+        {() => (
+          <ScrollRegion label={title} fit={fit}>
+            {/* The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one. */}
+            <ul
+              // oxlint-disable-next-line jsx-a11y/no-redundant-roles
+              role="list"
+              ref={link === undefined ? undefined : revealMarkedRows}
+              aria-label={title}
+              className={cn(
+                '-mx-2 my-0 list-none p-0 focus-visible:outline-none',
+                tracks === 'status' && (inline.length > 0 ? COLUMNS_WITH_BUTTONS : COLUMNS),
+                tracks === 'chart' &&
+                  (inline.length > 0 ? CHART_COLUMNS_WITH_BUTTONS : CHART_COLUMNS),
+              )}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
+              {...(link !== undefined && linkedList(link, at, setAt))}
+            >
+              {items.map((item, i) => {
+                const arrival = enterOf(props.enterDelay?.(item))
+                const offers = actions.length > 0 || (props.menu?.(item).length ?? 0) > 0
+                const interactive = offers || item.href !== undefined || item.onClick !== undefined
+                return (
+                  <ObjectMenu
+                    key={item.key ?? `${item.label}-${i}`}
+                    enabled={interactive}
+                    {...(props.menu !== undefined && { chunk: cardMenuChunk })}
+                    groups={({ host }) => [
+                      [...bindActions(actions, item), ...(props.menu?.(item) ?? [])],
+                      standard({
+                        ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
+                        value: item.value,
+                      }),
+                    ]}
+                  >
+                    {(menu) => (
+                      <li
+                        data-slot="row-list-row"
+                        {...menu}
+                        {...(link !== undefined && linkedRow(link, i, enter))}
+                        // A row of plain text with actions is its own tab stop, for the menu key.
+                        {...(offers &&
+                          link === undefined &&
+                          item.href === undefined &&
+                          item.onClick === undefined && { tabIndex: 0 })}
+                        className={cn(
+                          'rounded-chip focus-ring focus-visible:-outline-offset-2',
+                          tracks !== undefined &&
+                            'col-span-full grid grid-cols-subgrid items-center',
+                          // The surface follows `aria-current`, whoever wrote it: `active` or the
+                          // router's link.
+                          'has-[>[aria-current]]:bg-accent',
+                          // The hover wash is 60% of the table row's step: a row here sits on a card, not on a grid.
+                          interactive && 'hover:bg-accent/60 data-open:bg-accent',
+                          // A ghost button's hover is the accent surface, invisible on the row's.
+                          inline.length > 0 &&
+                            cn(
+                              tracks === undefined && 'flex',
+                              'items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
+                            ),
+                          link !== undefined && 'data-focused:bg-accent',
+                          hairline && 'border-b border-grid last:border-b-0',
+                          arrival?.className,
+                        )}
+                        style={arrival?.style}
+                      >
+                        <Row
+                          item={item}
+                          mono={mono}
+                          lines={lines}
+                          current={keyOf(item) === active}
+                          tracks={tracks}
+                          phase={resolved.tag === 'stale' ? 'stale' : 'ready'}
+                          whole={fit}
+                        />
+                        {inline.length > 0 && <RowButtons item={item} actions={inline} />}
+                      </li>
+                    )}
+                  </ObjectMenu>
+                )
+              })}
+            </ul>
+          </ScrollRegion>
+        )}
+      </CardPhase>
+    </HostTitleContext.Provider>
+  )
   return (
     <div
       data-slot="row-list"
       className="@container min-w-0 [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full"
     >
-      <Card flush>
-        <FrameHeadBand
-          slot="card"
-          title={title}
-          subtitle={subtitle}
-          icon={icon}
-          info={info}
-          headingLevel={headingLevel}
-          badge={badge}
-          tools={
-            scrolls ? (
-              <span
-                data-slot="row-list-scroll-cue"
-                className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-              >
-                {rowsShown(rows, items.length)}
-              </span>
-            ) : undefined
-          }
-        />
-        <Inset
-          className={cn('flex grow flex-col', lines === 1 && ROW_STEP)}
-          style={
-            fit
-              ? undefined
-              : bodyHeight(
-                  rows,
-                  lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
-                  growsBody(items, rows) ||
-                    (items.length <= rows && items.some((item) => item.labelLines !== undefined)),
-                )
-          }
-        >
-          <HostTitleContext.Provider value={title}>
-            <CardPhase
-              phase={phase}
-              empty={emptyState}
-              arms={rows < STACKED_ARM_ROWS ? 'line' : 'stack'}
-              skeleton={<RowSkeleton rows={rows} lines={lines} />}
-              className="flex flex-1 flex-col"
-            >
-              {() => (
-                <ScrollRegion label={title} fit={fit}>
-                  {/* The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one. */}
-                  <ul
-                    // oxlint-disable-next-line jsx-a11y/no-redundant-roles
-                    role="list"
-                    ref={link === undefined ? undefined : revealMarkedRows}
-                    aria-label={title}
-                    className={cn(
-                      '-mx-2 my-0 list-none p-0 focus-visible:outline-none',
-                      tracks === 'status' && (inline.length > 0 ? COLUMNS_WITH_BUTTONS : COLUMNS),
-                      tracks === 'chart' &&
-                        (inline.length > 0 ? CHART_COLUMNS_WITH_BUTTONS : CHART_COLUMNS),
-                    )}
-                    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
-                    {...(link !== undefined && linkedList(link, at, setAt))}
-                  >
-                    {items.map((item, i) => {
-                      const arrival = enterOf(props.enterDelay?.(item))
-                      const offers = actions.length > 0 || (props.menu?.(item).length ?? 0) > 0
-                      const interactive =
-                        offers || item.href !== undefined || item.onClick !== undefined
-                      return (
-                        <ObjectMenu
-                          key={item.key ?? `${item.label}-${i}`}
-                          enabled={interactive}
-                          {...(props.menu !== undefined && { chunk: cardMenuChunk })}
-                          groups={({ host }) => [
-                            [...bindActions(actions, item), ...(props.menu?.(item) ?? [])],
-                            standard({
-                              ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
-                              value: item.value,
-                            }),
-                          ]}
-                        >
-                          {(menu) => (
-                            <li
-                              data-slot="row-list-row"
-                              {...menu}
-                              {...(link !== undefined && linkedRow(link, i, enter))}
-                              // A row of plain text with actions is its own tab stop, for the menu key.
-                              {...(offers &&
-                                link === undefined &&
-                                item.href === undefined &&
-                                item.onClick === undefined && { tabIndex: 0 })}
-                              className={cn(
-                                'rounded-chip focus-ring focus-visible:-outline-offset-2',
-                                tracks !== undefined &&
-                                  'col-span-full grid grid-cols-subgrid items-center',
-                                // The surface follows `aria-current`, whoever wrote it: `active` or the
-                                // router's link.
-                                'has-[>[aria-current]]:bg-accent',
-                                // The hover wash is 60% of the table row's step: a row here sits on a card, not on a grid.
-                                interactive && 'hover:bg-accent/60 data-open:bg-accent',
-                                // A ghost button's hover is the accent surface, invisible on the row's.
-                                inline.length > 0 &&
-                                  cn(
-                                    tracks === undefined && 'flex',
-                                    'items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
-                                  ),
-                                link !== undefined && 'data-focused:bg-accent',
-                                hairline && 'border-b border-grid last:border-b-0',
-                                arrival?.className,
-                              )}
-                              style={arrival?.style}
-                            >
-                              <Row
-                                item={item}
-                                mono={mono}
-                                lines={lines}
-                                current={keyOf(item) === active}
-                                tracks={tracks}
-                                phase={resolved.tag === 'stale' ? 'stale' : 'ready'}
-                                whole={fit}
-                              />
-                              {inline.length > 0 && <RowButtons item={item} actions={inline} />}
-                            </li>
-                          )}
-                        </ObjectMenu>
-                      )
-                    })}
-                  </ul>
-                </ScrollRegion>
-              )}
-            </CardPhase>
-          </HostTitleContext.Provider>
-        </Inset>
-      </Card>
+      {bare ? (
+        <div className={bodyClass} style={bodyStyle}>
+          {body}
+        </div>
+      ) : (
+        <Card flush>
+          <FrameHeadBand
+            slot="card"
+            title={title}
+            subtitle={subtitle}
+            icon={icon}
+            info={info}
+            headingLevel={headingLevel}
+            badge={badge}
+            tools={
+              scrolls ? (
+                <span
+                  data-slot="row-list-scroll-cue"
+                  className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+                >
+                  {rowsShown(rows, items.length)}
+                </span>
+              ) : undefined
+            }
+          />
+          <Inset className={bodyClass} style={bodyStyle}>
+            {body}
+          </Inset>
+        </Card>
+      )}
     </div>
   )
 }
