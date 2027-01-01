@@ -1,0 +1,1 @@
+Flat RowList rows and StatGroup tiles now show long names and titles whole instead of cutting them. A RowList with `bodyRows="fit"` grows with its wrapped rows on pages that own the scroll, and `init --tauri` apps get a `release:mac` script that builds, signs, notarizes and packs a Mac app without publishing it.
