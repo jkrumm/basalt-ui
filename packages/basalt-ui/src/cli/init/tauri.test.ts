@@ -351,6 +351,7 @@ describe('init --tauri', () => {
       'icons/icon.png',
       '.gitignore',
       'memory-visits.sh',
+      'scroll-frames.sh',
     ]) {
       expect(existsSync(join(dir, 'src-tauri', path))).toBe(true)
     }
@@ -433,6 +434,13 @@ describe('init --tauri', () => {
     // A walk that stayed on one route reads as no growth, so the script fails on it.
     expect(read(dir, 'src-tauri/src/lib.rs')).toContain('changed no route')
     expect(read(dir, 'src-tauri/memory-visits.sh')).toContain('changed no route')
+
+    // The frame check's script, its debug hook and the lock skip, which comes before any build.
+    const frames = read(dir, 'src-tauri/scroll-frames.sh')
+    expect(frames).toContain('skipped: console locked')
+    expect(frames.indexOf('skipped: console locked')).toBeLessThan(frames.indexOf('tauri build'))
+    expect(frames).toContain('APP_FRAMES="$route"')
+    expect(read(dir, 'src-tauri/src/lib.rs')).toContain('APP_FRAMES')
 
     const own = app({ 'e2e/tauri.spec.ts': '// mine\n' })
     await runInit(ARGS, own)
