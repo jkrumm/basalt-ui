@@ -1,0 +1,1 @@
+`PhotoStage`'s `control.toggle()` and `control.actual()` now zoom to your `focus` point, a one-thumb `Slider` can fill from an `origin`, and `RowList` can render `bare` rows. Update flat `RowList` tests to await the rows, which now show a loading state first. A second `Escape` during zoom-to-fit now reaches your app.
