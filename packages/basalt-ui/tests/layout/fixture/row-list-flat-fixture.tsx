@@ -60,6 +60,10 @@ const LONG_VALUE: readonly RowListItem[] = [
   },
 ]
 
+/** 190 characters, to be read whole. */
+const SENTENCE =
+  'A rule of this app says that a sentence is never cut, so the row that carries one has to grow until the last word of it stands on the screen, however narrow the box of the reading phone is now'
+
 const ACTIONS = [{ id: 'stop', label: 'Stop', run: () => {} }]
 
 function Box({ width, size }: { width: number; size: RowSize }): ReactElement {
@@ -101,6 +105,17 @@ createRoot(container).render(
     {/* The full width at 390, and the Console's column of 640 px on a wide screen. */}
     <div data-testid="acts" style={{ maxWidth: 640 }}>
       <RowList size={72} label="Yours" items={ACTS} />
+    </div>
+    <div data-testid="whole">
+      <RowList size={72} label="Whole" items={[{ key: 'a', label: SENTENCE, labelLines: 'all' }]} />
+      <RowList
+        size={32}
+        label="Whole, short"
+        items={[
+          { label: SENTENCE, labelLines: 'all', detail: 'Since 12:41.', value: '19 min' },
+          { label: 'Short', labelLines: 'all' },
+        ]}
+      />
     </div>
     <div data-testid="narrow-chart" style={{ width: 480 }}>
       <RowList size={48} label="Narrow" items={SHOWN.slice(0, 1)} />

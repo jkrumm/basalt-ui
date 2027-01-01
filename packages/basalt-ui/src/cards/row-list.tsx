@@ -63,8 +63,8 @@ export type RowListItem = RowTarget & {
   /** Identity across renders; defaults to the label. */
   key?: string
   /**
-   * The name, one line that truncates unless `labelLines` lets it wrap. On a flat list (`size`) only
-   * a 72 px row wraps, onto two lines whatever the count.
+   * The name, one line that truncates unless `labelLines` lets it wrap. On a flat list (`size`),
+   * `'all'` wraps the whole name and the row grows; a count wraps only a 72 px row, onto two lines.
    */
   label: string
   /** Let the label wrap onto 2 to 6 lines, or onto as many as it needs (`'all'`). */
