@@ -1,4 +1,4 @@
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { createRef, StrictMode } from 'react'
 import { PhotoStage } from './photo-stage'
@@ -67,6 +67,33 @@ describe('PhotoStage', () => {
       act(() => control.current!.fit())
       expect(picture.style.transform).toBe('')
     }
+  })
+
+  test("a second Escape while the stage zooms back to fit is the app's", async () => {
+    const motion = { matches: true }
+    spies.push(spyOn(window, 'matchMedia').mockReturnValue(motion as MediaQueryList))
+    const control = createRef<PhotoStageControl>()
+    render(
+      <PhotoStage
+        frames={[{ id: 'a', ratio: 1.5 }]}
+        current="a"
+        onCurrentChange={() => {}}
+        near={[]}
+        src={(id, px) => `/${id}?px=${px}`}
+        control={control}
+      />,
+    )
+    const stage = document.querySelector<HTMLElement>('[data-slot="photo-stage"]')!
+    const picture = document.querySelector<HTMLElement>('[data-picture]')!
+    act(() => control.current!.actual())
+    expect(picture.style.transform).toContain('scale(')
+    motion.matches = false
+
+    expect(fireEvent.keyDown(stage, { key: 'Escape' })).toBe(false)
+    expect(fireEvent.keyDown(stage, { key: 'Escape' })).toBe(true)
+    // The app answers with `close()`, which starts from fit.
+    await act(() => control.current!.close())
+    expect(picture.style.transform).toBe('')
   })
 
   test('an empty box, as of a hidden thumbnail, is no flight out or back', async () => {

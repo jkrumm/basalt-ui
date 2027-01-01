@@ -356,8 +356,8 @@ type Drag = { readonly id: number; readonly at: number; x: number; y: number; mo
  * a click or `control` goes between fit and 1:1. It takes the focus when it mounts, and its keys
  * (the arrows, Escape back to fit) act only while the focus is inside. The surround is the CSS variable
  * `--photo-stage`, by default the card surface. With `openFrom` the picture flies out of a thumbnail,
- * and `control.close()` flies it back. The stage never closes itself: Escape at fit passes on to the
- * app, which calls `close()`.
+ * and `control.close()` flies it back. The stage never closes itself: Escape at fit, or while it zooms
+ * back to fit, passes on to the app, which calls `close()`.
  *
  * @useWhen a page shows large photos one after another, or a few to choose between: culling, review, an editor.
  * @neverWhen a few pictures open over the page and close again (`Lightbox`).
@@ -454,6 +454,8 @@ function Stage({
   const close = (): Promise<void> => {
     const running = flight.closing()
     if (running !== null) return running
+    // A zoom on its way back lands first, so the flight starts from fit.
+    if (motion.atFit()) motion.settle()
     const picture = currentPicture()
     const flies =
       from !== undefined &&
@@ -636,7 +638,8 @@ function Stage({
       return
     }
     if (event.key === 'Escape') {
-      if (motion.view.live().scale === 1 && motion.atFit()) return
+      // A zoom already on its way back has nothing left to undo, so a fast second press is the app's.
+      if (motion.atFit()) return
       event.preventDefault()
       goTo('fit')
       return
