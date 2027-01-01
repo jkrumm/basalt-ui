@@ -20,6 +20,8 @@ export const FOREIGN: readonly RegExp[] = [
   // UI SDK toast: the stack offset, index and swipe distance the region sets on each toast.
   /^--toast-(?:offset|index|swipe-[xy])$/,
   /^--transform-origin$/,
+  // UI SDK slider: the length of the filled range, which `Slider`'s `origin` is measured against.
+  /^--slider-indicator-size$/,
   /^--(?:accordion|collapsible)-panel-height$/,
   // TanStack Charts, Shiki and the Mermaid renderer.
   /^--(?:ts-chart|shiki|pele)-/,

@@ -141,3 +141,42 @@ describe('slider value', () => {
     expect(container.querySelector('output')).toBeNull()
   })
 })
+
+const ink = (root: ParentNode): HTMLElement =>
+  root.querySelector<HTMLElement>('[data-slot="slider-indicator"]')!
+
+const span = (at: string) => {
+  const thumb = 'var(--slider-indicator-size)'
+  return {
+    start: `min(${at}, ${thumb})`,
+    width: `calc(max(${at}, ${thumb}) - min(${at}, ${thumb}))`,
+  }
+}
+
+const contrast = (props: { value?: number; origin?: number }) => (
+  <Slider min={-100} max={100} aria-label="Contrast" {...props} />
+)
+
+describe('slider origin', () => {
+  test('the ink spans the origin and the value', () => {
+    const { container, rerender } = render(contrast({ origin: 0, value: -40 }))
+    const style = () => ink(container).style
+    expect(style().getPropertyValue('--slider-indicator-size')).toBe('30%')
+    expect({ start: style().insetInlineStart, width: style().width }).toEqual(span('50%'))
+    rerender(contrast({ origin: 0, value: 0 }))
+    expect(style().getPropertyValue('--slider-indicator-size')).toBe('50%')
+  })
+
+  test('an origin off the scale is held at its end', () => {
+    const { container } = render(contrast({ origin: 500, value: 0 }))
+    expect(ink(container).style.width).toBe(span('100%').width)
+  })
+
+  test("without origin, and on a range, the ink is the primitive's own", () => {
+    const plain = render(contrast({ value: 0 }))
+    expect(ink(plain.container).style.width).toBe('50%')
+    cleanup()
+    const range = render(<Slider defaultValue={[20, 80]} origin={50} thumbLabels={['a', 'b']} />)
+    expect(ink(range.container).style.width).toBe('60%')
+  })
+})
