@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "7bdfdd18787d",
+      "watch": "a4438a51ab26",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "3d9ae99ab753",
+      "watch": "30134feb4fba",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "19ddf3037778",
+      "watch": "6b17c5e6c0eb",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "19ddf3037778",
+      "watch": "6b17c5e6c0eb",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "a0b2791b411c",
+      "watch": "cc158e9ff369",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "f52d2f3863f9",
+      "watch": "b1f1dd4e6b1b",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "c62078013561",
+      "watch": "800896f2fda7",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "00d634fb7d",
+      "source": "0d2caf58b3",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 90972
+          "bytes": 90806
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 93316
+          "bytes": 94454
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 84818
+          "bytes": 85014
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 85350
+          "bytes": 86616
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 40886
+          "bytes": 42035
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 30736
+          "bytes": 32388
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37970
+          "bytes": 39200
         },
         {
           "viewport": "phone",
@@ -885,13 +885,13 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 28168
+          "bytes": 29794
         }
       ]
     },
     {
       "id": "obsidian",
-      "source": "b3c06bc",
+      "source": "7c384dd",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1053,7 +1053,7 @@
     },
     {
       "id": "mail",
-      "source": "be3fcb9",
+      "source": "ac7e5d5",
       "route": "/?c=first",
       "alt": "The Basalt Mail client with its list of mail and one open conversation",
       "accent": "blue",
@@ -1065,7 +1065,7 @@
           "file": "mail-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 113034
+          "bytes": 115415
         },
         {
           "viewport": "desktop",
@@ -1074,7 +1074,7 @@
           "file": "mail-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100776
+          "bytes": 103466
         },
         {
           "viewport": "desktop",
@@ -1083,7 +1083,7 @@
           "file": "mail-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 107281
+          "bytes": 109705
         },
         {
           "viewport": "desktop",
@@ -1092,7 +1092,7 @@
           "file": "mail-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100830
+          "bytes": 103356
         },
         {
           "viewport": "phone",
@@ -1101,7 +1101,7 @@
           "file": "mail-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19923
+          "bytes": 19570
         },
         {
           "viewport": "phone",
@@ -1110,7 +1110,7 @@
           "file": "mail-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15578
+          "bytes": 15396
         },
         {
           "viewport": "phone",
@@ -1119,7 +1119,7 @@
           "file": "mail-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 20101
+          "bytes": 19781
         },
         {
           "viewport": "phone",
@@ -1128,7 +1128,7 @@
           "file": "mail-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15440
+          "bytes": 15216
         }
       ]
     }
