@@ -126,6 +126,9 @@ describe('table module', () => {
   })
 })
 
+const ariaSorts = (container: HTMLElement) =>
+  [...container.querySelectorAll('th, td')].map((el) => el.getAttribute('aria-sort'))
+
 describe('StaticTable', () => {
   const rows = [
     ['Team', '10'],
@@ -163,6 +166,16 @@ describe('StaticTable', () => {
     const numeric = [...container.querySelectorAll('.text-right')]
     expect(numeric).toHaveLength(3)
     expect(container.querySelector('tbody td')?.className).not.toContain('text-right')
+  })
+
+  test('says the sorted column on its head alone, and nothing without a sort', () => {
+    const head = ['Plan', 'Seats']
+    const { container } = render(
+      <StaticTable head={head} rows={rows} sort={{ column: 1, direction: 'descending' }} />,
+    )
+    expect(ariaSorts(container)).toEqual([null, 'descending', null, null, null, null])
+    const plain = render(<StaticTable head={head} rows={rows} />)
+    expect(ariaSorts(plain.container).every((mark) => mark === null)).toBe(true)
   })
 
   test('leaves the head and the caption out when none is given', () => {

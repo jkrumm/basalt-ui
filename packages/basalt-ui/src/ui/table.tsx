@@ -214,6 +214,11 @@ export type StaticTableProps = Omit<TableProps, 'children'> & {
   numericColumns?: readonly number[]
   /** The unit, the range or the source, below the rows. */
   caption?: ReactNode
+  /**
+   * The column the caller ordered the rows by, and which way: its head carries `aria-sort`. The
+   * table says the order and never makes it, so pass `rows` already sorted.
+   */
+  sort?: { column: number; direction: 'ascending' | 'descending' }
 }
 
 /**
@@ -239,6 +244,7 @@ export function StaticTable({
   rows,
   numericColumns = [],
   caption,
+  sort,
   size,
   variant,
   ...props
@@ -255,7 +261,11 @@ export function StaticTable({
           <TableHeader>
             <TableRow>
               {head.map((label, column) => (
-                <TableHead key={column} numeric={numeric(column)}>
+                <TableHead
+                  key={column}
+                  numeric={numeric(column)}
+                  aria-sort={sort?.column === column ? sort.direction : undefined}
+                >
                   {label}
                 </TableHead>
               ))}
