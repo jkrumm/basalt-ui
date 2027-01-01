@@ -1,5 +1,0 @@
-kind: Fixed
-body: "basalt-ui shot detect no longer flags a foldable nav row's expand button or overlapping events in a narrow week view. Busy day columns widen so each event stays at least 24 px wide, and their one-line clips are marked as meant."
-time: 2026-12-31T20:50:24.243282669Z
-custom:
-    Issues: "13946"

@@ -2,6 +2,22 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.92.0](https://github.com/jkrumm/basalt-ui/compare/v3.91.0...v3.92.0) (2027-01-01)
+A tap on a button above a resting Composer now works on touch. The Tauri starter also begins with the basalt-config Rust standard, and narrow lists and dense week views read cleaner.
+
+
+### Changed
+
+* The Tauri starter ships the basalt-config Rust standard (lints, clippy.toml, deny.toml, toolchain, cargo config) and pins its Rust dependencies exactly; an app with a src-tauri/ already keeps its own. <!-- upstream: 13910 -->
+
+### Fixed
+
+* basalt-ui shot detect no longer flags a foldable nav row's expand button or overlapping events in a narrow week view. Busy day columns widen so each event stays at least 24 px wide, and their one-line clips are marked as meant. <!-- upstream: 13946 -->
+* A fresh app scaffolded with `init --tauri` (without `--native`) seeds its lab runner and desktop README already formatted, so its format check passes. <!-- upstream: 13965 -->
+* `init` now deletes create-vite's untouched `.oxlintrc.json` in a workspace app, which kept the basalt lint guard off. A changed one is kept, and `doctor` names it. <!-- upstream: issue_13964 -->
+* A tap on a button above a focused, empty collapsed Composer reaches that button on touch. <!-- upstream: 13976 -->
+* In a narrow box, a flat `RowList` row gives the second line to its `detail` first; `place`, `seat` and `actNote` take what is left. <!-- upstream: 13979 -->
+* A BandStrip no longer writes its absent state's label, so a translucent absent band cannot carry unreadable words; the legend keeps the name. <!-- upstream: 13982 -->
 ## [3.91.0](https://github.com/jkrumm/basalt-ui/compare/v3.90.0...v3.91.0) (2026-12-31)
 A desktop app now gets typed calls into its native core and a Tauri rule that `sync` keeps current, and it no longer grows with every page change on macOS. PhotoGrid takes its own gap and buttons on the photo you are on.
 

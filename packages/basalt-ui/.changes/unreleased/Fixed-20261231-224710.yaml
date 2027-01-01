@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'In a narrow box, a flat `RowList` row gives the second line to its `detail` first; `place`, `seat` and `actNote` take what is left.'
-time: 2026-12-31T22:47:10.749063006Z
-custom:
-    Issues: "13979"

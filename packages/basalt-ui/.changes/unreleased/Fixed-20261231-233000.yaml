@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`init` now deletes create-vite's untouched `.oxlintrc.json` in a workspace app, which kept the basalt lint guard off. A changed one is kept, and `doctor` names it."
-time: 2026-12-31T23:30:00+01:00
-custom:
-    Issues: "issue_13964"
