@@ -77,8 +77,30 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   'aria-labelledby'?: string
   /** One name per thumb of a range (`['Minimum price', 'Maximum price']`). */
   thumbLabels?: readonly string[]
+  /**
+   * The neutral value of a one-thumb slider (`0` on -100..100): the ink runs from it to the thumb,
+   * to either side, and none is drawn at it. Default `min`. A range ignores it.
+   */
+  origin?: number | undefined
   /** Prints the current value at the end of the track, formatted with `format`; a range reads `a – b`. */
   showValue?: boolean
+}
+
+// UI SDK draws one thumb's range from 0 % and publishes its length as `--slider-indicator-size`, so
+// the two edges are the origin and that length, whichever is lower first. Read in CSS, the ink also
+// follows a value only the primitive knows, such as after a form reset.
+function originStyle(
+  origin: number,
+  min: number,
+  max: number,
+): { insetInlineStart: string; width: string } {
+  const at =
+    max > min ? `${((Math.min(Math.max(origin, min), max) - min) / (max - min)) * 100}%` : '0%'
+  const thumb = 'var(--slider-indicator-size)'
+  return {
+    insetInlineStart: `min(${at}, ${thumb})`,
+    width: `calc(max(${at}, ${thumb}) - min(${at}, ${thumb}))`,
+  }
 }
 
 /** A thumb is its place in the range. */
@@ -96,12 +118,14 @@ function setInvalid(input: HTMLInputElement | null | undefined, invalid: boolean
  * `onValueChange` fires on every step while dragging, `onValueCommitted` once on release; use it
  * for a write that is expensive. Arrow keys step by `step`, Shift or Page keys by `largeStep`.
  * In a native form it submits under `name`, a range one entry per thumb.
+ * On a scale with a neutral middle (exposure, contrast, balance), set `origin` to it.
  *
  * @useWhen a number or a low-high range is picked on a bounded scale and approximate is fine
  * @neverWhen the exact value matters (use NumberField) or the choices are a few named options (use Segmented or RadioGroup)
  * @instead NumberField, Segmented, RadioGroup
  * @example
  * <Slider value={volume} onValueChange={setVolume} aria-label="Volume" />
+ * <Slider min={-100} max={100} origin={0} defaultValue={-40} aria-label="Contrast" />
  * <Slider defaultValue={[20, 80]} thumbLabels={['From', 'To']} onValueCommitted={save} />
  */
 export function Slider<Value extends SliderValue = number>({
@@ -113,6 +137,7 @@ export function Slider<Value extends SliderValue = number>({
   minStepsBetweenValues,
   format: formatOptions,
   thumbLabels,
+  origin,
   showValue,
   name,
   disabled,
@@ -166,7 +191,22 @@ export function Slider<Value extends SliderValue = number>({
     >
       <UiSliderControl className="flex h-full w-full min-w-0 cursor-pointer items-center in-data-disabled:cursor-not-allowed in-data-readonly:cursor-default">
         <UiSliderTrack className="h-1 w-full rounded-full bg-input">
-          <UiSliderIndicator className="rounded-full bg-primary" />
+          <UiSliderIndicator
+            className="rounded-full bg-primary"
+            // A `style` prop loses to the primitive's own, so the origin is laid over its props.
+            {...(origin !== undefined &&
+              !range && {
+                render: (own: ComponentProps<'div'>) => (
+                  <div
+                    {...own}
+                    style={{
+                      ...own.style,
+                      ...originStyle(origin, props.min ?? 0, props.max ?? 100),
+                    }}
+                  />
+                ),
+              })}
+          />
           {Array.from({ length: count }, (_, index) => (
             <UiSliderThumb
               key={index}

@@ -15,13 +15,14 @@ value read out to assistive tech is formatted in the page locale (`useFormat`): 
 `onValueChange` fires on every step while dragging, `onValueCommitted` once on release; use it
 for a write that is expensive. Arrow keys step by `step`, Shift or Page keys by `largeStep`.
 In a native form it submits under `name`, a range one entry per thumb.
+On a scale with a neutral middle (exposure, contrast, balance), set `origin` to it.
 
 ## Props
 
 ### `Slider`
 
 ```ts
-Slider<Value extends SliderValue = number>({ className, value, defaultValue, onValueChange, onValueCommitted, minStepsBetweenValues, format: formatOptions, thumbLabels, showValue, name, disabled, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }: SliderProps<Value>): ReactElement
+Slider<Value extends SliderValue = number>({ className, value, defaultValue, onValueChange, onValueCommitted, minStepsBetweenValues, format: formatOptions, thumbLabels, origin, showValue, name, disabled, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }: SliderProps<Value>): ReactElement
   value?: Value
   defaultValue?: Value
   onValueChange?: ((value: Reported<Value>, details: SliderChangeDetails) => void)
@@ -32,6 +33,7 @@ Slider<Value extends SliderValue = number>({ className, value, defaultValue, onV
   aria-label?: string
   aria-labelledby?: string
   thumbLabels?: readonly string[]  // One name per thumb of a range (`['Minimum price', 'Maximum price']`)
+  origin?: number  // The neutral value of a one-thumb slider (`0` on -100..100): the ink runs from it to the thumb, to either side, and none is drawn at it
   showValue?: boolean  // Prints the current value at the end of the track, formatted with `format`; a range reads `a – b`
 ```
 
