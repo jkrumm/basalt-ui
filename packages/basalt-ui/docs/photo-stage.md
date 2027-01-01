@@ -16,8 +16,8 @@ a sharper picture replaces a smaller one without moving an edge. Wheel, pinch an
 a click or `control` goes between fit and 1:1. It takes the focus when it mounts, and its keys
 (the arrows, Escape back to fit) act only while the focus is inside. The surround is the CSS variable
 `--photo-stage`, by default the card surface. With `openFrom` the picture flies out of a thumbnail,
-and `control.close()` flies it back. The stage never closes itself: Escape at fit passes on to the
-app, which calls `close()`.
+and `control.close()` flies it back. The stage never closes itself: Escape at fit, or while it zooms
+back to fit, passes on to the app, which calls `close()`.
 
 ## Signature
 
