@@ -5,6 +5,7 @@ import { cn } from '../core/cn'
 import type { Action, CheckedAction, MenuEntry } from '../core/action'
 import { cardMenuChunk } from '../core/card-menu-chunk'
 import { ObjectMenu } from '../core/object-menu'
+import { lazyPart } from '../core/use-chunk'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
@@ -39,7 +40,7 @@ import {
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { FrameHead } from './contract'
 import { linkedList, linkedRow, revealMarkedRows, useRowsLink } from './list-focus'
-import { FlatRowList } from './row-list-flat'
+import { FlatBox } from './row-list-flat-box'
 import type { FlatRowListProps } from './row-list-flat'
 import { RowValue } from './row-value'
 
@@ -694,6 +695,12 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement
 export function RowList<I = unknown>(props: RowListProps<I> | FlatRowListProps): ReactElement {
   return props.size === undefined ? <CardRowList {...props} /> : <FlatList {...props} />
 }
+
+/** A list without `size` never loads the flat one. */
+const FlatRowList = /* @__PURE__ */ lazyPart<FlatRowListProps & { noRows: string }>(
+  async () => (await import('./row-list-flat')).FlatRowList,
+  FlatBox,
+)
 
 /** The flat list with the card list's empty line: a message key has one referencing file. */
 function FlatList(props: FlatRowListProps): ReactElement {

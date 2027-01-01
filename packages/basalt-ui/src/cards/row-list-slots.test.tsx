@@ -1,9 +1,11 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, afterEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import type { MouseEvent } from 'react'
 import { RowList } from './row-list'
+import { loadFlatList } from './row-list-flat.test-support'
 
+beforeAll(loadFlatList)
 afterEach(cleanup)
 
 const Dot = (): null => null
