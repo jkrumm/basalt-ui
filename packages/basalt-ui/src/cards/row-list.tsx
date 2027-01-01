@@ -40,9 +40,12 @@ import {
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { FrameHead } from './contract'
 import { linkedList, linkedRow, revealMarkedRows, useRowsLink } from './list-focus'
-import { FlatBox } from './row-list-flat-box'
+import { FlatBox, hairlineRule } from './row-list-flat-box'
 import type { FlatRowListProps } from './row-list-flat'
 import { RowValue } from './row-value'
+
+/** The hairline of a bare or card list: a rule across the row's full width, so it stays straight end to end. */
+const HAIRLINE = hairlineRule('before:inset-x-0')
 
 /** An act of a flat row: a link or a handler, and `disabled` while the handler's work is running. */
 export type RowAct = CardAction & { disabled?: boolean | undefined }
@@ -829,7 +832,7 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               'items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
                             ),
                           link !== undefined && 'data-focused:bg-accent',
-                          hairline && 'border-b border-grid last:border-b-0',
+                          hairline && HAIRLINE,
                           arrival?.className,
                         )}
                         style={arrival?.style}

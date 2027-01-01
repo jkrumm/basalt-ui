@@ -17,9 +17,16 @@ export const HEIGHT: Record<RowSize, string> = {
   72: 'h-18',
 }
 
-/** `RULE` is the hairline, its own box at the content's edges, so the row's rounded surface never bends it. */
-export const RULE =
-  "relative before:absolute before:inset-x-2 before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden"
+/**
+ * The hairline under a row, as the row's own `before` rule: a border follows the row's rounded corners and bends at
+ * both ends, a rule in its own box does not. The inset is a literal class, so Tailwind sees both.
+ */
+export function hairlineRule(inset: 'before:inset-x-0' | 'before:inset-x-2'): string {
+  return `relative before:absolute ${inset} before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden`
+}
+
+/** `RULE` is the hairline at the content's edges, so the row's rounded surface never bends it. */
+export const RULE = hairlineRule('before:inset-x-2')
 /**
  * The line of a row: what `below` opens stands under it, outside the row's target. `pe-9` is the
  * hover bleed and the 28 px the "..." stands in, so it never covers a figure.
