@@ -1,0 +1,5 @@
+kind: Changed
+body: A tile of a StatGroup wraps a long title, subtitle and foot line instead of cutting them, at every width.
+time: 2027-01-01T06:01:56.102601+01:00
+custom:
+    Issues: "14124"

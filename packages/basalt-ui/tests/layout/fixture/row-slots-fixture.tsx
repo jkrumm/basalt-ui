@@ -1,6 +1,7 @@
 /**
  * The `row-slots` fixture: an app list whose rows carry every part of a row (mark, chart, status,
- * detail, value) and a machine cell of three meter rows, each in a 320 px and a 640 px box. Entry of
+ * detail, value) and a machine cell of three meter rows, each in a 320 px and a 640 px box, and a 320 px tile group
+ * whose captions and foot lines are longer than a tile. Entry of
  * `row-slots.layout.test.ts`, which bundles it in memory.
  */
 import { createRoot } from 'react-dom/client'
@@ -8,6 +9,7 @@ import type { ReactElement } from 'react'
 import { RowList } from '../../../src/cards/row-list'
 import type { RowListItem } from '../../../src/cards/row-list'
 import { StatCell } from '../../../src/cards/stat-cell'
+import { StatGroup } from '../../../src/cards/stat-group'
 import { externalHref } from '../../../src/core/href'
 import { MiniBars } from '../../../src/core/spark/mini-bars'
 import { Sparkline } from '../../../src/core/spark/sparkline'
@@ -59,6 +61,17 @@ function Fixture(): ReactElement {
           <StatCell title={`mini ${width}`} value="Up" rows={ROWS} />
         </div>
       ))}
+      <div data-testid="tiles" lang="de" style={{ width: 320 }}>
+        <StatGroup variant="tiles" label="Long captions">
+          <StatCell
+            title="Durchschnittliche Wiederherstellungszeit"
+            subtitle="Letzte sieben Tage"
+            value={82}
+            sub="Gemessen seit der letzten Aktualisierung am Montag"
+          />
+          <StatCell title="Ruhepuls" value={48} sub="Stabil" />
+        </StatGroup>
+      </div>
     </main>
   )
 }
