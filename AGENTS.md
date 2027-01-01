@@ -94,7 +94,7 @@ The user validates running apps manually — don't start dev servers.
 
 ## Deploy
 
-The marketing/docs site (basalt-ui.com) deploys via RollHook (`.github/workflows/deploy.yml`) on a master push that touches `apps/marketing/**`, that workflow or a `docs/` file the image reads (its `paths`). A push that touches only what the image also bakes (`apps/playground`, `packages/basalt-ui`, the root `package.json`, `bun.lock`, `tsconfig*.json`, every workspace `package.json`) or the build context (`.dockerignore`) needs `gh workflow run deploy.yml`. `make deploy` is a no-op. npm publishing is NOT a deploy — it is the release process (`make release`, below), gated by `scripts/release.sh`.
+The marketing/docs site (basalt-ui.com) deploys itself via RollHook (`.github/workflows/deploy.yml`) twice a day, at 06:00 and 18:00 UTC, taking the newest master commit that `scripts/release-proof.ts` proves green; a scheduled run skips a commit already live. Start it by hand (`gh workflow run deploy.yml`) only when the owner waits for it or the site is broken: a hand start deploys the newest proven commit at once. `make deploy` is a no-op. npm publishing is NOT a deploy — it is the release process (`make release`, below), gated by `scripts/release.sh`.
 
 ## Verify & Monitor
 

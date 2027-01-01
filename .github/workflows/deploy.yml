@@ -9,11 +9,10 @@ name: Deploy
 # Deliberately decoupled from Make Release: gating this on a release would mean
 # the site never updates.
 #
-# Only a push that touches apps/marketing/**, this workflow or a docs/ file the image reads (`paths` below) deploys. The image also bakes
-# apps/playground, packages/basalt-ui, the root package.json, bun.lock, tsconfig*.json and every
-# workspace package.json; .dockerignore bounds its build context. A push that touches only those
-# does not deploy: dispatch this workflow by hand (`gh workflow run deploy.yml`). AGENTS.md § Deploy
-# says the same.
+# It runs twice a day (06:00 and 18:00 UTC) and by hand (`gh workflow run deploy.yml`), never on a push. The pick job takes the
+# newest first-parent master commit that scripts/release-proof.ts proves green. A scheduled run skips a commit that already carries
+# the `site/live` commit status (the last successful deploy wrote it); a hand start always deploys the newest proven commit.
+# AGENTS.md § Deploy says the same.
 #
 # Every deploy also purges basalt-ui.com at Cloudflare's edge, so the year-long
 # edge cache (apps/marketing/nginx.conf) is never stale after a release. The
@@ -21,33 +20,69 @@ name: Deploy
 # docs/edge-cache.md for the shared pattern and token scope.
 
 on:
-  push:
-    branches: [master]
-    paths:
-      [
-        'apps/marketing/**',
-        'docs/v3/verdicts/astro-matrix.json',
-        'docs/archive/landing/round-2.md',
-        '.github/workflows/deploy.yml',
-      ]
+  schedule:
+    - cron: '0 6,18 * * *'
   workflow_dispatch:
 
 permissions:
   id-token: write
   contents: read
+  actions: read
+  statuses: write
 
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  pick:
+    name: Pick the commit to release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      skip: ${{ steps.pick.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # release-proof.ts walks the first-parent history
+      - name: Setup Bun (release-proof.ts has no dependencies)
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # The newest first-parent commit that the release rule proves green (scripts/release-proof.ts, the rule release.sh uses).
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          for sha in $(git rev-list --first-parent -n 10 HEAD); do
+            verdict="$(bun scripts/release-proof.ts --branch master --head "$sha" --max-age 1440)"
+            case "$verdict" in
+              proven*) ;;
+              *) echo "$sha: $verdict" >&2; continue ;;
+            esac
+            live="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/statuses" --jq '[.[] | select(.context == "site/live")][0].state // ""')"
+            echo "$verdict; site/live: ${live:-none}; event: $EVENT"
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            # A scheduled run skips a commit that is live; a hand start always deploys the newest proven commit.
+            if [ "$EVENT" = schedule ] && [ "$live" = success ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+            exit 0
+          done
+          echo "no commit among master's first 10 is proven green" >&2
+          exit 1
+
   marketing:
     name: Deploy basalt-ui-marketing
+    needs: pick
+    if: needs.pick.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.pick.outputs.sha }}
           persist-credentials: false
           fetch-depth: 0 # the sitemap dates come from each source file's last commit
       - name: Setup Bun
@@ -96,3 +131,10 @@ jobs:
           context: .
           cloudflare_purge_hosts: basalt-ui.com
           cloudflare_api_token: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+      # The status the pick step reads: this commit is live. Runs only when the deploy above passed.
+      - name: Record the live commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/${{ needs.pick.outputs.sha }}" \
+            -f state=success -f context=site/live -f description="basalt-ui.com serves this commit"
