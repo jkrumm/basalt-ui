@@ -27,6 +27,7 @@ import { Photo } from '../ui/photo'
 import { Button } from '../ui/button'
 import { CardPhase } from '../ui/card'
 import type { RowAct, RowListItem } from './row-list'
+import { FlatSkeleton, HEAD, HEADING, HEIGHT, LINE, RULE } from './row-list-flat-box'
 import { RowValue } from './row-value'
 
 /** The height of a flat row in px: one line, two lines, or two lines beside a picture. */
@@ -89,15 +90,6 @@ export type FlatRowListProps = FrameState & {
       }
   )
 
-/**
- * A row's height by its size. A 32 px row of one line stays 32 px in a narrow box under a fine
- * pointer; the loading row, which knows no data, is that one.
- */
-const HEIGHT: Record<RowSize, string> = {
-  32: 'h-8 pointer-coarse:h-11 @max-lg:pointer-coarse:h-12',
-  48: 'h-12',
-  72: 'h-18',
-}
 /** A 32 px row whose narrow box stacks a second line under the first. */
 const STACKED = 'h-8 pointer-coarse:h-11 @max-lg:h-12 @max-lg:pointer-coarse:h-12'
 
@@ -125,14 +117,6 @@ function lineHeight(size: RowSize, item: RowListItem): string {
   if (size === 32 && stacks(item)) return grows ? GROWS_STACKED : STACKED
   return grows ? GROWS[size] : HEIGHT[size]
 }
-
-/**
- * `pe-9` is the hover bleed and the 28 px the "..." stands in, so it never covers a figure.
- * `RULE` is the hairline, its own box at the content's edges, so the row's rounded surface never bends it. */
-const RULE =
-  "relative before:absolute before:inset-x-2 before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden"
-/** The line of a row: what `below` opens stands under it, outside the row's target. */
-const LINE = 'relative flex items-center gap-3 ps-2 pe-9'
 
 const TONE_INK = {
   good: 'text-good',
@@ -563,40 +547,6 @@ function ChangeItem({
   return <li {...props} {...(change !== undefined && changeRowProps(hover, props))} />
 }
 
-/** A group head's height, one for the head and its loading placeholder. */
-const HEAD = 'flex h-8 w-full min-w-0 items-center gap-2 text-sm pointer-coarse:h-11'
-
-function FlatSkeleton({
-  rows,
-  size,
-  grouped,
-}: {
-  rows: number
-  size: RowSize
-  grouped: boolean
-}): ReactElement {
-  const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-  const widths = ['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4', 'w-2/5'] as const
-  return (
-    <div aria-hidden="true" className="-mx-2">
-      {grouped && (
-        <div data-slot="row-list-skeleton-group" className={cn(HEAD, 'px-2')}>
-          <span className={cn(bar, 'block h-2 w-24')} />
-        </div>
-      )}
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} data-slot="row-list-skeleton" className={cn(RULE, LINE, HEIGHT[size])}>
-          <span className={cn(bar, 'size-4 shrink-0')} />
-          <span className="min-w-0 flex-1">
-            <span className={cn(bar, 'block h-2', widths[i % widths.length])} />
-          </span>
-          <span className={cn(bar, 'h-2 w-14 shrink-0')} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 /** The head of a group: the state and the count, so no row repeats them. */
 function GroupHead({
   group,
@@ -786,11 +736,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
         props.label !== undefined && { role: 'group', 'aria-label': props.label })}
       className="@container min-w-0"
     >
-      {title !== undefined && (
-        <Heading className="m-0 flex h-8 items-center text-sm font-semibold text-foreground">
-          {title}
-        </Heading>
-      )}
+      {title !== undefined && <Heading className={HEADING}>{title}</Heading>}
       {resolved.tag === 'empty' ? (
         <div data-slot="card-phase" data-phase="empty">
           <EmptyLine {...resolved.empty} />

@@ -1,5 +1,5 @@
 /** One change in a `Belt`, a flat `RowList` and a `DataTable`: pointing at any one lights the others. */
-import { afterEach, describe, expect, test } from 'bun:test'
+import { beforeAll, afterEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { col } from '../table/core/kinds'
@@ -7,6 +7,7 @@ import { DataTable } from '../table/parts/data-table'
 import { useDataTable } from '../table/use-data-table'
 import { Belt } from '../ui/belt'
 import { RowList } from './row-list'
+import { loadFlatList } from './row-list-flat.test-support'
 
 type Change = { id: string; name: string }
 
@@ -50,6 +51,7 @@ const tableRow = (): HTMLElement =>
 const lit = (): boolean[] =>
   [mark(), listRow(), tableRow()].map((el) => el.hasAttribute('data-lit'))
 
+beforeAll(loadFlatList)
 afterEach(cleanup)
 
 describe('rows of one change', () => {

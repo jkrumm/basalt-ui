@@ -50,13 +50,14 @@ export function useChunk<T>({ load, watch, read }: Chunk<T>, wanted: boolean): T
 
 /**
  * A part in a chunk of its own that the server draws too: a streamed render waits for it, the
- * browser shows `box` until it has arrived. A failed fetch is reported and leaves `box` in place,
+ * browser shows `box` (an element, or one drawn from the part's props) until it has arrived. A failed fetch is reported and leaves `box` in place,
  * and the next render asks again, where `React.lazy` alone would throw for the whole session.
  */
 export function lazyPart<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  box: ReactNode,
+  box: ReactNode | ((props: P) => ReactNode),
 ): ComponentType<P> {
+  const boxOf = (props: P): ReactNode => (typeof box === 'function' ? box(props) : box)
   const make = (): ComponentType<P> =>
     lazy(() =>
       load().then(
@@ -64,10 +65,10 @@ export function lazyPart<P extends object>(
         (error: unknown) => {
           Part = make()
           globalThis.reportError?.(error)
-          return { default: () => box }
+          return { default: boxOf }
         },
       ),
     )
   let Part = make()
-  return (props) => createElement(Suspense, { fallback: box }, createElement(Part, props))
+  return (props) => createElement(Suspense, { fallback: boxOf(props) }, createElement(Part, props))
 }
