@@ -1,0 +1,5 @@
+kind: Fixed
+body: A BandStrip label reads the card behind a translucent state fill, so its words keep their contrast however the fill's alpha is given.
+time: 2027-01-01T01:13:46.572204+01:00
+custom:
+    Issues: "14010"

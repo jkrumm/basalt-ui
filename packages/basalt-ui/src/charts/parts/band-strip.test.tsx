@@ -3,6 +3,8 @@
  * intensity fills, markers, fold, the legend toggle and the derived tooltip row.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
@@ -16,6 +18,28 @@ import { groupsOf } from './band-fold'
 import { BandStrip } from './band-strip'
 import type { BandSpan, BandStripProps, BandStripSeries } from './band-strip'
 import { settle } from '../../../tests/support/settle'
+
+const TOKENS_CSS = readFileSync(join(import.meta.dirname, '../../css/tokens.css'), 'utf8')
+/** A token's hex in one scheme, read from the generated stylesheet: `var(--basalt-*)` or a bare name. */
+const tokenHex = (expr: string, scheme: 'light' | 'dark'): string => {
+  const name = /--basalt-[a-z0-9-]+/.exec(expr)?.[0].slice(2)
+  const hits = [...TOKENS_CSS.matchAll(new RegExp(`${name}: (#[0-9a-f]{6});`, 'g'))]
+  return (hits[scheme === 'light' ? 0 : 1]?.[1] ?? '') as string
+}
+/** `alpha` of a hex over a hex, as the card shows it: per channel. */
+const composite = (fg: string, bg: string, a: number): string =>
+  '#' +
+  [1, 3, 5]
+    .map((i) => {
+      const mix =
+        Number.parseInt(fg.slice(i, i + 2), 16) * a +
+        Number.parseInt(bg.slice(i, i + 2), 16) * (1 - a)
+      return Math.round(mix).toString(16).padStart(2, '0')
+    })
+    .join('')
+
+/** A color over the card face at 18%, as the repro's `alpha(…, 0.18)` paints it. */
+const over = (c: string): string => `color-mix(in srgb, ${c} 18%, ${CV.surface})`
 
 type Slot = { t: string; s: string; loss?: number; a?: number }
 const slots = (n: number, state: (i: number) => string = () => 'up'): Slot[] =>
@@ -699,7 +723,9 @@ describe('labels in the bands', () => {
     )
     expect(inks).toHaveLength(2)
     for (const [i, state] of [work, wait].entries()) {
-      expect(inks[i]).toContain(`oklch(from light-dark(${state.color.light}, ${state.color.dark}) `)
+      expect(inks[i]).toContain(
+        `oklch(from color-mix(in srgb, light-dark(${state.color.light}, ${state.color.dark}) 100%, ${CV.surface}) `,
+      )
       for (const scheme of ['light', 'dark'] as const) {
         const ground = state.color[scheme]
         // `inkOn`'s switch: black on a fill lighter than OKLab L `INK_FLIP`, else white.
@@ -707,6 +733,39 @@ describe('labels in the bands', () => {
         expect(channel(ground)).toHaveLength(3)
         expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(4.5)
       }
+    }
+  })
+  test('a translucent state names its stretch with the ink of what shows on the card', () => {
+    const faint: BandStripSeries<Slot> = {
+      key: 'faint',
+      label: 'Faint',
+      color: { light: alpha(BASALT.inkMuted, 0.18), dark: alpha(BASALT.inkMuted, 0.18) },
+    }
+    const doc = html(
+      <BandStrip
+        {...props({
+          states: [work, faint],
+          labels: true,
+          data: slots(10, (i) => (i < 5 ? 'work' : 'faint')),
+          getBand: (d: Slot): BandSpan => ({ state: d.s }),
+        })}
+      />,
+    )
+    const inks = [...doc.querySelectorAll('text[data-ts-key^="band-labels"]')].map(
+      (t) => t.getAttribute('fill') ?? '',
+    )
+    expect(inks).toHaveLength(2)
+    expect(inks[1]).toContain(
+      `oklch(from color-mix(in srgb, light-dark(${over(BASALT.inkMuted)}, ${over(BASALT.inkMuted)}) 100%, ${CV.surface}) `,
+    )
+    for (const scheme of ['light', 'dark'] as const) {
+      const ground = composite(
+        tokenHex(BASALT.inkMuted, scheme),
+        tokenHex(CV.surface, scheme),
+        0.18,
+      )
+      const ink = hexToOklab(ground).L < INK_FLIP ? '#ffffff' : '#000000'
+      expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })
