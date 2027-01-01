@@ -1,5 +1,0 @@
-kind: Changed
-body: A flat RowList row shows the whole name with labelLines 'all', at every size, and grows to hold it.
-time: 2027-01-01T02:51:41.445094+01:00
-custom:
-    Issues: "14043"

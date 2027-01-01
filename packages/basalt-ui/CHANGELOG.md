@@ -2,6 +2,19 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.94.0](https://github.com/jkrumm/basalt-ui/compare/v3.93.0...v3.94.0) (2027-01-01)
+Flat RowList rows and StatGroup tiles now show long names and titles whole instead of cutting them. A RowList with `bodyRows="fit"` grows with its wrapped rows on pages that own the scroll, and `init --tauri` apps get a `release:mac` script that builds, signs, notarizes and packs a Mac app without publishing it.
+
+
+### Added
+
+* The Tauri starter has a release path: the release:mac script builds, signs, notarizes, verifies and packs a Mac app with basalt-mac-release, and publishes nothing. An app with a src-tauri/ already keeps its own. <!-- upstream: 14002 -->
+* `RowList bodyRows="fit"` wraps every row whole and grows with its rows without scrolling inside, for a page that owns the scroll. <!-- upstream: 14123 -->
+
+### Changed
+
+* A flat RowList row shows the whole name with labelLines 'all', at every size, and grows to hold it. <!-- upstream: 14043 -->
+* A tile of a StatGroup wraps a long title, subtitle and foot line instead of cutting them, at every width. <!-- upstream: 14124 -->
 ## [3.93.0](https://github.com/jkrumm/basalt-ui/compare/v3.92.0...v3.93.0) (2027-01-01)
 A DataTable can draw the headings and counts of its groups before any row of a group loads, and the page loads a group's rows when the group opens. A Mac window in full screen no longer keeps the space for the traffic lights.
 
