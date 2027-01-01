@@ -1,0 +1,5 @@
+kind: Changed
+body: "`PhotoStage`'s `control.toggle()` and `control.actual()` zoom to the point the `focus` prop returns for the current photo and bring it to the middle, with or without `keepZoom`; a click still zooms to the clicked point."
+time: 2027-01-01T08:47:12.804858704Z
+custom:
+    Issues: "14210"

@@ -8,11 +8,18 @@ import type { StageContext, StagePoint, StageViewController, StageViewState } fr
 
 export type StageGoal = 'fit' | 'actual'
 
+/** A point of a picture, in fractions of its width and height. */
+export type StageMiddle = { readonly x: number; readonly y: number }
+
 export type StageMotion = {
   readonly view: StageViewController
   setContext(context: StageContext): void
-  /** Zooms to `goal` from wherever the picture is now, `point` staying in place; at once when `still`. */
-  go(goal: StageGoal, still: boolean, point?: StagePoint): void
+  /**
+   * Zooms to `goal` from wherever the picture is now, `point` staying in place; at once when `still`.
+   * Going to `actual`, `middle` (a point of the picture, in fractions of it) ends in the middle of its
+   * frame instead, as far as a pan reaches.
+   */
+  go(goal: StageGoal, still: boolean, point?: StagePoint, middle?: StageMiddle): void
   /** Whether the picture is at fit or on its way there. */
   atFit(): boolean
   /** The scale a zoom under way ends at, else the present one. */
@@ -80,7 +87,7 @@ export function createStageMotion(): StageMotion {
   }
 
   /** Where `goal` leaves the picture, worked out on a second controller so its pan limits hold. */
-  const viewAt = (goal: StageGoal, point: StagePoint): StageViewState => {
+  const viewAt = (goal: StageGoal, point: StagePoint, middle?: StageMiddle): StageViewState => {
     if (goal === 'fit' || context === null) return { scale: 1, ox: 0, oy: 0 }
     const { scale, ox, oy } = view.live()
     const end = createStageView()
@@ -88,6 +95,7 @@ export function createStageMotion(): StageMotion {
     end.zoomAbout(scale, CENTRE)
     end.panBy(ox, oy)
     end.zoomAbout(context.oneToOne / scale, point)
+    if (middle) end.centreOn(middle.x, middle.y)
     return end.live()
   }
 
@@ -117,12 +125,13 @@ export function createStageMotion(): StageMotion {
       context = next
       view.setContext(next)
     },
-    go(goal, still, point = CENTRE) {
-      if (flight?.goal === goal && !still) return
+    go(goal, still, point = CENTRE, middle) {
+      // A new `middle` turns a zoom under way towards it.
+      if (flight?.goal === goal && !still && middle === undefined) return
       hold()
       const from = view.live()
-      const to = viewAt(goal, point)
-      if (still || from.scale === to.scale) {
+      const to = viewAt(goal, point, middle)
+      if (still || (from.scale === to.scale && from.ox === to.ox && from.oy === to.oy)) {
         land(goal, to)
         return
       }

@@ -12,7 +12,7 @@ import type { GridPhoto } from './layout'
 import { isRtl } from './photo-strip'
 import { createStageFlight } from './stage-flight'
 import { createStageMotion } from './stage-motion'
-import type { StageGoal, StageMotion } from './stage-motion'
+import type { StageGoal, StageMiddle, StageMotion } from './stage-motion'
 import { layoutFrames, oneToOneScale, wheelFactor } from './stage-view'
 import type { StageFrame, StagePoint, StageSize } from './stage-view'
 
@@ -40,8 +40,9 @@ export type PhotoStageFrame = { readonly box: DOMRect; readonly image: HTMLImage
 
 export type PhotoStageControl = {
   fit(): void
-  /** One pixel of the original on one device pixel. */
+  /** One pixel of the original on one device pixel, the `focus` point of the current photo in the middle. */
   actual(): void
+  /** `actual()` from fit, `fit()` from anywhere else. */
   toggle(): void
   /**
    * Flies the current picture to `closeTo(current)` and resolves at rest; the app then removes the
@@ -88,7 +89,11 @@ export type PhotoStageProps = {
    * originals of the first two of `near` are decoded ahead while zoomed.
    */
   keepZoom?: boolean
-  /** With `keepZoom`, the point of a photo a step brings to the middle, in fractions of the picture. */
+  /**
+   * The point of a photo, in fractions of the picture, that `control.actual()`, `control.toggle()` and
+   * a `keepZoom` step bring to the middle, as far as a pan reaches. Without one, `control` zooms about
+   * the middle. A click zooms to the clicked point.
+   */
   focus?(id: string): { readonly x: number; readonly y: number } | null
 }
 
@@ -438,11 +443,12 @@ function Stage({
     }),
   )
 
-  const goTo = (goal: StageGoal, point?: StagePoint): void => {
+  const goTo = (goal: StageGoal, point?: StagePoint, middle?: StageMiddle): void => {
     if (flight.closing() !== null) return
     flight.end()
-    motion.go(goal, prefersStill(root.current), point)
+    motion.go(goal, prefersStill(root.current), point, middle)
   }
+  const zoomToFocus = (): void => goTo('actual', undefined, focus?.(current) ?? undefined)
   const currentPicture = (): HTMLElement | null =>
     root.current?.querySelector<HTMLElement>('[data-current] > [data-picture]') ?? null
   const close = (): Promise<void> => {
@@ -525,8 +531,8 @@ function Stage({
 
   useImperativeHandle(control, () => ({
     fit: () => goTo('fit'),
-    actual: () => goTo('actual'),
-    toggle: () => toggle(),
+    actual: zoomToFocus,
+    toggle: () => (motion.atFit() ? zoomToFocus() : goTo('fit')),
     close,
     frame: () => {
       const picture = currentPicture()
