@@ -36,11 +36,13 @@ export const bodyHeight = (
   rows: number,
   steps: RowSteps | 'var(--basalt-card-bar-row)',
   grows = false,
+  /** The inset's own padding in the same steps; `0` for a body with none. */
+  pad = 6,
 ): CSSProperties => {
   const size =
     typeof steps === 'number'
-      ? `calc(var(--spacing) * ${rows * steps + 6})`
-      : `calc(var(--spacing) * (${rows} * ${steps} + 6))`
+      ? `calc(var(--spacing) * ${rows * steps + pad})`
+      : `calc(var(--spacing) * (${rows} * ${steps} + ${pad}))`
   // A body that grows keeps the height as its floor: a row of wrapped text is taller than its step.
   return grows ? { minHeight: size } : { height: size }
 }

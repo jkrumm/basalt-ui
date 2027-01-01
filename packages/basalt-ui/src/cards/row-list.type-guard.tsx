@@ -35,6 +35,10 @@ export const rowsInlineActionsCap: ReactElement = (
   <RowList title="Rooms" items={items} inlineActions={4} />
 )
 
+export const rowsBare: ReactElement = (
+  <RowList bare title="Open Issues" items={items} bodyRows="fit" />
+)
+
 export const rowsNoClassName: ReactElement = (
   // @ts-expect-error a composite takes no styling channel
   <RowList title="Open Issues" items={items} className="p-8" />

@@ -1,0 +1,5 @@
+kind: Added
+body: 'RowList takes bare: the rows alone, with no card and no head, for a host that draws its own.'
+time: 2027-01-01T10:55:26.157252052Z
+custom:
+    Issues: "14241"
