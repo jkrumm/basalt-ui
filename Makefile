@@ -262,18 +262,17 @@ verify: ## Probe production — exit 0 means https://basalt-ui.com/ is live and 
 	@curl -fsS --max-time 15 -o /dev/null https://basalt-ui.com/
 	@echo "OK https://basalt-ui.com/"
 
-# The marketing/docs site deploys continuously on every push to master via RollHook
-# (.github/workflows/deploy.yml), so there is nothing to run by hand here. npm publishing is a
+# The marketing/docs site deploys twice a day via RollHook (.github/workflows/deploy.yml), so there is nothing to run by hand here. npm publishing is a
 # release process, not a deploy — it lives in `make release`.
-deploy: ## No-op — the site is deployed by CI on push (npm publishing is `make release`)
-	@echo "deployed by CI on push"
+deploy: ## No-op — the site is deployed by CI twice a day (npm publishing is `make release`)
+	@echo "deployed by CI twice a day"
 
 # Bounded tail, never --follow: reads the production marketing service's logs through RollHook and returns. The
 # service name matches the deploy image (basalt-ui-marketing, .github/workflows/deploy.yml).
 logs: ## Print the last 200 lines of the production container's logs, then exit
 	@rollhook logs --service basalt-ui-marketing --tail 200 --format plain
 
-# The production image build without the push: CI deploys on every apps/marketing/** change, and a root
+# The production image build without the push: CI deploys the image twice a day, and a root
 # bun.lock change reaches the image too, so a lockfile refresh is checked here before it lands.
 # arm64 by default: the colima VM cannot hold amd64 emulation plus astro build; CI builds linux/amd64.
 PLATFORM ?= linux/arm64
