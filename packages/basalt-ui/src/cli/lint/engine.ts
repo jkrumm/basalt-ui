@@ -24,7 +24,7 @@ import { findBin, lintCommand, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
 import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
-import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
+import { ignoreMatcher, PRESET_FILE, presetLoadProblems, SEEDED_FILE } from '../../lint/weakened'
 import { SHOT_BOARD, SHOT_METRICS } from '../shot/types'
 import { syncSources } from './sources'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
@@ -107,7 +107,7 @@ export const recountCopy = (rel: string): string => {
 }
 const RECOUNT_COPY = /\.basalt-recount(?:-\d+)?\.[^./]+$/
 
-/** Every lintable file under the declared roots (shot and git-ignored output excepted), relative to the install root, sorted. */
+/** Every lintable file under the declared roots (shot, git-ignored and `doctor`'s seeded files excepted), relative to the install root, sorted. */
 export function rootFiles(project: Project): string[] {
   const skip = generated(project)
   const seen = new Set<string>()
@@ -119,7 +119,7 @@ export function rootFiles(project: Project): string[] {
     }
   }
   const ignored = gitIgnored(project, [...seen])
-  return [...seen].filter((file) => !ignored.has(file)).toSorted()
+  return [...seen].filter((f) => !ignored.has(f) && basename(f) !== SEEDED_FILE).toSorted()
 }
 
 /** True when `rel` (install-relative) sits under a declared root. */
@@ -453,7 +453,7 @@ export function changedFiles(project: Project): string[] {
     (f) => isSource(project, f) && existsSync(resolve(project.root, f)),
   )
   const ignored = gitIgnored(project, changed)
-  return changed.filter((f) => !ignored.has(f)).toSorted()
+  return changed.filter((f) => !ignored.has(f) && basename(f) !== SEEDED_FILE).toSorted()
 }
 
 /** Git's default remote branch, else `origin/main` or `origin/master`, else `HEAD`: the ratchet never reads nothing. */
