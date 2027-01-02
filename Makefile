@@ -13,8 +13,7 @@ help: ## List targets
 SLOT_PROJECT = basalt-ui
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(SLOT_PROJECT) $(1)" --,)
 # The static work of `make check` takes the host's test slots under its own names, and no recipe under one takes a slot of its own
-# (a slot run nested in a slot takes no step name). `check-fast`'s static gates (`check-static`) are the declared step `static`,
-# run through scripts/static-steps.sh with `--off-mini`: a step host or home at once, never a mini slot. `pack` is declared in
+# (a slot run nested in a slot takes no step name). `check-fast`'s static gates (`check-static`) take none. `pack` is declared in
 # project.yaml `steps`, so the factory may run it on a step host: the remote copy returns an exit code and no file, and it runs
 # whatever command is slotted under the name. So `pack` takes only `check-pack`, a verdict alone. What a later step reads (the package's dist
 # and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `writes`, so the step host copies it back;
@@ -55,11 +54,10 @@ check-tauri: ## Scaffold `init --tauri` and check it, when the branch changed wh
 # that built last would grade the previous build (packages/basalt-ui/MAINTAINING.md, "a gate reading
 # dist"). `pack-test` rebuilds anyway; the point of the first build is what `pre` reads.
 # `check-fast` is `check` without its browser suites (layout, quality matrix, Astro matrix) and with the unit tests
-# narrowed to the ones the branch reaches (scripts/unit-select.ts). A pull request's CI run runs those three suites on
-# what its head reaches (scripts/ci-plan.ts, over scripts/layout-select.ts and scripts/matrix-select.ts) next to the
-# whole unit suite, `make merge-guard` refuses a head without that run green, a push to master that run did not prove
-# and master's tip does not contain (scripts/ci-proven.ts) runs the whole unit and layout suites, and the nightly run both whole matrices. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
-# the mini. `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
+# narrowed to the ones the branch reaches (scripts/unit-select.ts). A pull request's CI run runs the unit tests and those
+# three suites nearest to its change, within its budget (scripts/ci-plan.ts), `make merge-guard` refuses a head without
+# that run green, and the batch run and the nightly take everything. So a browser suite in `check-fast` would prove the
+# same head a second time, in a slot of the mini. `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
 check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + matrices + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)
@@ -90,7 +88,8 @@ endif
 # read the byte budgets CI's Astro matrix and site jobs judge (byte-budgets.ts), so a part over one is red here.
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
 # the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
-# the static gates and the unit step read its dist, and a step host's copy of the unit step carries it.
+# the static gates and the unit step read its dist, and a step host's copy of the unit step carries it. The static gates
+# then run side by side with the byte budgets and the unit step (check-fast-side).
 # It builds no app: nothing it runs reads one, and CI builds both. The old app builds are removed, because a later layout run
 # would serve them as they were before the change; it builds a missing one itself. `make quality-matrix` run by hand does not:
 # in a fresh tree run `make check-playground-builds` first.
@@ -100,10 +99,21 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-cheap
 	@bun scripts/build-stamp.ts --fresh || $(MAKE) --no-print-directory check-build-stamped
 	@rm -rf apps/playground/dist apps/expression/dist
-	@sh scripts/static-steps.sh $(MAKE) check-static
-	@bun scripts/byte-budgets.ts
-	@$(MAKE) --no-print-directory test-fast
+	@$(MAKE) --no-print-directory -k $(SIDE_BY_SIDE) check-fast-side
 	@$(MAKE) --no-print-directory check-tauri
+
+# The long parts of `check-fast`, side by side: -k keeps the others running past a red and still exits non-zero.
+# A dry run takes them one after another, so what it prints has one order. macOS ships a make with no output sync.
+SIDE_BY_SIDE = $(if $(findstring n,$(firstword -$(MAKEFLAGS))),,-j3 $(if $(filter output-sync,$(.FEATURES)),--output-sync=target))
+check-fast-side: check-fast-static check-fast-unit
+check-fast-static:
+	@$(MAKE) --no-print-directory check-static
+check-fast-budgets:
+	@bun scripts/byte-budgets.ts
+# The factory runs one step of an attempt at a time, so the two that take slots keep their order: a budget red saves the
+# unit run, and the static gates, in no slot, run beside both.
+check-fast-unit: check-fast-budgets
+	@$(MAKE) --no-print-directory test-fast
 
 # `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
 # run, it queues no step, places none on a step host, and a red anywhere books every minute of it as failed. Refused for a
@@ -158,16 +168,11 @@ check-pre:
 	@$(MAKE) --no-print-directory test-build
 	@$(call slot,playground-builds) $(MAKE) --no-print-directory check-playground-builds
 
-# `check-fast`'s static gates, on the package's built dist. They run one after another and the largest (`check-budgets`)
-# peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one. In a mini slot they queued for 364 minutes in the week to
-# 2026-12-27, so `4f12c8f705` ran them bare on the mini; the static step takes no mini slot (scripts/static-steps.sh). The budgets
-# and the app doctors fail far more often than the rest and cost less, so they come first.
+# `check-fast`'s static gates, on the package's built dist, in no slot. They run one after another and the largest
+# (`check-budgets`) peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one. The budgets and the app doctors fail far
+# more often than the rest and cost less, so they come first.
 # What check-cheap has judged on this same tree (format, literals, coverage) is not run a second time.
-check-static: check-package-dist check-lint-types check-static-first check-gates-built check-pre-rest
-# The static gates read the built package. The step's `carry` brings its dist only once the factory's declaration of `static` is on
-# master: until then a step host that takes the step has none, and the gates would skip their rows. So a missing dist is built here.
-check-package-dist:
-	@test -f packages/basalt-ui/dist/lint/index.js || (cd packages/basalt-ui && bun run build:dist)
+check-static: check-lint-types check-static-first check-gates-built check-pre-rest
 check-static-first:
 	@bun run check-test-waits
 	@bun run check-budgets
@@ -361,7 +366,7 @@ evidence: ## Measure bundle/screens/...: make evidence LABEL=<label> [DIST=<dir>
 # Chrome against the seeded offenders. QUALITY_MATRIX picks the cells:
 #   reached  the default: what the branch's changes reach (scripts/matrix-select.ts), at most 60 cells (a changed tour stop or new route past it); nothing reached
 #            runs nothing. A lead's run, and what a pull request's CI run runs.
-#   sampled  the core cells (core.ts) when BASALT_MATRIX_ROUTES is empty (a push to master, `make check`); with routes,
+#   sampled  the core cells (core.ts) when BASALT_MATRIX_ROUTES is empty (`make check`); with routes,
 #            their cells, and the core beside them under BASALT_MATRIX_CORE=1 (how CI hands on its selection). Naming
 #            BASALT_MATRIX_ROUTES alone picks this: that is how a red cell is reproduced.
 #   whole    every route at two cells and every page at two hover cells: the nightly run's, never a lead's.

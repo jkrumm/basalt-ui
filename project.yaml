@@ -7,14 +7,13 @@ ship:
 # No repo cap (NL32): the factory's memory fit, load rule and test slots, the `browser` lane and the `after` edges
 # decide how many leads really run.
 # A lead runs `make check-fast` (`make check` without the browser suites, its unit step narrowed to what the branch reaches:
-# scripts/unit-select.ts). CI runs on the pull request head what the change can reach: the static jobs (checks, gate,
-# site) and the whole unit suite, and the layout, quality-matrix and Astro-matrix jobs on a selection (scripts/ci-plan.ts;
-# docs/validation.md). `make merge-guard` demands that run green on the exact head, so the browser suites run there once.
-# A merge whose tree that run proved runs nothing more (scripts/ci-proven.ts); nor does a push master's tip already
-# contains (unless it moves every Astro part); a push of the release lead or plan rows runs one short job and a release commit no browser suite; any other push to master runs the whole unit and layout suites and the matrices' core. The nightly runs both whole
-# matrices; a red run of either is a signal (below) the factory files.
+# scripts/unit-select.ts). CI on the pull request head costs at most 10 runner minutes: job `checks`, then the unit,
+# layout, browser and quality-matrix tests nearest to the change, and jobs `gate`, `site` and `bytes` (the Astro parts'
+# and the site's size budgets) when their inputs are reached (scripts/ci-plan.ts; docs/validation.md). `make merge-guard` demands that run green on the exact head. Nothing runs on
+# a push to master: the batch run takes everything, as the nightly does, and a red one is a signal the factory files.
 checks: { fast: make check-fast, full: make check, ci: true }
-# A red run of CI on master (a push's or the nightly's: the selection a pull request ran missed a regression) is filed as a signal.
+batch: { changes: 10, after: 3h, workflow: ci.yml }
+# A red full run on master (the batch's or the nightly's: the selection a pull request ran missed a regression) is filed as a signal.
 signals:
   github:
     checks: true
@@ -40,7 +39,7 @@ lanes:
 # `network`: the layout test one-look/tokens-install `bun add`s the packed package. `git`: tests of the unit
 # step read the checkout with git; `unit-fast`'s files are picked in front of the slot.
 # `pack` is a verdict alone (Makefile `check-pack`): it carries the dist as every step does and builds the package itself.
-# `network`: the pack test's scratch installs read the registry.
+# `network`: the pack test's scratch installs read the registry. `check-fast`'s static gates are no step: they take no slot.
 steps:
   defaults:
     image: tools/step-image/Dockerfile
@@ -52,16 +51,6 @@ steps:
     native: true
     carry: [packages/basalt-ui/dist]
     minMemory: 3GiB
-  # `check-fast`'s static gates (Makefile `check-static`): scripts/static-steps.sh asks for them with `--off-mini` and no
-  # wait, and runs them at home in no slot when no host takes them. Arm64 alone: the VPS uses about three times the CPU seconds.
-  # `git`: the app doctors read `git diff`. Their `sync --force` writes the apps' gitignored `.basalt/sources.css`, which a step host
-  # does not return; no unit step reads an app's copy (the tests use fixtures and apps/playground-astro, which sync does not touch).
-  static:
-    make: check-static
-    git: true
-    remote: true
-    carry: [packages/basalt-ui/dist]
-    platforms: [linux/arm64]
   pack:
     make: check-pack
     network: true

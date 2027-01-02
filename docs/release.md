@@ -205,7 +205,7 @@ Each release reads recently shipped parts and files one signal for those no publ
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
 (`workflow_dispatch`) runs semantic-release — it computes the version from the commits, tags, and
 creates the GitHub release, using a PAT that bypasses branch protection. Its release commit holds
-`packages/basalt-ui`, the refreshed workspace `bun.lock` and the apps' stamps (`prepare` ends in `make sync-self`; the workflow skips `isolated-basalt-ui` (`LEFTHOOK_EXCLUDE`), which refuses the mix). It carries no `[skip ci]`: the push runs CI on it, and the site follows at its next scheduled deploy (AGENTS.md § Deploy). **Publish to npm** fires on `release: published` and is the one holding
+`packages/basalt-ui`, the refreshed workspace `bun.lock` and the apps' stamps (`prepare` ends in `make sync-self`; the workflow skips `isolated-basalt-ui` (`LEFTHOOK_EXCLUDE`), which refuses the mix). It carries no `[skip ci]`: the next full run judges it, and the site follows at its next scheduled deploy (AGENTS.md § Deploy). **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
 The wrapper adds what a bare dispatch can't: a preflight (on `master` or detached, clean tree, pulled, the release notes, a proof
@@ -214,20 +214,19 @@ before the real one is offered, one confirmation on the number itself, a follow-
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
 exit means "on npm", not "the release job finished". It polls for up to 3600 s, fails on an unexpected version, and exits 3 ("still propagating", not a failure: do not release again) when the registry still serves the previous version at the deadline.
 
-**A proven head** (`scripts/release-proof.ts`). Only a full CI run counts, the nightly or a dispatch: a pull request's
-and a push's run hold only part of the two browser matrices. A head is proven by a green full run on it, or by one on a
+**A proven head** (`scripts/release-proof.ts`). Only a full CI run counts, the batch's, the nightly or a dispatch: a pull request's
+run holds only the tests nearest to its change. A head is proven by a green full run on it, or by one on a
 first-parent ancestor when all of these hold:
 
 - that run ended at most 60 minutes before (45 at every check ahead of the last one, so a proof does not run out half way);
-- no full run and no push run on `master`, for a commit after that one up to the head, ended in failure;
-- the head's own push run is green (a skipped matrix counts). An unfinished one is waited for.
+- no full run on `master`, for a commit after that one up to the head, ended in failure.
 
 A full run going on the head, or on an ancestor and started under 60 minutes before, is waited for. A list or a history
 that cannot be read leaves only the green full run on the head. The log and the dry run name the run stood on. The
 proof is checked once more right before the publish.
 
-A break in those last commits that only the wide matrix sees can ship: they passed their own push run, the nightly still
-runs, and the cure is the next patch release.
+A break in those last commits can ship: they passed only their pull request's selected run. The next batch run finds
+it, and the cure is the next patch release.
 
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.

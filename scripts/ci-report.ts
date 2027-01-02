@@ -11,7 +11,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { runRanLess, testedCommit } from './ci-proven'
+import { testedCommit } from './release-proof'
 
 export interface JobStep {
   name: string
@@ -94,25 +94,24 @@ export interface GreenRun {
   displayTitle: string
 }
 
+/** the events of a full run of ci.yml; a dispatch is the batch's or a release's */
+const FULL_EVENTS: readonly string[] = ['schedule', 'workflow_dispatch']
+
 /**
- * The head of the newest green run a red one is compared with, or null. The runs come newest first; in a burst of
- * pushes a newer commit's run is green before an older one's is red, so only an ancestor of the red commit counts.
+ * The head of the newest green full run a red one is compared with, or null. The runs come newest first; a run dispatched
+ * on an older commit may be green after a newer one's is red, so only an ancestor of the red commit counts.
  */
 export function lastGreenHead(
   runs: readonly GreenRun[],
-  red: { sha: string; event: string; runId: string },
-  ports: {
-    isAncestor(ancestor: string, of: string): boolean
-    ranLess(runId: number): boolean | null
-  },
+  red: { sha: string; runId: string },
+  ports: { isAncestor(ancestor: string, of: string): boolean },
 ): string | null {
   const green = runs.find(
     (run) =>
-      provesAsMuch(red.event, run.event) &&
+      // a pull request's run proved only the tests nearest to its change
+      FULL_EVENTS.includes(run.event) &&
       String(run.databaseId) !== red.runId &&
-      ports.isAncestor(testedCommit(run), red.sha) &&
-      // a push that stood on its pull request's run proved only that selection, a release commit's the static jobs and the unit suite
-      (run.event !== 'push' || ports.ranLess(run.databaseId) === false),
+      ports.isAncestor(testedCommit(run), red.sha),
   )
   return green ? testedCommit(green) : null
 }
@@ -139,15 +138,6 @@ function logsUnder(dir: string): { name: string; text: string }[] {
       out.push({ name: entry.replace(/\.log$/, ''), text: readFileSync(path, 'utf8') })
   }
   return out
-}
-
-/**
- * The runs whose green says the master head before a red run was whole. A red full run (the nightly, a dispatch) is held to the
- * last green full run; a red push run, which proves the unit and layout suites and the matrices' core, to any green run of master.
- */
-export function provesAsMuch(redEvent: string, greenEvent: string): boolean {
-  const full = ['schedule', 'workflow_dispatch']
-  return full.includes(greenEvent) || (!full.includes(redEvent) && greenEvent === 'push')
 }
 
 if (import.meta.main) {
@@ -191,18 +181,14 @@ if (import.meta.main) {
     '--status',
     'success',
     '--limit',
-    // a day of master holds more than thirty push runs, and the green nightly behind a red one is further back
     '100',
     '--json',
     'headSha,event,databaseId,displayTitle',
   ])
   const green = lastGreenHead(
     runs ? (JSON.parse(runs) as GreenRun[]) : [],
-    { sha, event: process.env['GITHUB_EVENT_NAME'] ?? 'push', runId },
-    {
-      isAncestor: (ancestor, of) => git(['merge-base', '--is-ancestor', ancestor, of]) !== null,
-      ranLess: (id) => runRanLess(repo, id),
-    },
+    { sha, runId },
+    { isAncestor: (ancestor, of) => git(['merge-base', '--is-ancestor', ancestor, of]) !== null },
   )
   const commits = green
     ? (git(['log', '--format=%h %an %s', `${green}..${sha}`]) ?? '')

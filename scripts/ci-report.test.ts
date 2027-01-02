@@ -1,13 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import {
-  failedJobs,
-  firstError,
-  firstFailingTest,
-  lastGreenHead,
-  provesAsMuch,
-  render,
-} from './ci-report'
+import { failedJobs, firstError, firstFailingTest, lastGreenHead, render } from './ci-report'
 
 describe('firstFailingTest', () => {
   test('is the first (fail) line without its timing', () => {
@@ -79,35 +72,24 @@ describe('render', () => {
   })
 })
 
-describe('provesAsMuch', () => {
-  test('a red full run is held to the last green full run, never to a push', () => {
-    expect(provesAsMuch('schedule', 'workflow_dispatch')).toBe(true)
-    expect(provesAsMuch('workflow_dispatch', 'schedule')).toBe(true)
-    expect(provesAsMuch('schedule', 'push')).toBe(false)
-  })
-  test("a red push is held to any green run of master, never to a pull request's", () => {
-    for (const green of ['push', 'schedule', 'workflow_dispatch'])
-      expect(provesAsMuch('push', green)).toBe(true)
-    expect(provesAsMuch('push', 'pull_request')).toBe(false)
-  })
-})
-
 describe('lastGreenHead', () => {
-  test('takes the newest green run of an ancestor, never of a newer commit', () => {
-    const run = (headSha: string, databaseId: number) => ({
-      headSha,
-      databaseId,
-      event: 'push',
-      displayTitle: 'fix: x',
-    })
-    const ports = {
-      isAncestor: (ancestor: string) => ancestor === 'older',
-      ranLess: (id: number) => id === 5,
-    }
-    const red = { sha: 'red', event: 'push', runId: '3' }
-    expect(lastGreenHead([run('newer', 4), run('older', 2)], red, ports)).toBe('older')
-    expect(lastGreenHead([run('newer', 4)], red, ports)).toBeNull()
-    // a release commit's green, or one that stood on a proof
-    expect(lastGreenHead([run('older', 5)], red, ports)).toBeNull()
+  const run = (headSha: string, databaseId: number, event = 'workflow_dispatch') => ({
+    headSha,
+    databaseId,
+    event,
+    displayTitle: `CI full run of ${headSha.padEnd(40, '0')}`,
+  })
+  const ports = { isAncestor: (ancestor: string) => !ancestor.startsWith('f') }
+  const red = { sha: 'red', runId: '3' }
+
+  test('takes the newest green full run of an ancestor, never of a newer commit', () => {
+    const older = 'a'.repeat(40)
+    expect(lastGreenHead([run('f'.repeat(40), 4), run(older, 2)], red, ports)).toBe(older)
+    expect(lastGreenHead([run('f'.repeat(40), 4)], red, ports)).toBeNull()
+  })
+
+  test("passes over a pull request's green run and the red run itself", () => {
+    const older = 'a'.repeat(40)
+    expect(lastGreenHead([run(older, 5, 'pull_request'), run(older, 3)], red, ports)).toBeNull()
   })
 })

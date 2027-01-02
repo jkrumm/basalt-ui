@@ -122,15 +122,15 @@ version_gate() {
 
 # release_head <branch>
 # The commit a release is judged by: the newest NON-release commit on the first-parent line of origin/<branch>.
-# `chore: release …` commits get a push run, which is partial, and no full run of their own is asked for.
+# `chore: release …` commits get no full run of their own.
 release_head() {
   git rev-list --first-parent -n1 --invert-grep --grep='^chore: release ' "origin/${1:-}" 2>/dev/null
 }
 
 # full_runs <branch> <sha>
-# The full CI runs of that commit, newest first, as "<id> <status> <conclusion>" lines. A pull request's run and a push
-# run run only part of the matrices; a full run is the nightly (`schedule`) or a workflow_dispatch of ci.yml with
-# `-f sha=<head>`, both titled with the head.
+# The full CI runs of that commit, newest first, as "<id> <status> <conclusion>" lines. A pull request's run takes only
+# the tests nearest to its change; a full run is the nightly (`schedule`) or a workflow_dispatch of ci.yml with
+# `-f sha=<head>` (the batch's too), both titled with the head.
 full_runs() {
   local runs
   runs=$(gh run list --workflow CI --branch "$1" --limit 100 \
@@ -141,7 +141,7 @@ full_runs() {
 }
 
 # release_proof <branch> <sha> <minutes>
-# The verdict line of scripts/release-proof.ts: `proven <id> <commit>`, `wait <id> full|push <commit> <status>` or
+# The verdict line of scripts/release-proof.ts: `proven <id> <commit>`, `wait <id> <commit> <status>` or
 # `none <reason>`. A proof that cannot run is `none`.
 release_proof() {
   bun "$(dirname "${BASH_SOURCE[0]}")/release-proof.ts" --branch "$1" --head "$2" --max-age "$3" ||
@@ -177,8 +177,8 @@ ci_green() {
       return 0
       ;;
     wait)
-      read -r id of _ state <<<"$rest"
-      rest="the $of run $id is $state"
+      read -r id _ state <<<"$rest"
+      rest="the full run $id is $state"
       ;;
   esac
   {
@@ -394,10 +394,10 @@ await_prior_publish() {
   done
 }
 
-# Waits until the head being released is proven. A run it can stand on is waited for, the head's push run or a full run
-# on the head or a recent ancestor; with none, a full run of the head is dispatched.
+# Waits until the head being released is proven. A full run it can stand on, of the head or a recent ancestor, is waited
+# for; with none, a full run of the head is dispatched.
 await_full_ci() {
-  local age="${1:-$PROOF_MARGIN}" head kind rest id on of before deadline=$((SECONDS + CI_TIMEOUT))
+  local age="${1:-$PROOF_MARGIN}" head kind rest id of before deadline=$((SECONDS + CI_TIMEOUT))
   head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
   while :; do
     read -r kind rest <<<"$(release_proof "$BRANCH" "$head" "$age")"
@@ -408,11 +408,11 @@ await_full_ci() {
         return 0
         ;;
       wait)
-        read -r id on of _ <<<"$rest"
+        read -r id of _ <<<"$rest"
         [ "$SECONDS" -lt "$deadline" ] || die "${head:0:8} is not proven after ${CI_TIMEOUT}s — $REPO_URL/actions"
-        echo "▸ waiting for the $on CI run of ${of:0:8}: $REPO_URL/actions/runs/$id" >&2
+        echo "▸ waiting for the full CI run of ${of:0:8}: $REPO_URL/actions/runs/$id" >&2
         # A red full run of the head itself ends the release; after any other red the head is judged again.
-        if [ "$on" = full ] && [ "$of" = "$head" ]; then
+        if [ "$of" = "$head" ]; then
           await_completion "$id" CI "$CI_TIMEOUT"
           return 0
         fi
@@ -677,8 +677,8 @@ if [ "$MODE" = "dry" ]; then
       echo "  $(stands_on "$head" "$id" "$of")"
       ;;
     wait)
-      read -r id on of state <<<"$rest"
-      echo "  waits for the $on CI run of ${of:0:8} (now '$state'): $REPO_URL/actions/runs/$id"
+      read -r id of state <<<"$rest"
+      echo "  waits for the full CI run of ${of:0:8} (now '$state'): $REPO_URL/actions/runs/$id"
       ;;
     *) echo "  runs the full CI on ${head:0:8} and waits for it ($rest)" ;;
   esac

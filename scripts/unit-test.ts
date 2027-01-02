@@ -20,8 +20,8 @@
  *
  * 'bun scripts/unit-test.ts --changed [--base <ref>]' (`make test-fast`, the unit step of `make check-fast`) runs the
  * files scripts/unit-select.ts picks instead of the suite: what the changes since the last green run of this worktree
- * reach, else what the branch's changes reach. A pull request's CI run and master's run the whole suite, as does
- * `make check`.
+ * reach, else what the branch's changes reach. A full CI run (batch, nightly) runs the whole suite, as does
+ * `make check`; a pull request's CI run takes the files nearest to its change (scripts/ci-plan.ts).
  *
  * `make test-fast` splits that in two, because its run may leave the mini (project.yaml `steps.unit-fast`): `--changed
  * --pick` runs in front of the slot, on the working tree the lead has, and prints the arguments of the run
@@ -51,7 +51,7 @@ import {
   shareOf,
 } from './unit-parallelism'
 import { recordPick } from './unit-proof'
-import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
+import { listUnitTests, parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
@@ -100,20 +100,7 @@ const HEAVY = Object.keys(alone)
 const root = new URL('..', import.meta.url).pathname
 process.chdir(root)
 
-const bunfig = Bun.TOML.parse(readFileSync('bunfig.toml', 'utf8')) as {
-  test?: { pathIgnorePatterns?: string[] }
-}
-const ignored = (bunfig.test?.pathIgnorePatterns ?? []).map((pattern) => new Bun.Glob(pattern))
-
-const all: string[] = []
-for await (const file of new Bun.Glob(
-  '**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}',
-).scan('.')) {
-  if (file.split('/').includes('node_modules')) continue
-  if (ignored.some((glob) => glob.match(file))) continue
-  all.push(file)
-}
-all.sort()
+const all = listUnitTests('.')
 
 for (const file of [
   ...Object.keys(HEAVY_MIB),
@@ -153,7 +140,7 @@ if (changedFlag > -1) {
   say(chosen.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
   if (picked) {
     say(
-      `unit-select: ${picked.tests.length} of ${all.length} files run (the pull request's CI run runs the full suite)`,
+      `unit-select: ${picked.tests.length} of ${all.length} files run (the batch run takes the full suite)`,
     )
   }
 }
