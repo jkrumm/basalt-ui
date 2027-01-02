@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "a4438a51ab26",
+      "watch": "cccd1ca4b3c4",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "30134feb4fba",
+      "watch": "b035399f42dc",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "6b17c5e6c0eb",
+      "watch": "85a82ae4df6d",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "6b17c5e6c0eb",
+      "watch": "85a82ae4df6d",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "cc158e9ff369",
+      "watch": "18a5215c9a97",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "b1f1dd4e6b1b",
+      "watch": "0d4417c1533f",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "800896f2fda7",
+      "watch": "152caf2a294d",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "0d2caf58b3",
+      "source": "7e13d129ac",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -891,7 +891,7 @@
     },
     {
       "id": "obsidian",
-      "source": "7c384dd",
+      "source": "56c1c78",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
