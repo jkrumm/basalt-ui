@@ -1,0 +1,5 @@
+kind: Changed
+body: The work ring of a rail row is drawn in the muted ink, not green.
+time: 2027-01-02T16:26:18.801979+01:00
+custom:
+    Issues: "14717"

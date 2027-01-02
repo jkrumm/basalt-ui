@@ -73,6 +73,8 @@ export type RowListItem = RowTarget & {
   label: string
   /** Let the label wrap onto 2 to 6 lines, or onto as many as it needs (`'all'`). */
   labelLines?: DetailLines
+  /** Draws the label semibold: something in the row is unread. */
+  fresh?: boolean | undefined
   /** A muted word after the label on the same line (a stage, a kind). */
   meta?: string
   /**
@@ -450,6 +452,7 @@ function Row({ item, mono, lines, current, tracks, phase, whole }: RowProps): Re
             // Also breaks an unbroken token inside a chart's `auto` track.
             whole && 'wrap-anywhere',
             mono && 'font-mono tabular-nums',
+            item.fresh === true && 'font-semibold',
           )}
           title={item.label}
         >

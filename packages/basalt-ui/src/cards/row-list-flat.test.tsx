@@ -153,3 +153,13 @@ describe('RowList with a size', () => {
     )
   })
 })
+
+describe('RowList with a size, fresh rows', () => {
+  test('draws a fresh label semibold and no other', () => {
+    const { getByText } = render(
+      <RowList size={32} items={[{ label: 'Unread', fresh: true }, { label: 'Read' }]} />,
+    )
+    expect(getByText('Unread').className).toContain('font-semibold')
+    expect(getByText('Read').className).not.toContain('font-semibold')
+  })
+})
