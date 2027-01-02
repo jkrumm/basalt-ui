@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { DEFAULT_OFFENDER, SEEDED_FILE } from '../../lint/weakened'
 import { ARG_BYTES, batches, isScanned, rootFiles, runOxlint } from './engine'
 import type { Project } from './engine'
 
@@ -63,6 +64,22 @@ describe('what git ignores', () => {
     git('init', '-q')
     git('add', '-f', 'out/kept.css')
     expect(rows(project)).toEqual({ files: ['b.css', 'out/kept.css'], ignored: false })
+  })
+})
+
+describe('the seeded offender of a doctor run beside the scan', () => {
+  it('is not listed, so a file that is removed mid-run is never read', () => {
+    const project = app('export const x = 1\n')
+    writeFileSync(join(project.root, 'src', SEEDED_FILE), DEFAULT_OFFENDER.content)
+    expect(rootFiles(project)).toEqual(['src/x.ts'])
+  })
+
+  it('is named in the ignore pattern of both app lint passes of the repo', () => {
+    const pkg = readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8')
+    const script = (JSON.parse(pkg) as { scripts: Record<string, string> }).scripts[
+      'lint:playground'
+    ]
+    expect(script?.split(`--ignore-pattern '**/${SEEDED_FILE}'`)).toHaveLength(3)
   })
 })
 
