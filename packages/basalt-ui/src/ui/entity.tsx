@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { AppLink } from '../core/link'
+import { AppLink, LINKED_TITLE } from '../core/link'
 import type { IconComponent, LinkHref } from '../core/ports'
 import { Avatar } from './avatar'
 import { buttonVariants, pressableVariants } from './button'
@@ -105,13 +105,7 @@ export function EntityTitle({
     href === undefined ? (
       title
     ) : (
-      <AppLink
-        href={href}
-        className={cn(
-          '-my-0.5 block rounded-chip py-0.5 focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3',
-          fit,
-        )}
-      >
+      <AppLink href={href} className={cn(LINKED_TITLE, '-my-0.5 rounded-chip py-0.5', fit)}>
         {title}
       </AppLink>
     )

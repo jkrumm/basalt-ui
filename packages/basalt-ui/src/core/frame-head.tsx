@@ -21,7 +21,7 @@ import { cn } from './cn'
 import { lazyPart } from './use-chunk'
 import { HeadInfo, HeadMenu, HeadTool } from './head-parts'
 import type { HeadInfoProps, HeadMenuProps } from './head-parts'
-import { AppLink } from './link'
+import { AppLink, LINKED_TITLE } from './link'
 import { KeptNote } from './kept-note'
 import type { FrameBadge, FrameFacts, FrameHead, HeadAction, Kept } from './phase'
 import type { ControlsSlot, LinkHref } from './ports'
@@ -121,9 +121,6 @@ function ActionCheck({
 const TITLE = 'm-0 min-w-0 text-md font-semibold tracking-tight text-foreground'
 const TITLE_ONE_LINE = 'truncate'
 const TITLE_WRAPPED = 'leading-5 [overflow-wrap:anywhere]'
-/** A linked title truncates on the link, not the heading, so its coarse-pointer padding is not clipped; the negative margin keeps the row's height. */
-const TITLE_LINK =
-  'block min-w-0 rounded-ctrl focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3'
 
 /** The title: a heading of the given level, `h3` without one; with `href` the words are a link. */
 function Title({
@@ -143,7 +140,9 @@ function Title({
     href === undefined ? (
       children
     ) : (
-      <AppLink href={href} className={cn(TITLE_LINK, fit)}>
+      // A linked title truncates on the link, not the heading, so its coarse-pointer padding is not
+      // clipped; the negative margin keeps the row's height.
+      <AppLink href={href} className={cn(LINKED_TITLE, 'min-w-0 rounded-ctrl', fit)}>
         {children}
       </AppLink>
     )

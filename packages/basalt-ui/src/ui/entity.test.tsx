@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { LinkContext } from '../core/link'
+import { LINKED_TITLE, LinkContext } from '../core/link'
 import { EntityChip, EntityTitle, entityParts } from './entity'
+import { CardBand } from './card'
 
 afterEach(cleanup)
 
@@ -69,6 +70,19 @@ describe('EntityTitle', () => {
     const a = container.querySelector('a') as HTMLAnchorElement
     expect(a.getAttribute('href')).toBe('https://example.com/companies/acme')
     expect(a.textContent).toBe('Acme')
+  })
+
+  test('a linked entity title and a linked card title take one focus ring and touch area', () => {
+    const { getByRole } = render(
+      <>
+        <EntityTitle title="Acme" href="https://example.com/a" />
+        <CardBand title="Revenue" titleHref="https://example.com/b" />
+      </>,
+    )
+    for (const name of ['Acme', 'Revenue']) {
+      const classes = getByRole('link', { name }).className.split(' ')
+      expect(classes).toEqual(expect.arrayContaining(LINKED_TITLE.split(' ')))
+    }
   })
 
   test('wrap lets a title take lines, linked or not; the default stays one truncated line', () => {
