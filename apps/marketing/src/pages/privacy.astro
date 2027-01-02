@@ -8,10 +8,10 @@ import { OPERATOR } from '../lib/legal'
 const { name, email } = OPERATOR
 ---
 
-<Layout title="Privacy notice | Basalt UI" description="What basalt-ui.com, draw.basalt-ui.com, vault.basalt-ui.com and mail.basalt-ui.com store about a visitor, and who to ask.">
+<Layout title="Privacy notice | Basalt UI" description="What basalt-ui.com, draw.basalt-ui.com, vault.basalt-ui.com, mail.basalt-ui.com and start.basalt-ui.com store about a visitor, and who to ask.">
   <SiteArticle title="Privacy notice" description="What these sites store about you, and who to ask.">
     <h2 id="controller">Who is responsible</h2>
-    <p>{name}, named on the <a href="/imprint/">imprint</a>, runs basalt-ui.com, draw.basalt-ui.com, vault.basalt-ui.com and mail.basalt-ui.com. Write to <a href={`mailto:${email}`}>{email}</a> with any question below.</p>
+    <p>{name}, named on the <a href="/imprint/">imprint</a>, runs basalt-ui.com, draw.basalt-ui.com, vault.basalt-ui.com, mail.basalt-ui.com and start.basalt-ui.com. Write to <a href={`mailto:${email}`}>{email}</a> with any question below.</p>
 
     <h2 id="basalt-ui-com">basalt-ui.com</h2>
     <p>The pages count visits with a self-hosted instance of Umami, which the operator runs. Its documentation says the tracker uses no cookies. It records the page viewed, the referrer, the browser and operating system, the approximate country, and a session ID that is a hash of the site, your IP address and browser identity under a salt that rotates; the IP address itself is not stored in these records.</p>
@@ -19,6 +19,9 @@ const { name, email } = OPERATOR
 
     <h2 id="mail">mail.basalt-ui.com</h2>
     <p>The mail demo loads only its own script and keeps its invented mail in memory. The visit counter above does not run there.</p>
+
+    <h2 id="start">start.basalt-ui.com</h2>
+    <p>The start page demo loads its files from its own address and shows invented data. It sets no cookie and stores nothing in your browser. The visit counter above does not run there.</p>
 
     <h2 id="draw">draw.basalt-ui.com</h2>
     <p><strong>Without signing in</strong>, the editor keeps your drawings in your browser. Drawings are not sent to a server.</p>

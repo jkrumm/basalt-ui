@@ -151,6 +151,14 @@ export const SHOTS: readonly Shot[] = [
     watch: ["apps/demo/src", "packages/basalt-ui-mail/src"],
     alt: "The Basalt Mail client with its list of mail and one open conversation",
   },
+  // the invented page of the public demo, never anyone's running page
+  {
+    id: "startpage",
+    source: "startpage",
+    route: "/demo.html",
+    watch: ["apps/web/src", "packages/basalt-ui-startpage/src"],
+    alt: "The Basalt Startpage demo with links, weather, markets and feeds of invented data",
+  },
 ];
 
 export type PictureFile = {

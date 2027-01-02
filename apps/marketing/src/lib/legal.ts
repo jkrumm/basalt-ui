@@ -1,4 +1,4 @@
-/** The operator of basalt-ui.com, draw.basalt-ui.com and vault.basalt-ui.com: the one file that holds operator data. Setting `address` makes `/imprint` print it. */
+/** The operator of basalt-ui.com, draw.basalt-ui.com, vault.basalt-ui.com, mail.basalt-ui.com and start.basalt-ui.com: the one file that holds operator data. Setting `address` makes `/imprint` print it. */
 export interface Operator {
   /** The copyright holder the footer prints. */
   name: string;
