@@ -1,9 +1,9 @@
 /**
  * Expression cycle 19 (`v3-expr-19-kit-fixes` 1; n98 .38, probe n88, n90, n92, n70, n76): a card a grid row stretches
  * leaves no blank band under what it PAINTS. Cycle 18's test read the inset's box, which grows by itself and so
- * passed while the pages kept the band; this one reads the lowest text or bar the card draws. The extra height goes
- * into the rows (a list's rows share it, a table fills its box), so the band under the last row stays within a
- * share of one row of the natural card's. Fixture: `../layout/fixture/kit-expr19-stretch-fixture.tsx`.
+ * passed while the pages kept the band; this one reads the lowest text or bar the card draws. A table fills its box,
+ * so the band under its last row stays within a share of one row of the natural card's. A ranked list is the
+ * exception: its rows keep their pitch at the top and the free space is under the last one. Fixture: `../layout/fixture/kit-expr19-stretch-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
 import type { Viewport } from './shared'
@@ -66,14 +66,61 @@ describe('a long entity name in a half-width table', () => {
 })
 
 describe('a stretched card leaves no blank band under what it paints', () => {
-  for (const id of ['list', 'panel']) {
-    test(`${id}: the band under the last row is the natural card's, plus a share of the extra`, async () => {
-      const page = await open()
-      const stretched = await band(page, `k19-${id}`)
-      const natural = await band(page, `k19-${id}-natural`)
-      expect(stretched.height, 'the row stretched the card').toBeGreaterThan(natural.height + 60)
-      // A band of the extra height would be 60 px and more: the rows took it.
-      expect(stretched.band, id).toBeLessThanOrEqual(natural.band + 40)
+  test("panel: the band under the last row is the natural card's, plus a share of the extra", async () => {
+    const page = await open()
+    const stretched = await band(page, 'k19-panel')
+    const natural = await band(page, 'k19-panel-natural')
+    expect(stretched.height, 'the row stretched the card').toBeGreaterThan(natural.height + 60)
+    // A band of the extra height would be 60 px and more: the rows took it.
+    expect(stretched.band).toBeLessThanOrEqual(natural.band + 40)
+  })
+})
+
+type Rows = { cardTop: number; cardBottom: number; tops: number[]; lastBottom: number }
+
+/** Each card's rows inside one frame, measured from the card's own top. */
+const rows = (page: LayoutPage, id: string): Promise<Rows[]> =>
+  page.raw.evaluate((testid: string) => {
+    const cards = document.querySelectorAll(`[data-testid="${testid}"] [data-slot="card"]`)
+    return [...cards].map((card) => {
+      const box = card.getBoundingClientRect()
+      const boxes = [...card.querySelectorAll('[data-slot="bar-list-row"]')].map((row) =>
+        row.getBoundingClientRect(),
+      )
+      return {
+        cardTop: box.top,
+        cardBottom: box.bottom,
+        tops: boxes.map((b) => b.top - box.top),
+        lastBottom: boxes.at(-1)!.bottom,
+      }
     })
-  }
+  }, id)
+
+const pitches = (card: Rows): number[] =>
+  card.tops.slice(1).map((top, i) => Math.round(top - card.tops[i]!))
+
+describe('a ranked list in a stretched card keeps its row pitch', () => {
+  test('two lists of 2 and 7 rows in a CardGrid space their rows the same', async () => {
+    const page = await open()
+    const [short, long] = await rows(page, 'k19-grid')
+    expect(short!.cardTop, 'the cards sit side by side').toBe(long!.cardTop)
+    expect(short!.cardBottom, 'the grid stretched the short card').toBeCloseTo(long!.cardBottom, 0)
+    expect(pitches(short!)).toEqual([40])
+    expect(pitches(long!)).toEqual([40, 40, 40, 40, 40, 40])
+    expect(short!.tops[0]).toBeCloseTo(long!.tops[0]!, 0)
+    expect(
+      short!.cardBottom - short!.lastBottom,
+      'the free space is under the last row',
+    ).toBeGreaterThan(5 * 40)
+  })
+
+  test('a list beside a taller neighbour keeps its natural rows', async () => {
+    const page = await open()
+    const [stretched] = await rows(page, 'k19-list')
+    const [natural] = await rows(page, 'k19-list-natural')
+    expect(stretched!.cardBottom - stretched!.cardTop).toBeGreaterThan(
+      natural!.cardBottom - natural!.cardTop + 60,
+    )
+    expect(stretched!.tops).toEqual(natural!.tops)
+  })
 })

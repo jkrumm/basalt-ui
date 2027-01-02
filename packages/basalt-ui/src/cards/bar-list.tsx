@@ -142,8 +142,8 @@ export type BarListProps<I = unknown> = FrameHead &
 /** A row's identity: the key a focus link's `id` names. */
 const keyOf = (item: BarListItem): string => item.key ?? item.label
 
-/** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
-const ROW_BOX = 'flex w-full min-w-0 flex-1 flex-col justify-center rounded-chip px-2'
+/** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. A row keeps that height in a card a grid row stretched: the rows sit at the top and the free space is under the last. */
+const ROW_BOX = 'flex w-full min-w-0 flex-col justify-center rounded-chip px-2'
 const ROW = cn(ROW_BOX, 'min-h-10 gap-1.5 pointer-coarse:min-h-11')
 
 /**
@@ -436,7 +436,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                             })}
                             className={cn(
                               'rounded-chip focus-ring focus-visible:-outline-offset-2',
-                              'flex flex-1 flex-col data-open:[&>*]:bg-accent',
+                              'flex flex-col data-open:[&>*]:bg-accent',
                               link !== undefined && '[&[data-focused]>*]:bg-accent',
                             )}
                           >

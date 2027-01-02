@@ -117,7 +117,7 @@ export function ScrollRegion({
         !fit && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
       )}
     >
-      {/* Grows to the region, so a list in a card a grid row stretched can share the extra height among its rows. */}
+      {/* One box around the rows, which the scroll measure observes for a change in their height. */}
       <div className="flex flex-1 flex-col">{children}</div>
     </div>
   )

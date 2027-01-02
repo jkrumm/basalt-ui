@@ -1,12 +1,13 @@
 /**
  * Expression cycle 19, no blank band under a stretched card's painted content (`v3-expr-19-kit-fixes` 1, n98 .38,
  * probe n88, n90, n92, n70, n76): a ranked list and a table panel each sit beside a 380 px neighbour, so the grid row
- * stretches them. `data-testid` `k19-<card>` frames one. Entry of `kit-expr19-stretch.browser.test.ts`.
+ * stretches them. `k19-grid` is a `CardGrid` of two ranked lists, of 2 and 7 rows. `data-testid` `k19-<card>` frames one. Entry of `kit-expr19-stretch.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { BarList } from '../../../src/cards/bar-list'
 import { DataPanel } from '../../../src/cards/data-panel'
+import { CardGrid } from '../../../src/page/card-grid'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
@@ -46,6 +47,9 @@ const ITEMS = ['Lumen', 'Quill', 'Vesper', 'Prism', 'Atlas'].map((label, i) => (
   label,
   value: 40 - i * 7,
 }))
+
+const ranked = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ label: `Entry ${i}`, value: 70 - i * 9 }))
 
 const GRID = {
   display: 'grid',
@@ -89,6 +93,19 @@ function Fixture(): ReactElement {
           {card}
         </Pair>,
       ])}
+      <div data-testid="k19-grid">
+        <CardGrid min="list">
+          {[2, 7].map((count) => (
+            <BarList
+              key={count}
+              title={`${count} entries`}
+              phase="ready"
+              bodyRows={count}
+              items={ranked(count)}
+            />
+          ))}
+        </CardGrid>
+      </div>
     </main>
   )
 }
