@@ -343,14 +343,11 @@ describe('ci_green', () => {
     },
   )
 
-  it('takes a recent green full run on an ancestor of a head with a green push run, and names it', () => {
+  it('takes a recent green full run on an ancestor of the head, and names it', () => {
     const ancestor = Bun.spawnSync(['git', 'rev-parse', 'HEAD~2'], { cwd: repo.dir })
       .stdout.toString()
       .trim()
-    const runs = ghRuns(
-      nightly('completed', 'success', ancestor),
-      ciRun('push', 'completed', 'success', head),
-    )
+    const runs = ghRuns(nightly('completed', 'success', ancestor))
     const result = runIn(repo.dir, runs, 'ci_green master')
     expect(result.exitCode).toBe(0)
     expect(result.stderr).toContain(`stands on the full CI run of ${ancestor.slice(0, 8)}`)

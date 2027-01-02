@@ -31,6 +31,8 @@ export interface ImportGraph {
   reach(entries: readonly string[], stop?: ReadonlySet<string>): Set<string>
   /** the repo-relative file `specifier` names from `importer`, `null` for a dependency or a local name with no file */
   resolve(importer: string, specifier: string): string | null
+  /** the repo-relative files `file` imports itself */
+  imports(file: string): readonly string[]
   /** `importer -> specifier` for every local import that resolved to no file, over every file walked so far */
   unresolved(): string[]
 }
@@ -148,6 +150,7 @@ export function createImportGraph(root: string): ImportGraph {
       }
       return seen
     },
+    imports: edgesOf,
     resolve: (importer, specifier) => resolveSpecifier(importer, specifier) ?? null,
     unresolved: () => [...missing].toSorted(),
   }

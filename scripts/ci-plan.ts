@@ -2,39 +2,38 @@
 /**
  * What one CI run runs (.github/workflows/ci.yml, job `plan`).
  *
- *   bun scripts/ci-plan.ts plan [--mode selected|master|stamp|browser|full] [--base <ref>] [--before <sha>]
+ *   bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>]
  *   bun scripts/ci-plan.ts weights <run-id>...
  *
- * `selected` is a pull request head: the unit suite runs whole, as on every run, and the layout, quality-matrix and Astro-matrix jobs run
- * what the head's changes reach against its merge base (scripts/layout-select.ts, scripts/matrix-select.ts). `master` is a push to master: the whole unit and layout suites, the core cells of
- * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src or bun.lock
- * or while master stands red on a part (scripts/ci-astro-red.ts). `full` is the nightly run and a dispatch: every file, every cell and every part.
- * Two modes run a part of that, on what scripts/ci-proven.ts found proven: `stamp` (the push of a release commit) no browser suite, and
- * `browser` (a dispatch on a commit whose static jobs and unit suite are proven) what `full` runs without those.
- * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
- * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, site) run on every run but a `browser` one, whatever the plan selected.
+ * `full` is the batch run (project.yaml `batch`), the nightly and a dispatch: every file, every cell and every part.
+ * `selected` is a pull request head, and it costs at most 10 runner minutes over all its jobs (scripts/ci-budget.ts):
+ * the selectors (scripts/unit-select.ts, layout-select.ts, matrix-select.ts) and the import graph name what the change
+ * reaches, the tests nearest to it are taken until the budget is spent, and the batch runs the rest. The jobs `gate`
+ * and `site` run only when their inputs are reached. The Astro matrix itself runs in a full run alone: a pull request
+ * reads the size budgets of the parts and the site it reaches (job `bytes`, scripts/byte-budgets.ts). A change of release notes, docs or proof pictures alone runs job
+ * `checks` and nothing else.
  *
- * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
- * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
- * together. A file the weights do not know weighs the median. A layout job runs LAYOUT_LANES shards side by side
- * (scripts/ci-lanes.ts), because a layout test mostly waits for the browser.
+ * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's
+ * elapsed time in the job logs, written by `weights`), packed longest first onto the least loaded shard. A layout job
+ * runs LAYOUT_LANES shards side by side (scripts/ci-lanes.ts), because a layout test mostly waits for the browser.
  *
- * The browser tier (Vitest Browser Mode, one file at a time) is planned apart from the layout files: its own `browser` jobs, one
- * Vitest `--shard n/of` each, as many as its measured seconds earn (`browser` in the weights file, the median over full runs of the
- * sum of the "Browser tier" steps). It runs whole whenever any layout file is selected, and not at all otherwise.
- *
- * `plan` writes the plan as job outputs (`$GITHUB_OUTPUT`) and a summary that names every selected file, route and part and why
+ * `plan` writes the plan as job outputs (`$GITHUB_OUTPUT`) and a summary that names every selected file and route
  * (`$GITHUB_STEP_SUMMARY`).
  */
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
-import { readAstroState } from './ci-astro-red'
-import type { AstroState } from './ci-astro-red'
-import { SMOKE_PARTS } from './matrix-select'
+import { BUILD_GATE_MIB } from './build-gate'
+import { siteTouched } from './byte-budgets'
+import { BUDGET_SECONDS, fit, gateRank, proseOnly, rankTest, siteRank, stem } from './ci-budget'
+import type { Candidate, Fit, Rank } from './ci-budget'
+import { createImportGraph } from './import-graph'
+import { SMOKE, carries, words } from './layout-select'
+import { qualityCells, qualityModel } from './matrix-select'
+import { graphReached, listUnitTests, manifestFields, selectUnit } from './unit-select'
 
-const MODES = ['selected', 'master', 'stamp', 'browser', 'full'] as const
+const MODES = ['selected', 'full'] as const
 export type Mode = (typeof MODES)[number]
 
 export interface LayoutShard {
@@ -62,8 +61,10 @@ export type MatrixMode = 'skip' | 'all' | 'pages'
 
 export interface Plan {
   mode: Mode
-  /** whether the static jobs and the unit suite run */
-  static: boolean
+  /** which static jobs run; job `checks` runs on every run. `bytes`: the size budgets of a selected run */
+  static: { gate: boolean; site: boolean; bytes: boolean }
+  /** `files` null: the whole suite; empty: no unit job */
+  unit: { files: string[] | null; buildGate: boolean }
   layout: {
     /** the suite's file count */
     suite: number
@@ -72,14 +73,9 @@ export interface Plan {
     whole: boolean
     /** every shard of the run, LAYOUT_LANES of them (the last job's maybe fewer) to a job, in order */
     shards: LayoutShard[]
-    reasons: string[]
   }
-  browser: {
-    /** browser jobs, each one Vitest `--shard n/of` of the tier; 0 when no layout file is selected */
-    jobs: number
-    /** the planned seconds of the whole tier */
-    seconds: number
-  }
+  /** browser jobs, each one Vitest `--shard n/of` of the tier, or one job of `files` */
+  browser: { jobs: number; files: string[]; seconds: number }
   quality: {
     mode: MatrixMode
     routes: string[]
@@ -87,12 +83,14 @@ export interface Plan {
     /** the cells a `pages` selection names; null when the matrix runs whole (the shards then report its size) */
     cells: number | null
     shards: MatrixShard[]
-    reasons: string[]
   }
-  astro: { mode: MatrixMode; parts: string[]; site: boolean; reasons: string[] }
+  /** the whole Astro matrix, in ASTRO_SHARDS jobs */
+  astro: boolean
+  /** a selected run's planned runner seconds, and what it left to the batch run */
+  budget: { seconds: number; left: string[] } | null
 }
 
-/** Layout jobs of a whole suite, and the cap on a selected one. */
+/** Layout jobs of a whole suite. */
 export const LAYOUT_JOBS = 4
 /** Shards a layout job runs side by side: three on the four cores of a hosted runner slowed no file, four gained 8 percent more. */
 export const LAYOUT_LANES = 3
@@ -104,8 +102,9 @@ export const ASTRO_SHARDS = 3
  * Seconds of tests (as the weights sum them, one file after another) a layout job carries before another pays for itself: a job
  * spends about a minute on setup, the builds and the browser install, which a second job would pay again.
  */
-export const LAYOUT_TARGET_SECONDS = 600
-/** Browser jobs of a whole run, and the cap on a selected one. */
+const BROWSER_DIR = 'packages/basalt-ui/tests/browser'
+
+/** Browser jobs of a whole run. */
 export const BROWSER_JOBS = 4
 /** Seconds of the browser tier one job carries before another pays for itself (a job spends about a minute on setup, builds and the browser). */
 export const BROWSER_TARGET_SECONDS = 300
@@ -159,6 +158,16 @@ export function parseUnitJobLog(log: string): Record<string, number> {
   return seconds
 }
 
+/** The seconds of each browser file, from the Vitest reporter's line in a `browser` job's log. */
+export function parseBrowserJobLog(log: string): Record<string, number> {
+  const seconds: Record<string, number> = {}
+  for (const [, file, ms] of log.matchAll(
+    /([\w.-]+\.browser\.test\.tsx?) \(\d+ tests?(?: \| [^)]*)?\) (\d+)\s*ms/g,
+  ))
+    seconds[`${BROWSER_DIR}/${file}`] = Number(ms) / 1000
+  return seconds
+}
+
 /** The median of each file's seconds over the runs, to a tenth of a second, at least a tenth (a weight of zero would pack a file for free). */
 export function medianWeights(runs: readonly Record<string, number>[]): Record<string, number> {
   const bySeconds = new Map<string, number[]>()
@@ -207,13 +216,6 @@ export function packLayout(
   return shards
 }
 
-/** How many layout jobs a selection earns: one per LAYOUT_TARGET_SECONDS of tests, at most LAYOUT_JOBS; nothing for no files. */
-export function layoutJobs(files: readonly string[], weights: Weights): number {
-  if (files.length === 0) return 0
-  const total = files.reduce((sum, file) => sum + weightOf(file, weights), 0)
-  return Math.min(LAYOUT_JOBS, Math.max(1, Math.ceil(total / LAYOUT_TARGET_SECONDS)))
-}
-
 /** The shards of each layout job: LAYOUT_LANES to a job, in shard order. */
 export function layoutGroups(shards: readonly LayoutShard[]): LayoutShard[][] {
   return Array.from({ length: Math.ceil(shards.length / LAYOUT_LANES) }, (_, i) =>
@@ -235,66 +237,23 @@ export interface MatrixAnswer {
   reasons: string[]
 }
 
-export interface PlanInput {
-  mode: Mode
+export type PlanInput = {
   /** every layout test file of the suite */
   layoutSuite: readonly string[]
-  /** the files layout-select named (selected mode); the whole suite when it had no merge base */
-  layoutSelected: readonly string[]
-  layoutReasons: readonly string[]
-  weights: Weights
-  /** the browser tier's measured seconds, one file after another (`browser` in scripts/ci-weights.json) */
-  browserSeconds: number
-  quality: MatrixAnswer
-  astro: MatrixAnswer
-  /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes a non-test file under packages/basalt-ui/src or bun.lock */
-  pushed?: MatrixAnswer
-  /** master mode: whether master stands red on the Astro matrix (scripts/ci-astro-red.ts); anything but `green` measures every part */
-  standing?: AstroState
-}
+  weights: CiWeights
+} & ({ mode: 'full' } | { mode: 'selected'; fit: Fit; cells: number })
 
-const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
-const NONE: MatrixAnswer = { ...WHOLE, mode: 'skip' }
-
-/** What a push to master runs of each matrix: the core cells, and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src or bun.lock: `masterAstro`). */
-const MASTER_QUALITY: MatrixAnswer = {
-  mode: 'pages',
-  pages: [],
-  core: true,
-  cost: CORE.length,
-  reasons: [],
-}
-const MASTER_ASTRO: MatrixAnswer = {
-  mode: 'pages',
-  pages: [...SMOKE_PARTS],
-  core: true,
-  cost: SMOKE_PARTS.length,
-  reasons: [],
-}
-
-/**
- * A push to master: every part while master stands red on one or that is unknown, else the Astro selection of the pushed
- * range when it is every part, else one part per family.
- */
-export function masterAstro(
-  pushed: MatrixAnswer | undefined,
-  standing: AstroState = 'green',
-): MatrixAnswer {
-  if (standing !== 'green') {
-    const why =
-      standing === 'red'
-        ? 'the last run of every part on master is red: every part until one is green'
-        : "master's recent push runs do not tell whether it is red on a part: every part"
-    return { ...WHOLE, reasons: [why] }
-  }
-  return pushed?.mode === 'all' ? pushed : MASTER_ASTRO
+export interface CiWeights {
+  layout: Weights
+  unit: Weights
+  browser: Weights
 }
 
 /** The quality-matrix jobs: the whole matrix is sharded, a selection is one job. */
-function qualityJobs(quality: MatrixAnswer): MatrixShard[] {
+function qualityJobs(quality: Omit<Plan['quality'], 'shards' | 'cells'>): MatrixShard[] {
   if (quality.mode === 'skip') return []
   if (quality.mode === 'pages')
-    return [{ n: 1, of: 1, run: 'sampled', routes: quality.pages.join(','), core: quality.core }]
+    return [{ n: 1, of: 1, run: 'sampled', routes: quality.routes.join(','), core: quality.core }]
   return Array.from({ length: MATRIX_SHARDS }, (_, i) => ({
     n: i + 1,
     of: MATRIX_SHARDS,
@@ -304,121 +263,129 @@ function qualityJobs(quality: MatrixAnswer): MatrixShard[] {
   }))
 }
 
-export function buildPlan(input: PlanInput): Plan {
-  const full = input.mode !== 'selected'
-  const everything = input.mode === 'full' || input.mode === 'browser'
-  const stamp = input.mode === 'stamp'
-  const layoutFiles = stamp ? [] : full ? input.layoutSuite : input.layoutSelected
-  const whole = layoutFiles.length === input.layoutSuite.length
-  // never a shard without a file: `bun test` with no path would run the whole repo
-  const layoutCount = Math.min(
-    layoutFiles.length,
-    (full || whole ? LAYOUT_JOBS : layoutJobs(layoutFiles, input.weights)) * LAYOUT_LANES,
-  )
-  // the tier runs whole beside any selected layout file (scripts/layout-select.ts), never alone
-  const browser =
-    layoutCount === 0 ? 0 : full || whole ? BROWSER_JOBS : browserJobs(input.browserSeconds)
-  const quality = everything
-    ? WHOLE
-    : stamp
-      ? NONE
-      : input.mode === 'master'
-        ? MASTER_QUALITY
-        : input.quality
-  const astro = everything
-    ? WHOLE
-    : stamp
-      ? NONE
-      : input.mode === 'master'
-        ? masterAstro(input.pushed, input.standing)
-        : input.astro
+const total = (weights: Weights): number =>
+  Math.round(Object.values(weights).reduce((sum, seconds) => sum + seconds, 0))
+
+function wholePlan({ layoutSuite, weights }: PlanInput): Plan {
+  const count = Math.min(layoutSuite.length, LAYOUT_JOBS * LAYOUT_LANES)
+  const seconds = total(weights.browser)
+  const quality = { mode: 'all' as const, routes: [], core: false }
   return {
-    mode: input.mode,
-    static: input.mode !== 'browser',
+    mode: 'full',
+    static: { gate: true, site: true, bytes: false },
+    unit: { files: null, buildGate: true },
     layout: {
-      suite: input.layoutSuite.length,
-      selected: layoutFiles.length,
-      whole,
-      shards: layoutCount === 0 ? [] : packLayout(layoutFiles, input.weights, layoutCount),
-      reasons: full ? [] : [...input.layoutReasons],
+      suite: layoutSuite.length,
+      selected: layoutSuite.length,
+      whole: true,
+      shards: count === 0 ? [] : packLayout(layoutSuite, weights.layout, count),
     },
-    browser: { jobs: browser, seconds: input.browserSeconds },
+    browser: { jobs: browserJobs(seconds), files: [], seconds },
+    quality: { ...quality, cells: null, shards: qualityJobs(quality) },
+    astro: true,
+    budget: null,
+  }
+}
+
+/** The id of the quality matrix's core cells among the candidates. */
+export const CORE_ID = '@core'
+
+export function buildPlan(input: PlanInput): Plan {
+  if (input.mode === 'full') return wholePlan(input)
+  const { fit: taken, layoutSuite, weights } = input
+  const ids = (kind: Candidate['kind']): string[] =>
+    taken.picked
+      .filter((c) => c.kind === kind)
+      .map((c) => c.id)
+      .toSorted()
+  const layout = ids('layout')
+  const browser = ids('browser')
+  const unit = ids('unit')
+  const routes = ids('quality').filter((id) => id !== CORE_ID)
+  const core = ids('quality').includes(CORE_ID)
+  const quality = {
+    mode: (ids('quality').length === 0 ? 'skip' : 'pages') as MatrixMode,
+    routes,
+    core,
+  }
+  // never a shard without a file: `bun test` with no path would run the whole repo
+  const count = Math.min(layout.length, LAYOUT_LANES)
+  return {
+    mode: 'selected',
+    static: {
+      gate: ids('gate').length > 0,
+      site: ids('site').length > 0,
+      bytes: ids('bytes').length > 0,
+    },
+    unit: { files: unit, buildGate: unit.some((file) => file in BUILD_GATE_MIB) },
+    layout: {
+      suite: layoutSuite.length,
+      selected: layout.length,
+      whole: layout.length === layoutSuite.length,
+      shards: count === 0 ? [] : packLayout(layout, weights.layout, count),
+    },
+    browser: {
+      jobs: browser.length > 0 ? 1 : 0,
+      files: browser,
+      seconds: Math.round(browser.reduce((sum, f) => sum + weightOf(f, weights.browser), 0)),
+    },
     quality: {
-      mode: quality.mode,
-      routes: quality.mode === 'pages' ? quality.pages : [],
-      core: quality.mode === 'pages' && quality.core,
-      cells: quality.mode === 'pages' ? quality.cost : null,
+      ...quality,
+      cells: quality.mode === 'pages' ? input.cells : null,
       shards: qualityJobs(quality),
-      reasons: [...quality.reasons],
     },
-    astro: {
-      mode: astro.mode,
-      parts: astro.mode === 'pages' ? astro.pages : [],
-      site: astro.mode === 'all' || astro.site === true,
-      reasons: [...astro.reasons],
-    },
+    astro: false,
+    budget: { seconds: taken.seconds, left: taken.left.map((c) => `${c.kind} ${c.id}`) },
   }
 }
 
 const list = (items: readonly string[]): string => items.map((item) => `  - \`${item}\``).join('\n')
 
-/** The summary a run shows: what runs and why, every file, route and part named. */
+/** The summary a run shows: what runs, every file, route and part named. */
 export function summarize(plan: Plan): string {
-  const lines: string[] = [
-    {
-      full: '## CI: the whole suite and both whole matrices (the nightly run, or a dispatch)',
-      master: "## CI: master, the whole unit and layout suites and the matrices' core",
-      stamp: '## CI: a release commit, the static jobs and the unit suite',
-      browser:
-        '## CI: the browser suites and both whole matrices (the rest is proven on this tree)',
-      selected: "## CI: what this pull request's changes reach",
-    }[plan.mode],
+  const { layout, browser, quality, unit, budget } = plan
+  const section = (title: string, items: readonly string[]): string[] =>
+    items.length === 0 || items.length > 60 ? [title] : [title, list(items)]
+  const lines = [
+    plan.mode === 'full'
+      ? '## CI: the whole suite and both whole matrices (the batch, the nightly or a dispatch)'
+      : `## CI: the tests nearest to this change (${Math.round((budget?.seconds ?? 0) / 60)} planned runner minutes of ${BUDGET_SECONDS / 60})`,
     '',
-    ...(plan.static
-      ? ['- **static jobs** (checks, gate, site): whole', '- **unit**: the whole suite']
-      : ['- **static jobs** and **unit**: none, proven by an earlier run']),
+    `- **static jobs**: checks${plan.static.gate ? ', gate' : ''}${plan.static.site ? ', site' : ''}${plan.static.bytes ? ', bytes (size budgets)' : ''}`,
+    ...section(
+      unit.files === null
+        ? '- **unit**: the whole suite'
+        : `- **unit**: ${unit.files.length} files`,
+      unit.files ?? [],
+    ),
+    ...section(
+      `- **layout**: ${layout.selected} of ${layout.suite} files`,
+      layout.whole ? [] : layout.shards.flatMap((s) => s.files),
+    ),
+    ...section(
+      browser.files.length > 0
+        ? `- **browser tier**: ${browser.files.length} files`
+        : browser.jobs === 0
+          ? '- **browser tier**: none'
+          : `- **browser tier**: whole, in ${browser.jobs} jobs`,
+      browser.files,
+    ),
+    ...section(
+      quality.mode === 'skip'
+        ? '- **quality matrix**: none'
+        : quality.mode === 'all'
+          ? `- **quality matrix**: every cell, ${quality.shards.length} jobs`
+          : `- **quality matrix**: ${quality.cells} cells: ${quality.core ? 'the core and ' : ''}${quality.routes.length} routes`,
+      quality.routes,
+    ),
+    plan.astro ? '- **Astro matrix**: every part and the site pages' : '- **Astro matrix**: none',
   ]
-  const { layout, browser, quality, astro } = plan
-  lines.push(
-    layout.shards.length === 0
-      ? `- **layout**: none of the ${layout.suite} files is reached`
-      : `- **layout**: ${layout.selected} of ${layout.suite} files in ${layoutGroups(layout.shards).length} job${layoutGroups(layout.shards).length === 1 ? '' : 's'}, ${layout.shards.length} shard${layout.shards.length === 1 ? '' : 's'} (${layout.shards.map((s) => `${Math.round(s.seconds)} s`).join(', ')} planned)`,
-  )
-  if (layout.shards.length > 0 && !layout.whole && layout.selected <= 40)
-    lines.push(list(layout.shards.flatMap((s) => s.files)))
-  lines.push(
-    browser.jobs === 0
-      ? '- **browser tier**: no layout file is selected, so it does not run'
-      : `- **browser tier**: the whole tier in ${browser.jobs} job${browser.jobs === 1 ? '' : 's'} (${Math.round(browser.seconds)} s measured, ${Math.round(browser.seconds / browser.jobs)} s a job)`,
-  )
-  lines.push(
-    quality.mode === 'skip'
-      ? '- **quality matrix**: no page is reached'
-      : quality.mode === 'all'
-        ? `- **quality matrix**: every cell, ${quality.shards.length} jobs`
-        : `- **quality matrix**: ${quality.cells} cells in one job: ${quality.core ? `the core and ` : ''}${quality.routes.length} routes`,
-  )
-  if (quality.routes.length > 0) lines.push(list(quality.routes))
-  lines.push(
-    astro.mode === 'skip'
-      ? '- **Astro matrix**: no part is reached'
-      : astro.mode === 'all'
-        ? '- **Astro matrix**: every part and the site pages'
-        : `- **Astro matrix**: ${astro.parts.length} parts${astro.site ? ' and the site pages' : ''}`,
-  )
-  if (astro.parts.length > 0) lines.push(list(astro.parts))
-  const reasons = [
-    ...layout.reasons,
-    ...quality.reasons.map((r) => `quality: ${r}`),
-    ...astro.reasons.map((r) => `astro: ${r}`),
-  ]
-  if (plan.mode === 'selected' && reasons.length > 0)
+  if (budget && budget.left.length > 0)
     lines.push(
       '',
-      '<details><summary>why</summary>',
+      `<details><summary>${budget.left.length} left to the batch run</summary>`,
       '',
-      ...reasons.map((r) => `- ${r}`),
-      '',
+      list(budget.left),
       '</details>',
     )
   return lines.join('\n') + '\n'
@@ -427,11 +394,24 @@ export function summarize(plan: Plan): string {
 /** One entry of the workflow's job matrix: `kind` picks the steps, `name` is what the run shows. */
 export interface CiJob {
   name: string
-  kind: 'checks' | 'unit' | 'site' | 'gate' | 'layout' | 'quality-matrix' | 'astro-matrix'
+  kind:
+    | 'checks'
+    | 'unit'
+    | 'site'
+    | 'bytes'
+    | 'gate'
+    | 'layout'
+    | 'browser'
+    | 'quality-matrix'
+    | 'astro-matrix'
   /** the checkout's fetch-depth: '0', the whole history, or '1' */
   history: '0' | '1'
   n?: number
   of?: number
+  /** the words a unit or browser job's run takes, empty for all of it */
+  files?: string
+  /** a unit job runs the build gate's files too */
+  buildGate?: boolean
   /** a layout job's shards, the JSON scripts/ci-lanes.ts reads from `LANES` */
   lanes?: string
   /** a quality-matrix shard's QUALITY_MATRIX, BASALT_MATRIX_ROUTES and BASALT_MATRIX_CORE */
@@ -440,26 +420,35 @@ export interface CiJob {
   core?: boolean
 }
 
-/** The Astro jobs that split every part, whose union the `ci` job checks; 0 for a selection, which is one job. */
-const astroShards = (plan: Plan): number => (plan.astro.mode === 'all' ? ASTRO_SHARDS : 0)
+/** The Astro jobs that split every part, whose union the `ci` job checks; 0 in a selection, which runs none. */
+const astroShards = (plan: Plan): number => (plan.astro ? ASTRO_SHARDS : 0)
 
-/** Whole on every run that has them; scripts/ci-proven.ts names them as `STATIC_JOBS`. */
-const STATIC: CiJob[] = [
+/** The static jobs. */
+const STATIC: Record<'checks' | 'unit' | 'site' | 'bytes' | 'gate', CiJob> = {
   // commitlint reads the pushed range
-  { name: 'checks', kind: 'checks', history: '0' },
+  checks: { name: 'checks', kind: 'checks', history: '0' },
   // the whole suite reads no git history
-  { name: 'unit', kind: 'unit', history: '1' },
+  unit: { name: 'unit', kind: 'unit', history: '1' },
   // doctor's budget ratchet compares .basalt/budget.json with origin/master
-  { name: 'site', kind: 'site', history: '0' },
-  { name: 'gate', kind: 'gate', history: '0' },
-]
+  site: { name: 'site', kind: 'site', history: '0' },
+  gate: { name: 'gate', kind: 'gate', history: '0' },
+  // byte-budgets.ts reads the merge base
+  bytes: { name: 'bytes', kind: 'bytes', history: '0' },
+}
 
 /**
  * Every job of a run after `plan`, the static ones first. They are one matrix in the workflow so that `fail-fast` can stop a red pull
  * request's other jobs; a suite with nothing selected has no entry.
  */
 export function planJobs(plan: Plan): CiJob[] {
-  const jobs: CiJob[] = plan.static ? [...STATIC] : []
+  const jobs: CiJob[] = [STATIC.checks]
+  const { files, buildGate } = plan.unit
+  if (files === null) jobs.push({ ...STATIC.unit, buildGate })
+  else if (files.length > 0)
+    jobs.push({ ...STATIC.unit, files: ['--picked', ...files].join(' '), buildGate })
+  if (plan.static.site) jobs.push(STATIC.site)
+  if (plan.static.gate) jobs.push(STATIC.gate)
+  if (plan.static.bytes) jobs.push(STATIC.bytes)
   const groups = layoutGroups(plan.layout.shards)
   for (const [i, shards] of groups.entries())
     jobs.push({
@@ -480,8 +469,10 @@ export function planJobs(plan: Plan): CiJob[] {
       history: '1',
       n,
       of: plan.browser.jobs,
+      // paths as the package's Vitest run reads them
+      files: plan.browser.files.map((file) => file.replace('packages/basalt-ui/', '')).join(' '),
     })
-  // A whole matrix has job names of its own: the factory heals a red check by its name, so a push's green core
+  // A whole matrix has job names of its own: the factory heals a red check by its name, so a pull request's green selection
   // must not heal what the night found red.
   for (const { n, of, run, routes, core } of plan.quality.shards)
     jobs.push({
@@ -494,8 +485,6 @@ export function planJobs(plan: Plan): CiJob[] {
       routes,
       core,
     })
-  if (plan.astro.mode === 'pages')
-    jobs.push({ name: 'astro-matrix', kind: 'astro-matrix', history: '1' })
   for (let n = 1; n <= astroShards(plan); n++)
     jobs.push({
       name: `whole astro-matrix (${n}/${ASTRO_SHARDS})`,
@@ -517,8 +506,6 @@ export function outputs(plan: Plan): Record<string, string> {
     browser_jobs: String(plan.browser.jobs),
     quality_jobs: String(plan.quality.shards.length),
     quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
-    astro_parts: plan.astro.mode === 'all' ? 'all' : plan.astro.parts.join(',') || 'none',
-    astro_site: plan.astro.site ? '1' : '0',
     astro_shards: String(astroShards(plan)),
   }
 }
@@ -557,10 +544,173 @@ function matrixAnswer(base: string, astro: boolean): MatrixAnswer {
   return JSON.parse(stdout) as MatrixAnswer
 }
 
-/** The Astro selection of the pushed range (the commit the push started from); none for a new branch's zero sha. */
-function pushedAstro(before: string | undefined): MatrixAnswer | undefined {
-  if (!before || /^0+$/.test(before)) return undefined
-  return matrixAnswer(before, true)
+// ── the candidates of a selected run ──────────────────────────────────────────────
+
+/** Seconds of one quality-matrix cell. */
+const CELL_SECONDS = 2
+/** Jobs `gate` (the pack test is most of it), `site` and `bytes` (both builds and both reads) past their setup. */
+const GATE_SECONDS = 135
+const SITE_SECONDS = 140
+const BYTES_SECONDS = 205
+
+export interface Change {
+  root: string
+  changed: readonly string[]
+  /** a package.json's changed top-level fields (scripts/unit-select.ts) */
+  fields: (file: string) => string[] | null
+  layout: { files: readonly string[]; reasons: readonly string[] }
+  quality: MatrixAnswer
+  astro: MatrixAnswer
+  weights: CiWeights
+}
+
+/** A layout file picked only for running on every change: a smoke set or a sweep (scripts/layout-select.ts). */
+const BLANKET = /<- (smoke:|.* is a page it sweeps$)/
+
+const repeatedBases = (files: readonly string[]): Set<string> => {
+  const seen = new Set<string>()
+  const repeated = new Set<string>()
+  for (const file of files) {
+    const base = file.slice(file.lastIndexOf('/') + 1)
+    if (seen.has(base)) repeated.add(base)
+    seen.add(base)
+  }
+  return repeated
+}
+
+/** Every test, route and job the change could run, with how near it is (scripts/ci-budget.ts). */
+export function candidatesOf(change: Change): Candidate[] {
+  const { root, weights } = change
+  if (proseOnly(change.changed)) return []
+  const changed = new Set(change.changed)
+  const graph = createImportGraph(root)
+  const out: Candidate[] = []
+  const add = (candidate: Candidate): void => {
+    out.push(candidate)
+  }
+
+  const unitTests = listUnitTests(root)
+  const unit = selectUnit({
+    changed: [...changed],
+    tests: unitTests,
+    read: (test) => readFileSync(join(root, test), 'utf8'),
+    fields: change.fields,
+    repeated: repeatedBases([...unitTests, ...changed]),
+  })
+  const imported = new Set(graphReached(root, unitTests, change.changed))
+  const always = unit.mode === 'all' ? unitTests : unit.always
+  for (const test of new Set([...always, ...imported])) {
+    const rank = rankTest(test, { changed, graph, reached: imported.has(test) })
+    // the build gate's files run one process each; the others share four, and each still costs its imports
+    const seconds =
+      test in BUILD_GATE_MIB
+        ? weightOf(test, weights.unit) / 3
+        : Math.max(weights.unit[test] ?? 0, 0.5) / 2
+    add({ kind: 'unit', id: test, seconds, rank })
+  }
+
+  for (const file of change.layout.files) {
+    const reason = change.layout.reasons.find((line) => line.trim().startsWith(file)) ?? ''
+    const near = rankTest(file, { changed, graph, reached: !BLANKET.test(reason) })
+    const rank = near === 3 ? 2 : near
+    add({ kind: 'layout', id: file, seconds: weightOf(file, weights.layout) / LAYOUT_LANES, rank })
+  }
+
+  // the directory, not the measured weights: a file no run has timed yet is picked too
+  const tier = readdirSync(join(root, BROWSER_DIR))
+    .filter((name) => /\.browser\.test\.tsx?$/.test(name))
+    .map((name) => `${BROWSER_DIR}/${name}`)
+  const importing = new Set(graphReached(root, tier, change.changed))
+  const names = change.changed.map((file) => stem(file)).filter((name) => name !== 'index')
+  for (const test of tier) {
+    const named = names.some((name) => carries(stem(test), words(name)))
+    const rank = rankTest(test, { changed, graph, reached: importing.has(test) || named })
+    if (rank < 4 || SMOKE.includes(stem(test)))
+      add({ kind: 'browser', id: test, seconds: weightOf(test, weights.browser), rank })
+  }
+
+  /** 0: an app changed a file of the page's name; 1: another changed file has its name; 3: it renders a changed file. */
+  const pageRank = (name: string, files: ReadonlySet<string> | undefined): Rank => {
+    if (change.changed.some((file) => file.startsWith('apps/') && stem(file) === name)) return 0
+    if (change.changed.some((file) => stem(file) === name)) return 1
+    return change.changed.some((file) => files?.has(file)) ? 3 : 4
+  }
+
+  const { quality, astro } = change
+  if (quality.mode !== 'skip') {
+    const model = qualityModel(root)
+    for (const page of quality.mode === 'all' ? [] : quality.pages) {
+      const seconds = qualityCells(false, new Set([page]), model.cost) * CELL_SECONDS
+      const name = page.split('/').findLast((s) => s !== '' && !s.startsWith('$')) ?? 'index'
+      const rank = pageRank(name, model.pages.get(page))
+      add({ kind: 'quality', id: page, seconds, rank })
+    }
+    if (quality.mode === 'all' || quality.core)
+      add({ kind: 'quality', id: CORE_ID, seconds: CORE.length * CELL_SECONDS, rank: 4 })
+  }
+  // what scripts/byte-budgets.ts would read for this change
+  if (astro.mode !== 'skip' || siteTouched(change.changed))
+    add({ kind: 'bytes', id: 'bytes', seconds: BYTES_SECONDS, rank: 0 })
+
+  const gate = gateRank(change.changed)
+  if (gate !== null) add({ kind: 'gate', id: 'gate', seconds: GATE_SECONDS, rank: gate })
+  const site = siteRank(change.changed)
+  if (site !== null) add({ kind: 'site', id: 'site', seconds: SITE_SECONDS, rank: site })
+  return out
+}
+
+/** The quality-matrix cells a selected run's picks name. */
+export function cellsOf(root: string, picked: readonly Candidate[]): number {
+  const ids = picked.filter((c) => c.kind === 'quality').map((c) => c.id)
+  if (ids.length === 0) return 0
+  const pages = new Set(ids.filter((id) => id !== CORE_ID))
+  return qualityCells(ids.includes(CORE_ID), pages, qualityModel(root).cost)
+}
+
+function git(args: string[]): string {
+  const out = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (out.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${out.stderr}`)
+  return out.stdout
+}
+
+/** A file as the merge base has it; null when it had none. */
+function fileAt(commit: string, path: string): string | null {
+  if (git(['ls-tree', '--name-only', commit, '--', path]).trim() === '') return null
+  return git(['show', `${commit}:${path}`])
+}
+
+/** The plan of a pull request head against its merge base with `base`. */
+function selectedPlan(base: string, layoutSuite: string[], weights: CiWeights): Plan {
+  const mergeBase = git(['merge-base', base, 'HEAD']).trim()
+  const changed = git(['diff', '--name-only', '--no-renames', mergeBase])
+    .split('\n')
+    .filter(Boolean)
+  const layout = bun(['scripts/layout-select.ts', '--base', base])
+  const taken = fit(
+    candidatesOf({
+      root: '.',
+      changed,
+      fields: (path) =>
+        manifestFields(
+          fileAt(mergeBase, path),
+          existsSync(path) ? readFileSync(path, 'utf8') : null,
+        ),
+      layout: {
+        files: layout.stdout.split('\n').filter(Boolean),
+        reasons: layout.stderr.split('\n').filter(Boolean),
+      },
+      quality: matrixAnswer(base, false),
+      astro: matrixAnswer(base, true),
+      weights,
+    }),
+  )
+  return buildPlan({
+    mode: 'selected',
+    fit: taken,
+    cells: cellsOf('.', taken.picked),
+    layoutSuite,
+    weights,
+  })
 }
 
 function gh(args: string[]): string {
@@ -596,17 +746,6 @@ function runSeconds(
   return merged
 }
 
-/** The seconds of the whole browser tier in one full run: its "Browser tier" steps summed over the jobs that ran a share (the layout jobs before the tier had its own, `browser` jobs after). */
-function runBrowserSeconds(runId: string): number {
-  const seconds = gh([
-    'api',
-    `repos/{owner}/{repo}/actions/runs/${runId}/jobs?per_page=100`,
-    '--jq',
-    '[.jobs[] | .steps[] | select(.name | startswith("Browser tier")) | (.completed_at | fromdate) - (.started_at | fromdate)] | add // 0',
-  ])
-  return Number(seconds)
-}
-
 function readOutputsTo(target: string | undefined, values: Record<string, string>): void {
   if (!target) return
   for (const [key, value] of Object.entries(values)) appendFileSync(target, `${key}=${value}\n`)
@@ -634,10 +773,10 @@ if (import.meta.main) {
     const known = new Set(listLayoutTests(LAYOUT))
     const layout = weigh('layout (', parseLayoutJobLog, (file) => known.has(file))
     const unit = weigh('unit', parseUnitJobLog, existsSync)
-    const browser = Math.round(median(rest.map(runBrowserSeconds)))
+    const browser = weigh('browser (', parseBrowserJobLog, existsSync)
     writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout, unit, browser }, null, 2) + '\n')
     console.log(
-      `ci-plan: ${Object.keys(layout).length} layout and ${Object.keys(unit).length} unit files weighed, the browser tier at ${browser} s, over ${rest.length} runs, written to ${WEIGHTS_FILE}`,
+      `ci-plan: ${Object.keys(layout).length} layout and ${Object.keys(unit).length} unit files weighed, ${Object.keys(browser).length} browser files, over ${rest.length} runs, written to ${WEIGHTS_FILE}`,
     )
   } else if (command === 'plan') {
     const flag = (name: string): string | undefined => {
@@ -650,42 +789,12 @@ if (import.meta.main) {
       console.error(`ci-plan: --mode is one of ${MODES.join(', ')}`)
       process.exit(2)
     }
-    const base = flag('--base') ?? 'origin/master'
     const layoutSuite = listLayoutTests(LAYOUT)
-    const { layout: weights, browser: browserSeconds } = JSON.parse(
-      readFileSync(WEIGHTS_FILE, 'utf8'),
-    ) as { layout: Record<string, number>; browser: number }
-    let layoutSelected: string[] = []
-    let layoutReasons: string[] = []
-    let quality = WHOLE
-    let astro = WHOLE
-    if (mode === 'selected') {
-      const layout = bun(['scripts/layout-select.ts', '--base', base])
-      layoutSelected = layout.stdout.split('\n').filter(Boolean)
-      layoutReasons = layout.stderr.split('\n').filter(Boolean)
-      quality = matrixAnswer(base, false)
-      astro = matrixAnswer(base, true)
-    }
-    const pushed = mode === 'master' ? pushedAstro(flag('--before')) : undefined
-    const standing =
-      mode === 'master'
-        ? readAstroState(
-            process.env['GITHUB_REPOSITORY'] ?? '',
-            process.env['GITHUB_REF_NAME'] ?? '',
-          )
-        : undefined
-    const plan = buildPlan({
-      standing,
-      mode,
-      layoutSuite,
-      layoutSelected,
-      layoutReasons,
-      weights,
-      browserSeconds,
-      quality,
-      astro,
-      pushed,
-    })
+    const weights = JSON.parse(readFileSync(WEIGHTS_FILE, 'utf8')) as CiWeights
+    const plan =
+      mode === 'full'
+        ? buildPlan({ mode, layoutSuite, weights })
+        : selectedPlan(flag('--base') ?? 'origin/master', layoutSuite, weights)
     const summary = summarize(plan)
     console.log(summary)
     if (process.env['GITHUB_STEP_SUMMARY'])
@@ -693,7 +802,7 @@ if (import.meta.main) {
     readOutputsTo(process.env['GITHUB_OUTPUT'], outputs(plan))
   } else {
     console.error(
-      'usage: bun scripts/ci-plan.ts plan [--mode selected|master|stamp|browser|full] [--base <ref>] | weights <run-id>...',
+      'usage: bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>] | weights <run-id>...',
     )
     process.exit(2)
   }

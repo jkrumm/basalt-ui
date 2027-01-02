@@ -1,23 +1,17 @@
 name: CI
 
-# One workflow, three modes (scripts/ci-plan.ts decides which jobs run what):
-#   - a pull request head runs the static jobs and the whole unit suite, and the layout, quality-matrix and Astro-matrix jobs on a
-#     selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
-#     demands this run green on the exact head.
-#   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
-#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree (not when it moves every Astro part, which the tip's push would not measure). Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src or bun.lock, and while an earlier push's run stands red on one), for
-#     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
-#     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent proven for a release
-#     runs no browser suite (scripts/ci-proven.ts, scripts/release-proof.ts).
-#   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included; a dispatch that names a commit whose
-#     static jobs and unit suite are proven leaves those out. A regression the selections
-#     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
-#     (scripts/release.sh, ci_green) demands a head proven by such a run (scripts/release-proof.ts): one on the head, or a
-#     recent one on an ancestor with no red run since. `gh workflow run ci.yml --ref master -f sha=<sha>` runs one.
+# One workflow, two modes (scripts/ci-plan.ts decides which jobs run what):
+#   - `selected`, a pull request head: at most 10 runner minutes over all jobs. Job `checks` always, and of the unit,
+#     layout, browser and quality-matrix tests those nearest to what the change reaches (the browser suites run here,
+#     not in the lead's `make check-fast`); jobs `gate`, `site` and `bytes` (the size budgets) when their inputs are reached.
+#     `make merge-guard` demands this run green on the exact head.
+#   - `full`, everything: the batch (project.yaml `batch`, a dispatch that names the commit), the nightly and a
+#     dispatch by hand. Nothing runs on a push to master. A regression the selection missed is found here, and a red
+#     run on master files a signal (project.yaml, signals.github.checks). The release gate (scripts/release.sh,
+#     ci_green) demands a head proven by such a run (scripts/release-proof.ts): one on the head, or a recent one on an
+#     ancestor with no red run since. `gh workflow run ci.yml --ref master -f sha=<sha>` runs one.
 on:
   pull_request:
-  push:
-    branches: [master]
   schedule:
     - cron: '23 1 * * *'
   workflow_dispatch:
@@ -34,11 +28,9 @@ permissions:
   contents: read
 
 # A new push to a pull request cancels the run in flight for the superseded head, so a hosted run is not billed for a head no longer on
-# the pull request. Every push to master has a group of its own (its sha) and none is cancelled: GitHub keeps one pending run per group,
-# so a shared group dropped the runs queued behind a running one, and a burst of merges left commits with no push run.
-# A dispatch and the nightly have a group per head and are never cancelled.
+# the pull request. A dispatch and the nightly have a group per head and are never cancelled.
 concurrency:
-  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || format('ci-{0}-{1}', github.event_name, github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha) }}
+  group: ${{ format('ci-{0}-{1}', github.event_name, github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The workflow stays ci.yml and its run-level conclusion stays the single result `make merge-guard` reads
@@ -48,147 +40,13 @@ concurrency:
 # Every job after `plan` is an entry of one matrix (`parts`), because `fail-fast` stops only the jobs of its own matrix. On a
 # pull request the first job that goes red cancels the ones still queued or running, and the run ends `failure` (`ci` fails
 # on the matrix's result). A `gh run cancel` from a step would end the run `cancelled`, which `make merge-guard` passes over
-# as superseded, so a red head would read as one with no run. A run on master or a dispatch runs whole.
+# as superseded, so a red head would read as one with no run. A full run cancels nothing.
 jobs:
-  # A push to master stands on the merged pull request's green run when the tree is identical (scripts/ci-proven.ts):
-  # `plan`, `parts` and `ci` are skipped and the run is still a `success` of this workflow. On a pull request this job
-  # is skipped and takes no runner, which is why every job downstream carries an `if` with a status function.
-  # A dispatch that names a commit asks it which jobs that commit's push already proved. One that names none, like the nightly,
-  # heals a red night, so it runs whole and skips this job.
-  proven:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.sha != '')
-    runs-on: ubuntu-latest
-    # An optimisation, never a verdict: whatever goes wrong here leaves the output empty and every job runs.
-    continue-on-error: true
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-    outputs:
-      run: ${{ steps.judge.outputs.run }}
-      kind: ${{ steps.judge.outputs.kind }}
-      mode: ${{ steps.judge.outputs.mode }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: |
-            scripts/ci-proven.ts
-            scripts/release-proof.ts
-            scripts/astro-every-part.ts
-            package.json
-            .releaserc.json
-          sparse-checkout-cone-mode: false
-
-      - name: Setup Bun (the script has no dependencies)
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-
-      - name: Judge
-        id: judge
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE_SHA: ${{ github.event.before }}
-          DISPATCH_SHA: ${{ inputs.sha }}
-        run: bun scripts/ci-proven.ts
-
-      # A mark only: a later dispatch on this commit reads from the job list that a pull request's run proved the tree.
-      - name: Stood on the pull request's run
-        if: steps.judge.outputs.kind == 'pull'
-        run: 'true'
-
-  # A push of nothing but the release lead or plan rows, on a green master: the checks that read those files. A job of its own, because
-  # a red in `proven` is swallowed.
-  notes:
-    needs: proven
-    if: needs.proven.outputs.kind == 'notes'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      statuses: write # its red on the newest master head
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # commitlint reads the pushed range
-
-      - name: Setup
-        timeout-minutes: 13
-        uses: ./.github/actions/setup
-
-      - name: Commitlint (pushed range)
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: bunx commitlint --from "$BEFORE_SHA" --to "$GITHUB_SHA"
-
-      - name: Legacy names (every tracked file)
-        if: ${{ !cancelled() }}
-        run: bun scripts/check-legacy-names.ts
-
-      # Its deleted-doc check reads every Markdown file of the repo.
-      - name: Agent doc drift check
-        if: ${{ !cancelled() }}
-        run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
-
-      # As the last step of `ci` files a push's red: a newer push may be the head by now. The next push runs every job and heals it.
-      - name: Mark the newest master head red
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state=failure -f context=full-suite \
-            -f description="full-suite run of ${GITHUB_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-
-  # A pull request's caches are its own; the ones every branch reads are saved on master. A push that skipped `parts`
-  # saves the headless shell here, when the entry of the Playwright version is missing. WebKit's packages are saved by the nightly.
-  warm:
-    needs: proven
-    if: needs.proven.outputs.run != ''
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Read the Playwright version
-        id: playwright
-        run: echo "version=$(jq -r '.devDependencies["playwright-core"]' package.json)" >> "$GITHUB_OUTPUT"
-
-      - name: Look up the Playwright browsers
-        id: shell
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-          lookup-only: true
-
-      - name: Setup
-        if: steps.shell.outputs.cache-hit != 'true'
-        continue-on-error: true
-        timeout-minutes: 13
-        uses: ./.github/actions/setup
-
-      - name: Install the headless shell
-        if: steps.shell.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: make browser-shell
-
   # What this run runs: the selection of a pull request head, or the whole suite (scripts/ci-plan.ts). Its summary names every selected
   # file, route and part and why. The selectors read the repo's files and git history only, so there is no install.
   plan:
-    needs: proven
-    if: ${{ !cancelled() && needs.proven.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read # a push to master reads whether an earlier run stands red on the Astro matrix
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
       layout_jobs: ${{ steps.plan.outputs.layout_jobs }}
@@ -197,8 +55,6 @@ jobs:
       browser_jobs: ${{ steps.plan.outputs.browser_jobs }}
       quality_jobs: ${{ steps.plan.outputs.quality_jobs }}
       quality_cells: ${{ steps.plan.outputs.quality_cells }}
-      astro_parts: ${{ steps.plan.outputs.astro_parts }}
-      astro_site: ${{ steps.plan.outputs.astro_site }}
       astro_shards: ${{ steps.plan.outputs.astro_shards }}
 
     steps:
@@ -218,8 +74,7 @@ jobs:
         id: plan
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
-          GH_TOKEN: ${{ github.token }}
-        run: bun scripts/ci-plan.ts plan --mode ${{ needs.proven.outputs.mode || github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF" --before "${{ github.event.before }}"
+        run: bun scripts/ci-plan.ts plan --mode ${{ github.event_name == 'pull_request' && 'selected' || 'full' }} --base "origin/$BASE_REF"
 
   # The jobs the plan wrote (scripts/ci-plan.ts, `planJobs`): each entry has the `name` the run shows and the `kind` whose steps
   # run in it; a suite with nothing selected has no entry. The static ones come first.
@@ -240,7 +95,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.sha || github.sha }}
-          # '0' (the whole history) where a step lints the pushed range, diffs against origin/master or selects by the merge base
+          # '0' (the whole history) where a step lints the pull request's range, diffs against origin/master or selects by the merge base
           fetch-depth: ${{ matrix.history }}
 
       # Bounds the whole setup: node and bun, then the composite's two install attempts (.github/actions/setup/action.yml, 2 x 330 s).
@@ -250,19 +105,19 @@ jobs:
 
       # `checks` builds after its first static gates and `gate` builds inside `make ci-gate`.
       - name: Build package
-        if: contains(fromJSON('["unit","site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["unit","site","layout","browser","quality-matrix","astro-matrix","bytes"]'), matrix.kind)
         run: bun --filter basalt-ui build
 
       # The cache key is the version of the root's playwright-core, which every installer and launcher uses and which pins the
       # browser revision. A pull request only restores: its own saves filled the repository's 10 GB (the save is the last step).
       - name: Read the Playwright version
         id: playwright
-        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix","bytes"]'), matrix.kind)
         run: echo "version=$(jq -r '.devDependencies["playwright-core"]' package.json)" >> "$GITHUB_OUTPUT"
 
       - name: Restore Playwright browsers
         id: shell
-        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix","bytes"]'), matrix.kind)
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
@@ -273,7 +128,7 @@ jobs:
       # (a no-op on a cache hit) and fails here, readably, rather than as an opaque launch error 40 lines down.
       # `make quality-matrix` installs it itself.
       - name: Install the headless shell
-        if: contains(fromJSON('["site","layout","browser","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["site","layout","browser","astro-matrix","bytes"]'), matrix.kind)
         run: make browser-shell
 
       # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks: 190 MB of apt
@@ -338,24 +193,13 @@ jobs:
 
       # ---- checks ----
       # Static gates, build, typecheck and the theme/coverage/budget gates. Whole on every run.
-      # A dispatch and the nightly lint nothing: their commits were linted when they were pushed.
-      - name: Commitlint (pushed range)
-        if: matrix.kind == 'checks' && github.event_name != 'workflow_dispatch' && github.event_name != 'schedule'
+      # A full run lints nothing: its commits were linted on their pull requests.
+      - name: Commitlint (the pull request's range)
+        if: matrix.kind == 'checks' && github.event_name == 'pull_request'
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BEFORE_SHA: ${{ github.event.before }}
-          PUSH_SHA: ${{ github.sha }}
-        run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            bunx commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
-          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            # new-branch push: no previous tip, so lint what the branch adds over master (fetch-depth 0 brought origin/master)
-            bunx commitlint --from origin/master --to HEAD
-          else
-            bunx commitlint --from "$BEFORE_SHA" --to "$PUSH_SHA"
-          fi
+        run: bunx commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
 
       - name: oxlint config sync check
         if: matrix.kind == 'checks'
@@ -410,8 +254,8 @@ jobs:
         run: bun packages/basalt-ui/scripts/check-budgets.ts
 
       # ---- unit ----
-      # The unit suite (happy-dom), whole on every run: a pull request runs every unit test, not the ones its changes reach, because
-      # that selection missed 15 of master's 57 red runs in a month (docs/validation.md). Builds first, as the sequential job did.
+      # The unit suite (happy-dom): a full run takes all of it, a pull request the files the plan named (`matrix.files`,
+      # scripts/ci-budget.ts). Builds first, as the sequential job did.
       - name: Tests
         if: matrix.kind == 'unit'
         # The factory's step host runs this suite at width 4 (scripts/unit-parallelism.ts); the hosted runner has the same 4 vCPUs.
@@ -419,16 +263,23 @@ jobs:
           FACTORY_STEP_CORES: 4
           FACTORY_STEP_MEM_MIB: 16384
           UNIT_PEAK_MIB: 16384
-        run: bun scripts/unit-test.ts
+          FILES: ${{ matrix.files }}
+        run: |
+          # `--picked <file>...` or nothing
+          # shellcheck disable=SC2086
+          bun scripts/unit-test.ts $FILES
 
       # The build gate (scripts/build-gate.ts): the ts-morph script tests, which the unit suite leaves out.
       - name: Build gate tests
-        if: matrix.kind == 'unit'
+        if: matrix.kind == 'unit' && matrix.buildGate
         env:
           FACTORY_STEP_CORES: 4
           FACTORY_STEP_MEM_MIB: 16384
           UNIT_PEAK_MIB: 16384
-        run: bun scripts/unit-test.ts --build-gate
+          FILES: ${{ matrix.files }}
+        run: |
+          # shellcheck disable=SC2086
+          bun scripts/unit-test.ts --build-gate $FILES
 
       # ---- site ----
       # The site profile's proof (apps/marketing, basalt-ui.com): build the site on the built package and
@@ -485,6 +336,16 @@ jobs:
         if: matrix.kind == 'site'
         run: bun apps/marketing/scripts/measure.ts --check --browser
 
+      # ---- bytes ----
+      # A pull request's size budgets (scripts/byte-budgets.ts, what `make check-fast` reads): the gzip bytes of the Astro
+      # parts and the site pages the change reaches, against docs/v3/verdicts/astro-matrix.json and
+      # apps/marketing/site-budgets.json. No pictures, LCP or layout shift: those are a full run's.
+      - name: Size budgets (the Astro parts and the site the change reaches)
+        if: matrix.kind == 'bytes'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bun scripts/byte-budgets.ts --base "origin/$BASE_REF"
+
       # ---- gate ----
       # What no other job runs: `make check CI_SPLIT=1`, which is `make ci-gate` (generated-file gates, the literal, recipe, README and playground-lint
       # checks, check-test-waits, check-managed-lint and the test ledger), then the pack test: it is here and not in `checks` so neither job
@@ -518,7 +379,7 @@ jobs:
 
       # ---- layout ----
       # The layout suite (real browser geometry). The plan splits its files into shards by measured seconds (scripts/ci-weights.json), three
-      # to a job: four jobs on master, as many as the selection earns on a pull request, none when no file is reached. A job runs its shards
+      # to a job: four jobs on a full run, one on a pull request, none when no file is picked. A job runs its shards
       # side by side (scripts/ci-lanes.ts), each writing layout-shard-<n>.log with its own "Ran X tests across Y files"; the `ci` job
       # asserts each shard ran as many files as the plan gave it (a whole run: all of them). Seven files serve a built app and build it
       # when it is missing, so both are built first: two shards must not build one app at once.
@@ -549,8 +410,8 @@ jobs:
 
       # ---- browser ----
       # The browser tier (Vitest Browser Mode): the ported layout files, planned apart from the layout files (scripts/ci-plan.ts, `browser`
-      # in scripts/ci-weights.json): as many jobs as its measured seconds earn, each one Vitest `--shard n/of`, so every file runs in
-      # exactly one job. It runs whole whenever any layout file is selected. The tier serves the built playground (vitest.config.ts
+      # in scripts/ci-weights.json): a full run takes as many jobs as its measured seconds earn, each one Vitest `--shard n/of`, so every
+      # file runs in exactly one job; a pull request takes one job of the files the plan named. The tier serves the built playground (vitest.config.ts
       # builds it when missing; built here so no shard builds it inside the test run).
       - name: Build the playground (the browser tier serves this build)
         if: matrix.kind == 'browser'
@@ -558,12 +419,18 @@ jobs:
 
       - name: Browser tier (Vitest Browser Mode, this job's share)
         if: matrix.kind == 'browser'
-        run: bun run test:browser --shard=${{ matrix.n }}/${{ matrix.of }}
+        env:
+          FILES: ${{ matrix.files }}
+          SHARD: ${{ matrix.n }}/${{ matrix.of }}
+        # a pull request's job names its files, a full run's job takes a Vitest shard
+        run: |
+          # shellcheck disable=SC2086
+          bun run test:browser ${FILES:-"--shard=$SHARD"}
 
       # ---- quality-matrix ----
       # The quality matrix (playground routes in real browser geometry). A pull request runs the cells its changes reach
-      # (`BASALT_MATRIX_ROUTES`, `BASALT_MATRIX_CORE`, scripts/matrix-select.ts) and a push to master the core cells
-      # (tests/quality/matrix/core.ts), one job for up to 60 cells (a changed tour stop or new route past it). The whole matrix (the nightly, a dispatch) is split across
+      # (`BASALT_MATRIX_ROUTES`, `BASALT_MATRIX_CORE`, scripts/matrix-select.ts) and the core cells
+      # (tests/quality/matrix/core.ts) when the budget holds them, one job. The whole matrix (a full run) is split across
       # four jobs: it is one file of `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/<n>` (tests/quality/matrix/shard.ts) keeps every
       # n-th cell, not a file. Each job prints "matrix-shard <i>/<n> ran=K total=T"; the `ci` job asserts the shards ran every cell they were given
       # (a selection: the cells the selector counted). It reads dist and the playground build, as `make check` does, and
@@ -603,17 +470,14 @@ jobs:
       # ---- astro-matrix ----
       # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro on the built package, every part in every
       # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
-      # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
-      # measures the parts its changes reach (ASTRO_PARTS, scripts/matrix-select.ts --astro) and a push to master one per
-      # family (every part when the change is a non-test file under packages/basalt-ui/src or bun.lock, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
-      # A run of every part is split over jobs (ASTRO_SHARD, `n/of`): the first one checks the site pages, the `ci` job their union.
+      # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A full run alone:
+      # a pull request reads the byte budgets (job `bytes`). Every part, split over jobs (ASTRO_SHARD, `n/of`): the first one
+      # checks the site pages, the `ci` job their union.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
         if: matrix.kind == 'astro-matrix'
         env:
-          PARTS: ${{ needs.plan.outputs.astro_parts }}
-          SITE: ${{ needs.plan.outputs.astro_site }}
           SHARD: ${{ matrix.of && format('{0}/{1}', matrix.n, matrix.of) || '' }}
-        run: make astro-matrix-run ASTRO_PARTS="$PARTS" ASTRO_SITE="$SITE" ASTRO_SHARD="$SHARD"
+        run: make astro-matrix-run ASTRO_PARTS=all ASTRO_SHARD="$SHARD"
 
       # The raw results, the measured table (matrix.md) and the pictures, to compare a run with the record's budgets.
       - name: Keep the measurements
@@ -627,10 +491,9 @@ jobs:
           overwrite: true
 
       # ---- every job with a browser ----
-      # After the job's last installer (the shell, WebKit, `make quality-matrix`). An unproven push and the nightly save;
-      # a proven push runs no job here, and job `warm` saves for it.
+      # After the job's last installer (the shell, WebKit, `make quality-matrix`). A full run saves: the batch keeps the caches warm.
       - name: Save Playwright browsers
-        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind) && github.event_name != 'pull_request' && steps.shell.outputs.cache-hit != 'true'
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix","bytes"]'), matrix.kind) && github.event_name != 'pull_request' && steps.shell.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
@@ -640,8 +503,8 @@ jobs:
   # red pull request run ends `failure`), so a green ci.yml run still means everything that was selected passed. It also proves the shards ran
   # what the plan gave them, and on a red full run names the first failing test and the commits since the last green one.
   ci:
-    if: ${{ always() && needs.proven.outputs.run == '' }}
-    needs: [proven, plan, parts]
+    if: ${{ always() }}
+    needs: [plan, parts]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -728,28 +591,17 @@ jobs:
           bun scripts/ci-report.ts layout-logs quality-matrix-logs
 
       # The factory reads the checks of master's newest head (signals.github.checks), and a run takes long enough that a newer
-      # merge is often that head by the time it ends. So a run on master also writes its verdict as a commit status on the
-      # newest master head, and the next green run of its kind heals a red one. A push run writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
-      # cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it). A dispatch with no `sha` input runs
-      # master's tip and reports like the nightly, whatever merged meanwhile; one that names a `sha` reports only while that is still the tip.
-      # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push whose commit is no longer the
-      # tip files its green on that commit, never on the tip: where the tip carries no status, the factory takes the newest commit that
-      # does, so this heals a red filed there or earlier and none filed later. Its red is filed on the tip whatever its commit: the tip
-      # may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of a commit at or after it.
-      # A run that left jobs out (`MODE`, scripts/ci-proven.ts) heals less: a release commit's green writes no `full-suite`, a push that did not
-      # measure every Astro part writes no green while the last run that did is red (scripts/ci-astro-red.ts), and a dispatch
-      # without the static jobs and the unit suite writes no green over a red night, nor over one it cannot read.
+      # merge is often that head by the time it ends. So a full run on master also writes its verdict as the commit status
+      # `full-suite` on the newest master head, and the next green full run heals a red one. A dispatch that names a `sha`
+      # reports only while that is still the tip.
       - name: Mark the newest master head with this run's verdict
-        if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
-          CONTEXT: ${{ github.event_name == 'push' && 'full-suite' || 'nightly-matrix' }}
           RUN_SHA: ${{ inputs.sha || github.sha }}
           ASKED_SHA: ${{ inputs.sha }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
-          MODE: ${{ needs.proven.outputs.mode }}
-          ASTRO_SHARDS: ${{ needs.plan.outputs.astro_shards }}
         run: |
           # A cancelled run is no verdict: `ci` starts anyway (`always()`) and fails on the cancelled needs. A job that failed
           # beside a cancelled one is still red.
@@ -757,12 +609,8 @@ jobs:
             *' failure '*) ;;
             *' cancelled '*) exit 0 ;;
           esac
-          if [ "$MODE" = stamp ] && [ "$STATE" = success ]; then exit 0; fi
-          if [ "$MODE" = browser ] && [ "$STATE" = success ] && [ "$(bun scripts/ci-nightly.ts)" != success ]; then exit 0; fi
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$STATE" = success ] && [ "$ASTRO_SHARDS" = 0 ] && [ "$(bun scripts/ci-astro-red.ts)" != green ]; then exit 0; fi
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then head="$RUN_SHA"; fi
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$STATE" -f context="$CONTEXT" \
-            -f description="$CONTEXT run of ${RUN_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$STATE" -f context=full-suite \
+            -f description="full-suite run of ${RUN_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

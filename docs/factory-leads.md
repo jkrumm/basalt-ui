@@ -20,9 +20,10 @@
   apps/marketing's manifest merges key by key (`scripts/merge-json.ts`, a git merge driver `bun install` registers),
   so two branches that edit neighbouring skill files do not conflict in its digests.
 - `make check` builds first; `bun run pre` is the inner loop (its unit step runs in a slot). A fresh worktree needs `bun install` and a package build.
-- `make check-fast` runs no browser suite. The layout, quality-matrix and Astro-matrix jobs of the pull request's CI run on
-  what the branch reaches; the unit suite runs whole on the pull request's CI too; a merge that run proved, or a push the master tip already contains (unless it changes what every Astro part measures), runs no job but `proven` and `warm` on master (`scripts/ci-proven.ts`), a push of the release lead or plan rows alone the job `notes`, a release commit the static jobs and the unit suite, any other master push the whole unit and layout suites and the matrices' core, and the nightly
-  everything (a red run on master files a signal; `docs/validation.md` § What a CI run runs). Do not run them locally before
+- `make check-fast` runs no browser suite. The pull request's CI takes the unit, layout and matrix tests nearest to the
+  change, at most 10 runner minutes over all jobs; the whole suites run in the batch run (10 landed changes or 3 hours),
+  the nightly and a dispatch, and no push to master runs CI (a red full run on master files a signal;
+  `docs/validation.md` § What a CI run runs). Do not run them locally before
   a push. When a CI job fails, rerun only what failed (`make quality-matrix
   BASALT_MATRIX_ROUTES=<route,route>`; `make astro-matrix ASTRO_PARTS=<id,id>`; the failing layout file or
   `make layout-fast`), fix and push (`docs/validation.md` § The two quality matrices).

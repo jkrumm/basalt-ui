@@ -80,6 +80,17 @@ describe('the check tiers', () => {
     }
   })
 
+  test('check-fast runs its static gates beside the byte budgets and unit tests, each red still red', () => {
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    expect(makefile).toMatch(/^check-fast-side: check-fast-static check-fast-unit$/m)
+    expect(makefile).toMatch(
+      /\$\(MAKE\) --no-print-directory -k \$\(SIDE_BY_SIDE\) check-fast-side$/m,
+    )
+    // the two that take slots keep their order
+    expect(makefile).toMatch(/^check-fast-unit: check-fast-budgets$/m)
+    expect(makefile).toMatch(/^SIDE_BY_SIDE = .*,-j3 /m)
+  })
+
   test('check-fast runs its one-second gates in front of the build', () => {
     const fast = recipes('check-fast')
     const build = fast.indexOf('cd packages/basalt-ui && bun run build')
@@ -160,26 +171,14 @@ describe('the check tiers', () => {
     expect(recipes('check-pack')).toContain('bun run pack-test')
   })
 
-  // Queued on the mini, the static checks waited hours in a week. Now they are one declared step, asked for off the mini with no
-  // wait, and run at home at once with no slot when no step host takes them (scripts/static-steps.test.ts runs that path).
-  test('the static checks are one declared off-mini step, never a mini slot', () => {
+  // in a slot these gates queued for hours a week, and the factory runs one step of an attempt at a time: they take none, so
+  // they run beside the steps that do
+  test('the static gates take no slot and are no declared step', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
     expect(makefile).not.toMatch(/call slot,[^\n]*check-static/)
-    expect(makefile).toContain('sh scripts/static-steps.sh $(MAKE) check-static')
     expect(recipes('check-fast')).toContain('bun run check-budgets')
     expect(recipes('check-static')).not.toContain('slot run')
-    expect(recipes('check-static')).toContain('packages/basalt-ui/dist/lint/index.js')
-    const project = Bun.YAML.parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8')) as {
-      steps: Record<string, unknown>
-    }
-    expect(project.steps.static).toEqual({
-      make: 'check-static',
-      git: true,
-      remote: true,
-      carry: ['packages/basalt-ui/dist'],
-      platforms: ['linux/arm64'],
-    })
-    expect(readFileSync(join(ROOT, 'scripts/static-steps.sh'), 'utf8')).toContain('--off-mini')
+    expect(readFileSync(join(ROOT, 'project.yaml'), 'utf8')).not.toContain('check-static')
   })
 
   // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.

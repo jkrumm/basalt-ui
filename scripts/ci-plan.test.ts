@@ -6,25 +6,27 @@ import { describe, expect, it } from 'bun:test'
 import {
   ASTRO_SHARDS,
   BROWSER_JOBS,
+  CORE_ID,
   LAYOUT_JOBS,
   LAYOUT_LANES,
   MATRIX_SHARDS,
   browserJobs,
   buildPlan,
-  planJobs,
-  layoutJobs,
+  candidatesOf,
   medianWeights,
   outputs,
   packLayout,
+  parseBrowserJobLog,
   parseLayoutJobLog,
   parseUnitJobLog,
+  planJobs,
   summarize,
   weightOf,
 } from './ci-plan'
-import type { CiJob, MatrixAnswer, PlanInput } from './ci-plan'
-import { STATIC_JOBS } from './ci-proven'
-import { SMOKE_PARTS } from './matrix-select'
-import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
+import type { CiJob, CiWeights, MatrixAnswer, PlanInput } from './ci-plan'
+import type { Candidate, Fit } from './ci-budget'
+
+const ROOT = join(import.meta.dir, '..')
 
 const SUITE = Array.from(
   { length: 40 },
@@ -32,24 +34,23 @@ const SUITE = Array.from(
 )
 /** every file weighs 10 s except a few heavy ones */
 const WEIGHTS = Object.fromEntries(SUITE.map((file, i) => [file, i < 4 ? 80 : 10]))
-
-const SKIP: MatrixAnswer = {
-  mode: 'skip',
-  pages: [],
-  core: false,
-  cost: 0,
-  reasons: ['no matrix input changed'],
+const ALL_WEIGHTS: CiWeights = {
+  layout: WEIGHTS,
+  unit: {},
+  browser: { a: 300, b: 300, c: 60 },
 }
-const input = (over: Partial<PlanInput> = {}): PlanInput => ({
+
+const picked = (kind: Candidate['kind'], ...ids: string[]): Candidate[] =>
+  ids.map((id) => ({ kind, id, seconds: 1, rank: 0 }))
+
+const full = (): PlanInput => ({ mode: 'full', layoutSuite: SUITE, weights: ALL_WEIGHTS })
+
+const selected = (taken: Candidate[] = [], over: Partial<Fit> = {}, cells = 0): PlanInput => ({
   mode: 'selected',
   layoutSuite: SUITE,
-  layoutSelected: [],
-  layoutReasons: [],
-  weights: WEIGHTS,
-  browserSeconds: 660,
-  quality: SKIP,
-  astro: SKIP,
-  ...over,
+  weights: ALL_WEIGHTS,
+  fit: { picked: taken, left: [], seconds: 135, ...over },
+  cells,
 })
 
 describe('parseLayoutJobLog', () => {
@@ -129,19 +130,18 @@ describe('packLayout', () => {
   })
 })
 
-describe('layoutJobs', () => {
-  it('earns no job for no file and one per 600 s of tests, at most four', () => {
-    expect(layoutJobs([], WEIGHTS)).toBe(0)
-    expect(layoutJobs([SUITE[10] as string], WEIGHTS)).toBe(1)
-    // the suite's heavy files weigh 80 s: 4 of them and 28 of 10 s are 600 s
-    expect(layoutJobs(SUITE.slice(0, 32), WEIGHTS)).toBe(1)
-    expect(layoutJobs(SUITE.slice(0, 33), WEIGHTS)).toBe(2)
-    expect(
-      layoutJobs(
-        Array.from({ length: 300 }, (_, i) => `unknown-${i}.layout.test.ts`),
-        WEIGHTS,
-      ),
-    ).toBe(LAYOUT_JOBS)
+describe('parseBrowserJobLog', () => {
+  it("takes each file's time from the Vitest reporter's line", () => {
+    const log = [
+      ' ✓ |chromium| tests/browser/menu.browser.test.ts (12 tests) 2500ms',
+      ' ✓ tests/browser/table.browser.test.ts (3 tests | 1 skipped) 40 ms',
+      ' ✓ tests/browser/parts.browser.test.tsx (2 tests) 900ms',
+    ].join('\n')
+    expect(parseBrowserJobLog(log)).toEqual({
+      'packages/basalt-ui/tests/browser/menu.browser.test.ts': 2.5,
+      'packages/basalt-ui/tests/browser/table.browser.test.ts': 0.04,
+      'packages/basalt-ui/tests/browser/parts.browser.test.tsx': 0.9,
+    })
   })
 })
 
@@ -157,143 +157,80 @@ describe('browserJobs', () => {
 
 describe('buildPlan', () => {
   it('a full run is the whole suite: four layout jobs of three shards, four matrix shards, every part', () => {
-    const plan = buildPlan(input({ mode: 'full' }))
+    const plan = buildPlan(full())
+    expect(plan.static).toEqual({ gate: true, site: true, bytes: false })
+    expect(plan.unit).toEqual({ files: null, buildGate: true })
     expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
     expect(plan.layout.shards.flatMap((s) => s.files)).toHaveLength(SUITE.length)
     expect(plan.layout.whole).toBe(true)
-    expect(plan.browser.jobs).toBe(BROWSER_JOBS)
-    expect(plan.quality.mode).toBe('all')
-    expect(plan.quality.shards).toHaveLength(MATRIX_SHARDS)
+    // 660 s of browser files earn three jobs
+    expect(plan.browser).toEqual({ jobs: 3, files: [], seconds: 660 })
     expect(plan.quality.shards.map((s) => s.run)).toEqual(Array(MATRIX_SHARDS).fill('whole'))
     expect(plan.quality.cells).toBeNull()
-    expect(plan.astro.mode).toBe('all')
-    expect(outputs(plan)['astro_parts']).toBe('all')
-    expect(outputs(plan)['astro_site']).toBe('1')
+    expect(plan.astro).toBe(true)
+    expect(outputs(plan)['astro_shards']).toBe(String(ASTRO_SHARDS))
+    expect(plan.budget).toBeNull()
   })
 
-  it('a push that changes the package source measures every Astro part; any other push one per family', () => {
-    const every: MatrixAnswer = {
-      mode: 'all',
-      pages: [],
-      core: false,
-      cost: 0,
-      reasons: [
-        "packages/basalt-ui/src/css/tokens.css: a change under the package's src measures every part",
-      ],
-    }
-    const whole = buildPlan(input({ mode: 'master', pushed: every }))
-    expect(whole.astro.mode).toBe('all')
-    expect(outputs(whole)['astro_parts']).toBe('all')
-    expect(outputs(whole)['astro_site']).toBe('1')
-    expect(buildPlan(input({ mode: 'master', pushed: SKIP })).astro.parts).toEqual([...SMOKE_PARTS])
-  })
-
-  it('a push measures every Astro part while master stands red on one, or cannot be read', () => {
-    for (const standing of ['red', 'unknown'] as const) {
-      const plan = buildPlan(input({ mode: 'master', pushed: SKIP, standing }))
-      expect(plan.astro.mode).toBe('all')
-      expect(outputs(plan)['astro_shards']).not.toBe('0')
-    }
-  })
-
-  it('a push to master runs the whole unit and layout suites, the core in one job and one Astro part per family', () => {
-    const plan = buildPlan(input({ mode: 'master' }))
-    expect(plan.layout.whole).toBe(true)
-    expect(plan.browser.jobs).toBe(BROWSER_JOBS)
-    expect(plan.quality.shards).toEqual([{ n: 1, of: 1, run: 'sampled', routes: '', core: true }])
-    expect(plan.quality.cells).toBe(CORE.length)
-    expect(plan.astro.parts).toEqual([...SMOKE_PARTS])
-    expect(outputs(plan)['astro_site']).toBe('0')
-  })
-
-  it('a release commit runs the static jobs and the unit suite, and no browser, layout or matrix job', () => {
-    const plan = buildPlan(input({ mode: 'stamp' }))
-    expect(planJobs(plan).map((job) => job.name)).toEqual([...STATIC_JOBS])
-    const out = outputs(plan)
-    expect([out['layout_jobs'], out['quality_jobs'], out['astro_shards']]).toEqual(['0', '0', '0'])
-  })
-
-  it('a dispatch on a proven tree runs what a full run does without the static jobs and the unit suite', () => {
-    const whole = planJobs(buildPlan(input({ mode: 'full' })))
-    const jobs = planJobs(buildPlan(input({ mode: 'browser' })))
-    expect(jobs).toEqual(whole.slice(STATIC_JOBS.length))
-    expect(whole.slice(0, STATIC_JOBS.length).map((job) => job.name)).toEqual([...STATIC_JOBS])
-    expect(summarize(buildPlan(input({ mode: 'browser' })))).toContain('proven by an earlier run')
-  })
-
-  it('one component: one layout job, one matrix job, the parts named', () => {
-    const plan = buildPlan(
-      input({
-        layoutSelected: [SUITE[10] as string, SUITE[11] as string],
-        quality: {
-          mode: 'pages',
-          pages: ['/ui/button', '/table'],
-          core: false,
-          cost: 6,
-          reasons: ['routes reached'],
-        },
-        astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
-      }),
-    )
-    expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
-    expect(outputs(plan)['layout_jobs']).toBe('1')
-    // the small selection still runs the whole browser tier, in the jobs its 660 s earn (3), none of them over 300 s
-    expect(outputs(plan)['browser_jobs']).toBe('3')
-    expect(
-      planJobs(plan)
-        .filter((job) => job.kind === 'browser')
-        .map((job) => [job.name, job.n, job.of]),
-    ).toEqual([
-      ['browser (1/3)', 1, 3],
-      ['browser (2/3)', 2, 3],
-      ['browser (3/3)', 3, 3],
-    ])
-    expect(plan.layout.whole).toBe(false)
-    expect(plan.quality.shards).toEqual([
-      { n: 1, of: 1, run: 'sampled', routes: '/ui/button,/table', core: false },
-    ])
-    expect(plan.quality.cells).toBe(6)
-    expect(plan.astro.parts).toEqual(['button'])
-  })
-
-  it('nothing reached starts no job', () => {
-    const plan = buildPlan(input())
-    expect(plan.layout.shards).toEqual([])
-    expect(plan.quality.shards).toEqual([])
+  it('a selected run with nothing picked is job checks alone', () => {
+    const plan = buildPlan(selected())
+    expect(planJobs(plan).map((job) => job.name)).toEqual(['checks'])
     const out = outputs(plan)
     expect([out['layout_jobs'], out['browser_jobs'], out['quality_jobs']]).toEqual(['0', '0', '0'])
-    expect(planJobs(plan).map((job) => job.name)).toEqual(['checks', 'unit', 'site', 'gate'])
+    expect(out['astro_shards']).toBe('0')
   })
 
-  it('a site-only change starts the Astro job with no part to measure', () => {
+  it('a selected run runs what was picked, each suite in one job', () => {
     const plan = buildPlan(
-      input({ astro: { mode: 'pages', pages: [], core: false, cost: 0, site: true, reasons: [] } }),
+      selected(
+        [
+          ...picked('unit', 'scripts/b.test.ts', 'scripts/a.test.ts'),
+          ...picked('layout', SUITE[10] as string, SUITE[11] as string),
+          ...picked('browser', 'packages/basalt-ui/tests/browser/menu.browser.test.ts'),
+          ...picked('quality', '/ui/button', CORE_ID),
+          ...picked('bytes', 'bytes'),
+          ...picked('gate', 'gate'),
+        ],
+        {},
+        6,
+      ),
     )
-    expect(planJobs(plan).map((job) => job.name)).toContain('astro-matrix')
-    expect(outputs(plan)['astro_parts']).toBe('none')
-    expect(outputs(plan)['astro_site']).toBe('1')
-  })
-
-  it('a long list of new routes stays one matrix job', () => {
-    const plan = buildPlan(
-      input({
-        quality: { mode: 'pages', pages: ['/a', '/b'], core: true, cost: 200, reasons: [] },
-      }),
+    expect(planJobs(plan).map((job) => job.name)).toEqual([
+      'checks',
+      'unit',
+      'gate',
+      'bytes',
+      'layout (1/1)',
+      'browser (1/1)',
+      'quality-matrix (1/1)',
+    ])
+    const jobs = planJobs(plan)
+    expect(jobs.find((job) => job.kind === 'unit')?.files).toBe(
+      '--picked scripts/a.test.ts scripts/b.test.ts',
     )
-    expect(plan.quality.shards.map((s) => s.of)).toEqual([1])
+    // the package's Vitest run reads paths from its own directory
+    expect(jobs.find((job) => job.kind === 'browser')?.files).toBe(
+      'tests/browser/menu.browser.test.ts',
+    )
+    expect(plan.quality.shards).toEqual([
+      { n: 1, of: 1, run: 'sampled', routes: '/ui/button', core: true },
+    ])
+    expect(plan.astro).toBe(false)
+    expect(outputs(plan)['astro_shards']).toBe('0')
+    expect(outputs(plan)['quality_cells']).toBe('6')
   })
 })
 
 describe('planJobs', () => {
   it('names a full run as the run shows it: the static jobs, then every shard and the Astro matrix', () => {
-    const jobs = planJobs(buildPlan(input({ mode: 'full' })))
-    expect(jobs.map((job) => job.name)).toEqual([
+    const names = planJobs(buildPlan(full())).map((job) => job.name)
+    expect(names).toEqual([
       'checks',
       'unit',
       'site',
       'gate',
       ...Array.from({ length: LAYOUT_JOBS }, (_, i) => `layout (${i + 1}/${LAYOUT_JOBS})`),
-      ...Array.from({ length: BROWSER_JOBS }, (_, i) => `browser (${i + 1}/${BROWSER_JOBS})`),
+      ...Array.from({ length: 3 }, (_, i) => `browser (${i + 1}/3)`),
       ...Array.from(
         { length: MATRIX_SHARDS },
         (_, i) => `whole quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
@@ -303,23 +240,90 @@ describe('planJobs', () => {
         (_, i) => `whole astro-matrix (${i + 1}/${ASTRO_SHARDS})`,
       ),
     ])
+    expect(BROWSER_JOBS).toBeGreaterThanOrEqual(3)
   })
 
-  it("gives a push's matrix jobs other names, so its green heals no red of the whole matrices", () => {
-    const names = planJobs(buildPlan(input({ mode: 'master' }))).map((job) => job.name)
-    expect(names.filter((name) => name.includes('matrix'))).toEqual([
-      'quality-matrix (1/1)',
-      'astro-matrix',
+  it('gives the whole history to the jobs that read it; the unit suite reads none', () => {
+    const history = planJobs(buildPlan(full()))
+      .filter((job) => job.history === '0')
+      .map((job) => job.kind)
+    expect(history).toEqual(['checks', 'site', 'gate'])
+  })
+})
+
+describe('outputs', () => {
+  it('gives each layout job its shards with ./-prefixed files, and the planned count of every shard', () => {
+    const plan = buildPlan(selected(picked('layout', SUITE[10] as string, SUITE[11] as string)))
+    const out = outputs(plan)
+    const jobs = JSON.parse(out['jobs'] as string) as CiJob[]
+    expect(jobs.filter((job) => job.kind === 'layout')).toEqual([
+      {
+        name: 'layout (1/1)',
+        kind: 'layout',
+        history: '1',
+        n: 1,
+        of: 1,
+        lanes: JSON.stringify([
+          { n: 1, files: [`./${SUITE[10]}`] },
+          { n: 2, files: [`./${SUITE[11]}`] },
+        ]),
+      },
     ])
+    expect(out['layout_planned']).toBe('1,1')
+  })
+})
+
+describe('summarize', () => {
+  it('names what runs and what is left to the batch run', () => {
+    const text = summarize(
+      buildPlan(
+        selected(
+          [...picked('layout', SUITE[10] as string), ...picked('quality', '/ui/button')],
+          { seconds: 300, left: picked('browser', 'table') },
+          3,
+        ),
+      ),
+    )
+    expect(text).toContain('5 planned runner minutes of 10')
+    expect(text).toContain(SUITE[10] as string)
+    expect(text).toContain('3 cells: 1 routes')
+    expect(text).toContain('1 left to the batch run')
+    expect(text).toContain('browser table')
   })
 
-  it('gives the whole history to the jobs that read it; the unit suite reads none on any run', () => {
-    const whole = (mode: 'selected' | 'full') =>
-      planJobs(buildPlan(input({ mode })))
-        .filter((job) => job.history === '0')
-        .map((job) => job.kind)
-    expect(whole('selected')).toEqual(['checks', 'site', 'gate'])
-    expect(whole('full')).toEqual(['checks', 'site', 'gate'])
+  it('says a full run is whole', () => {
+    expect(summarize(buildPlan(full()))).toContain('the whole suite')
+  })
+})
+
+describe('candidatesOf', () => {
+  const NONE: MatrixAnswer = { mode: 'skip', pages: [], core: false, cost: 0, reasons: [] }
+  const change = (changed: string[]) => ({
+    root: ROOT,
+    changed,
+    fields: () => null,
+    layout: { files: [], reasons: [] },
+    quality: NONE,
+    astro: NONE,
+    weights: ALL_WEIGHTS,
+  })
+
+  it('runs no test for release notes, docs and proof pictures alone', () => {
+    expect(
+      candidatesOf(change(['docs/release.md', 'packages/basalt-ui/.changes/unreleased/a.yaml'])),
+    ).toEqual([])
+  })
+
+  it('reads the size budgets first for a change that can move a byte', () => {
+    const got = candidatesOf(change(['apps/marketing/src/pages/index.astro']))
+    expect(got.find((c) => c.kind === 'bytes')?.rank).toBe(0)
+    expect(candidatesOf(change(['scripts/ci-plan.ts'])).map((c) => c.kind)).not.toContain('bytes')
+  })
+
+  it('ranks an edited test first', () => {
+    const edited = 'scripts/ci-plan.test.ts'
+    const own = candidatesOf(change([edited])).find((c) => c.id === edited)
+    expect(own?.rank).toBe(0)
   })
 })
 
@@ -327,8 +331,13 @@ describe('the workflow and the job list', () => {
   // A step whose `if` names a kind no job has is skipped in every job, and a job whose kind no step names runs nothing: both are green.
   const workflow = readFileSync(join(import.meta.dir, '../.github/workflows/ci.yml'), 'utf8')
   const steps = workflow.slice(workflow.indexOf('\n  parts:\n'), workflow.indexOf('\n  ci:\n'))
+  // a full run's jobs, and the size budgets only a selected run has
   const kinds = [
-    ...new Set(planJobs(buildPlan(input({ mode: 'full' }))).map((job): string => job.kind)),
+    ...new Set(
+      [full(), selected(picked('bytes', 'bytes'))].flatMap((input) =>
+        planJobs(buildPlan(input)).map((job): string => job.kind),
+      ),
+    ),
   ].toSorted()
 
   it('has steps for every kind of job, and names no other', () => {
@@ -362,11 +371,6 @@ describe('the workflow and the job list', () => {
     expect(stepsOf('gate').at(-1)).toContain('scripts/node-cli-smoke.sh')
   })
 
-  it('asks a dispatch for planned jobs alone', () => {
-    const names = planJobs(buildPlan(input({ mode: 'master' }))).map((job) => job.name)
-    expect(STATIC_JOBS.filter((name) => !names.includes(name))).toEqual([])
-  })
-
   it('saves the browser cache off pull requests alone, keyed on the exact playwright-core version', () => {
     expect(steps).not.toMatch(/uses: actions\/cache@/)
     const save = steps.split(/^      - name: /m).at(-1) as string
@@ -382,6 +386,11 @@ describe('the workflow and the job list', () => {
     }
     expect(root.devDependencies['playwright-core']).toMatch(/^\d+\.\d+\.\d+$/)
   })
+
+  it('runs on no push, and names the commit a dispatch asked for', () => {
+    expect(workflow).not.toMatch(/^  push:/m)
+    expect(workflow).toMatch(/^run-name: .*CI full run of .*inputs\.sha/m)
+  })
 })
 
 describe("the workflow's verdict on the newest master head", () => {
@@ -392,26 +401,16 @@ describe("the workflow's verdict on the newest master head", () => {
   const script = step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
 
   // `gh` answers the tip and echoes the status it would write.
-  const writes = (
-    askedSha: string,
-    event = 'workflow_dispatch',
-    runSha = askedSha || 'older-tip',
-    results = 'success success success',
-    { mode = '', state = 'success', night = '' } = {},
-  ) => {
-    const gh = `gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }
-bun() { ${night ? `echo ${night}` : 'return 1'}; }`
+  const writes = (askedSha: string, results = 'success success', state = 'success') => {
+    const gh = 'gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }'
     const run = Bun.spawnSync(['bash', '-ec', `${gh}\n${script}`], {
       env: {
         PATH: process.env['PATH'] ?? '',
-        GITHUB_EVENT_NAME: event,
         GITHUB_REPOSITORY: 'o/r',
         GITHUB_REF_NAME: 'master',
-        RUN_SHA: runSha,
+        RUN_SHA: askedSha || 'older-tip',
         ASKED_SHA: askedSha,
         STATE: state,
-        MODE: mode,
-        CONTEXT: 'nightly-matrix',
         RESULTS: results,
       },
     })
@@ -428,87 +427,13 @@ bun() { ${night ? `echo ${night}` : 'return 1'}; }`
     expect(writes('older')).toBe('')
   })
 
-  it('is written green by a push on the tip, or on its own commit once it is no longer the tip', () => {
-    expect(writes('', 'push', 'tip')).toBe('repos/o/r/statuses/tip')
-    expect(writes('', 'push', 'older')).toBe('repos/o/r/statuses/older')
-    expect(writes('', 'push', 'older', undefined, { state: 'failure' })).toBe(
-      'repos/o/r/statuses/tip',
-    )
-  })
-
-  it("is not written by a release commit's green, and is by its red", () => {
-    const stamp = (state: string) => writes('', 'push', 'tip', undefined, { mode: 'stamp', state })
-    expect(stamp('success')).toBe('')
-    expect(stamp('failure')).toBe('repos/o/r/statuses/tip')
-  })
-
-  it('is written green by a reduced dispatch only over a green night, and red always', () => {
-    const reduced = (night: string, state = 'success') =>
-      writes('tip', 'workflow_dispatch', 'tip', undefined, { mode: 'browser', state, night })
-    expect(reduced('success')).toBe('repos/o/r/statuses/tip')
-    expect(reduced('failure')).toBe('')
-    expect(reduced('')).toBe('')
-    expect(reduced('failure', 'failure')).toBe('repos/o/r/statuses/tip')
-  })
-
   it('gets the results of the jobs it needs from the step env', () => {
     expect(step).toContain("RESULTS: ${{ join(needs.*.result, ' ') }}")
   })
 
   it('is not written by a cancelled run, and is by a run where a job failed beside a cancelled one', () => {
-    expect(writes('', 'push', 'tip', 'success cancelled skipped')).toBe('')
-    expect(writes('', 'push', 'tip', 'success success failure')).toBe('repos/o/r/statuses/tip')
-    expect(writes('', 'push', 'tip', 'success failure cancelled')).toBe('repos/o/r/statuses/tip')
-  })
-})
-
-describe('outputs', () => {
-  it('gives each layout job its shards with ./-prefixed files, and the planned count of every shard', () => {
-    const plan = buildPlan(input({ layoutSelected: [SUITE[10] as string, SUITE[11] as string] }))
-    const out = outputs(plan)
-    const jobs = JSON.parse(out['jobs'] as string) as CiJob[]
-    expect(jobs.filter((job) => job.kind === 'layout')).toEqual([
-      {
-        name: 'layout (1/1)',
-        kind: 'layout',
-        history: '1',
-        n: 1,
-        of: 1,
-        lanes: JSON.stringify([
-          { n: 1, files: [`./${SUITE[10]}`] },
-          { n: 2, files: [`./${SUITE[11]}`] },
-        ]),
-      },
-    ])
-    expect(out['layout_planned']).toBe('1,1')
-  })
-})
-
-describe('summarize', () => {
-  it('names the selected files, routes and parts', () => {
-    const text = summarize(
-      buildPlan(
-        input({
-          layoutSelected: [SUITE[10] as string],
-          layoutReasons: ['layout-select: 1 of 40'],
-          quality: {
-            mode: 'pages',
-            pages: ['/ui/button'],
-            core: false,
-            cost: 3,
-            reasons: ['button'],
-          },
-          astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
-        }),
-      ),
-    )
-    expect(text).toContain(SUITE[10] as string)
-    expect(text).toContain('/ui/button')
-    expect(text).toContain('3 cells in one job: 1 routes')
-    expect(text).toContain('layout-select: 1 of 40')
-  })
-
-  it('says a full run is whole', () => {
-    expect(summarize(buildPlan(input({ mode: 'full' })))).toContain('the whole suite')
+    expect(writes('', 'success cancelled')).toBe('')
+    expect(writes('', 'success failure', 'failure')).toBe('repos/o/r/statuses/tip')
+    expect(writes('', 'failure cancelled', 'failure')).toBe('repos/o/r/statuses/tip')
   })
 })

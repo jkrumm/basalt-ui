@@ -2,8 +2,8 @@
 /**
  * Which unit tests a branch has to run locally ('make test-fast', the unit step of 'make check-fast').
  *
- * The build gate's files (scripts/build-gate.ts) are no unit tests and are never selected. The unit suite is ~590 files; master's and a pull request's CI runs both run all of it ('scripts/unit-test.ts'), and this selection ('--changed') is the
- * lead's own check, and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
+ * The build gate's files (scripts/build-gate.ts) are no unit tests and are never selected. The unit suite is ~590 files; the batch and nightly CI runs run all of it ('scripts/unit-test.ts'); a pull request's CI run takes
+ * the tests nearest to its change, and this selection ('--changed') is the lead's own check. So the step only has to answer "did what this branch touched break the tests that
  * reach it", and it answers with two sets:
  *
  *   - the tests that import (directly or through any chain) a changed file, over scripts/import-graph.ts, which holds
@@ -337,6 +337,22 @@ export function pathArgs(argv: readonly string[]): string[] {
 }
 
 // ── the working tree ──────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Every unit test file of `root`, the build gate's included, sorted: bun's own rule (no node_modules, no dot
+ * directories) minus the bunfig's `pathIgnorePatterns`.
+ */
+export function listUnitTests(root: string): string[] {
+  const bunfig = Bun.TOML.parse(readFileSync(join(root, 'bunfig.toml'), 'utf8')) as {
+    test?: { pathIgnorePatterns?: string[] }
+  }
+  const ignored = (bunfig.test?.pathIgnorePatterns ?? []).map((pattern) => new Bun.Glob(pattern))
+  const glob = new Bun.Glob('**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}')
+  return [...glob.scanSync(root)]
+    .filter((file) => !file.split('/').includes('node_modules'))
+    .filter((file) => !ignored.some((pattern) => pattern.match(file)))
+    .toSorted()
+}
 
 function git(root: string, args: string[]): string | null {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 })
