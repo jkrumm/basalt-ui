@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`BarList` rows keep one pitch at the top of a card a grid row stretched, with the free space under the last row, instead of spreading over the card''s height.'
+time: 2027-01-02T00:46:17.113066045Z
+custom:
+    Issues: "14457"
