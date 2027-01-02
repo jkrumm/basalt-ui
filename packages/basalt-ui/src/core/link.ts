@@ -19,6 +19,13 @@ const PlainLink: LinkComponent = ({ href, match: _match, ...rest }) =>
 export const LinkContext = createContext<LinkComponent>(PlainLink)
 
 /**
+ * The focus ring and touch area of a linked title: `CardBand`'s and `EntityTitle`'s. Each adds its own
+ * radius and resting margin.
+ */
+export const LINKED_TITLE =
+  'block focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3'
+
+/**
  * A link through the installed `LinkComponent`. Internal: leaves render it, apps install the link on
  * `BasaltProvider`. It reads the context and returns the element, so no component is created in a render.
  */
