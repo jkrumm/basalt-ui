@@ -168,6 +168,35 @@ layout('Markdown region', () => {
         expect(box.rootRight).toBeLessThanOrEqual(page.viewport.width + 0.5)
       })
 
+      test('a wrapped code line breaks inside its box and the copy button covers no text', async () => {
+        const page = await open(viewport)
+        const wrapped = await page.raw.evaluate(() => {
+          const root = document.querySelector<HTMLElement>(
+            '[data-testid="content-wrapped-code"] [data-slot="code-block"]',
+          )!
+          const pre = root.querySelector<HTMLElement>('pre')!
+          const button = root.querySelector('button')!.getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(pre)
+          const covered = [...range.getClientRects()].filter(
+            (r) =>
+              r.right > button.left &&
+              r.left < button.right &&
+              r.bottom > button.top &&
+              r.top < button.bottom,
+          ).length
+          return {
+            scrollWidth: pre.scrollWidth,
+            clientWidth: pre.clientWidth,
+            covered,
+            rootRight: root.getBoundingClientRect().right,
+          }
+        })
+        expect(wrapped.scrollWidth).toBeLessThanOrEqual(wrapped.clientWidth + 0.5)
+        expect(wrapped.covered).toBe(0)
+        expect(wrapped.rootRight).toBeLessThanOrEqual(page.viewport.width + 0.5)
+      })
+
       test('the table of contents is a rail from 1200 and a trigger below', async () => {
         const page = await open(viewport)
         // both are in the HTML; the container query (@wide, 50rem) shows the one that fits

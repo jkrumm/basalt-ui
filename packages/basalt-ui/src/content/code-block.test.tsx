@@ -75,6 +75,40 @@ describe('CodeBlock — the plain block', () => {
   })
 })
 
+describe('CodeBlock — wrap', () => {
+  const long = 'x'.repeat(400)
+
+  test('the plain block breaks a long line at the box edge and does not scroll it sideways', () => {
+    const { container } = render(<CodeBlock code={long} wrap />)
+    const pre = container.querySelector('pre')
+    expect(pre?.textContent).toBe(long)
+    expect(pre?.className).toContain('whitespace-pre-wrap')
+    expect(pre?.className).toContain('wrap-anywhere')
+    expect(pre?.className).not.toContain('overflow-x-auto')
+  })
+
+  test('without wrap the plain block keeps its own horizontal scroll', () => {
+    const { container } = render(<CodeBlock code={long} />)
+    const pre = container.querySelector('pre')
+    expect(pre?.className).toContain('overflow-x-auto')
+    expect(pre?.className).not.toContain('wrap-anywhere')
+  })
+
+  test("a highlighted block wraps inside shiki's own pre", async () => {
+    await getHighlight('const a: number = 1', 'ts').promise
+    const { container } = render(<CodeBlock lang="ts" code="const a: number = 1" wrap />)
+    await waitFor(() => expect(container.querySelector('pre.shiki')).not.toBeNull())
+    const wrapper = container.querySelector('pre.shiki')?.parentElement
+    expect(wrapper?.className).toContain('[&_pre]:wrap-anywhere')
+    expect(wrapper?.className).not.toContain('[&_pre]:overflow-x-auto')
+  })
+
+  test('wrap holds while the block streams, on the plain fallback', () => {
+    const { container } = render(<CodeBlock lang="bash" code={long} settled={false} wrap />)
+    expect(container.querySelector('pre')?.className).toContain('wrap-anywhere')
+  })
+})
+
 /** The clipboard API is the secure context's; happy-dom's default is not one. */
 const secure = (value: boolean): void => {
   Object.defineProperty(window, 'isSecureContext', { value, configurable: true })

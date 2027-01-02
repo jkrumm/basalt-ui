@@ -13,19 +13,24 @@ export type { CodeBlockProps } from './contract'
 const COPIED_MS = 1500
 
 /**
- * The scroll box both states share: its own horizontal scroll, room on the right for the button. On a
- * touch screen the button is always shown and a long first line scrolls under it, so the box starts the
- * code under the button's row there.
+ * The box both states share: room on the right for the button, and on a touch screen the code starts
+ * under the button's row (the button is always shown there). The default scrolls a long line sideways
+ * (`overflow-x-auto`); `wrap` breaks it at the box's edge instead (`wrap-anywhere`), so the box never
+ * scrolls. Each state adds one of the two.
  */
-const BODY =
-  'm-0 block overflow-x-auto bg-transparent py-3 ps-3 pe-10 font-mono text-sm leading-relaxed text-foreground focus-ring pointer-coarse:pt-10'
+const BODY_BASE =
+  'm-0 block bg-transparent py-3 ps-3 pe-10 font-mono text-sm leading-relaxed text-foreground focus-ring pointer-coarse:pt-10'
+const BODY_SCROLL = `${BODY_BASE} overflow-x-auto`
+const BODY_WRAP = `${BODY_BASE} whitespace-pre-wrap wrap-anywhere`
 
 /**
  * Shiki emits `--shiki-light` and `--shiki-dark` per token; the scheme picks one (`[data-theme]`). The
  * light one leans 10% toward the ink: its comment color is under 4.5:1 on the inset surface.
  */
-const HIGHLIGHTED =
-  '[&_.shiki_span]:text-[color-mix(in_srgb,var(--shiki-light)_90%,var(--basalt-ink))] dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:py-3 pointer-coarse:[&_pre]:pt-10 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
+const HIGHLIGHTED_BASE =
+  '[&_.shiki_span]:text-[color-mix(in_srgb,var(--shiki-light)_90%,var(--basalt-ink))] dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:py-3 pointer-coarse:[&_pre]:pt-10 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
+const HIGHLIGHTED_SCROLL = `${HIGHLIGHTED_BASE} [&_pre]:overflow-x-auto`
+const HIGHLIGHTED_WRAP = `${HIGHLIGHTED_BASE} [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere`
 
 function CopyGlyph({ copied }: { copied: boolean }): ReactElement {
   return (
@@ -83,11 +88,11 @@ function CopyButton({ code }: { code: string }): ReactElement {
   )
 }
 
-function PlainBody({ code }: { code: string }): ReactElement {
+function PlainBody({ code, wrap }: { code: string; wrap: boolean }): ReactElement {
   return (
-    // a scroll box must be reachable by keyboard (shiki's own pre carries tabindex 0 too)
+    // focusable in both states, as shiki's own pre is (tabindex 0): a scroll box must be reachable by keyboard
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <pre tabIndex={0} className={BODY}>
+    <pre tabIndex={0} className={wrap ? BODY_WRAP : BODY_SCROLL}>
       <code>{code}</code>
     </pre>
   )
@@ -98,11 +103,24 @@ function PlainBody({ code }: { code: string }): ReactElement {
  * markup and ships it, and the client renders the same markup on hydration (an already settled
  * highlight is read without suspending). A source shiki cannot color settles as the plain block.
  */
-function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactElement {
+function HighlightedBody({
+  code,
+  lang,
+  wrap,
+}: {
+  code: string
+  lang: string
+  wrap: boolean
+}): ReactElement {
   // always `use`: a render that suspended here must call it again when it resumes
   const html = use(getHighlight(code, lang).promise)
-  if (html === null) return <PlainBody code={code} />
-  return <div className={HIGHLIGHTED} dangerouslySetInnerHTML={{ __html: html }} />
+  if (html === null) return <PlainBody code={code} wrap={wrap} />
+  return (
+    <div
+      className={wrap ? HIGHLIGHTED_WRAP : HIGHLIGHTED_SCROLL}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
 }
 
 /**
@@ -112,7 +130,9 @@ function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactE
  * server render that waits for boundaries (a streaming render, Astro) ships the colored markup and
  * the client hydrates it as it is; `renderToString` cannot wait, so it ships the plain block and the
  * browser colors it. A block over 50 000 characters stays plain (the cost of coloring it is paid
- * on the server's thread). The copy button is hidden while the block is still streaming. The dark palette follows `[data-theme='dark']`.
+ * on the server's thread). The copy button is hidden while the block is still streaming. `wrap` breaks a long
+ * line at the box's edge instead of scrolling it sideways; the room for the copy button stays either way. The dark
+ * palette follows `[data-theme='dark']`.
  * A Vite app that shows a few languages ships only those grammars with `basalt({ codeLanguages })`.
  * The highlighter is wasm, loaded with the first block; a CSP without `wasm-unsafe-eval` gets the
  * slower JavaScript engine.
@@ -124,10 +144,16 @@ function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactE
  * @example
  * <CodeBlock lang="ts" code={source} />
  * <CodeBlock lang="bash" code={partial} settled={false} />
+ * <CodeBlock lang="text" code={log} wrap />
  */
-export function CodeBlock({ lang, code, settled = true }: CodeBlockProps): ReactElement {
+export function CodeBlock({
+  lang,
+  code,
+  settled = true,
+  wrap = false,
+}: CodeBlockProps): ReactElement {
   // The plain block is the fallback while shiki loads, and the whole story while streaming.
-  const plain = <PlainBody code={code} />
+  const plain = <PlainBody code={code} wrap={wrap} />
 
   return (
     <div
@@ -139,7 +165,7 @@ export function CodeBlock({ lang, code, settled = true }: CodeBlockProps): React
         plain
       ) : (
         <Suspense fallback={plain}>
-          <HighlightedBody code={code} lang={lang} />
+          <HighlightedBody code={code} lang={lang} wrap={wrap} />
         </Suspense>
       )}
       {settled && <CopyButton code={code} />}
