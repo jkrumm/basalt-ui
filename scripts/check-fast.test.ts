@@ -150,6 +150,16 @@ describe('the check tiers', () => {
     }
   })
 
+  // check-fast-side's -j3 reaches check-static through its job server: without these the gates run at once
+  test('the static gates run one after another under the job server of check-fast', () => {
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    expect(makefile).toMatch(
+      /^ifneq \(\$\(filter check-static,\$\(MAKECMDGOALS\)\),\)\n\.NOTPARALLEL:\nendif$/m,
+    )
+    // a make of its own takes the job server again, so the two doctors are a line each
+    expect(makefile).not.toMatch(/\$\(MAKE\)[^\n]*playground-doctor expression-doctor/)
+  })
+
   // the app doctors force-sync, so they refuse a shadowing file by the words of sync --check: a reworded note would fail open
   test('the app doctors grep the words shadowNote prints', () => {
     const phrase = 'shadows a shipped'

@@ -172,6 +172,11 @@ check-pre:
 # (`check-budgets`) peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one. The budgets and the app doctors fail far
 # more often than the rest and cost less, so they come first.
 # What check-cheap has judged on this same tree (format, literals, coverage) is not run a second time.
+# check-fast's sub-make hands check-static its -j3 job server, and a gate that seeds a file (an app doctor) must not run
+# beside one that reads it (lint). So a make that was asked for check-static is serial; the makes beside it stay parallel.
+ifneq ($(filter check-static,$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+endif
 check-static: check-lint-types check-static-first check-gates-built check-pre-rest
 check-static-first:
 	@bun run check-test-waits
@@ -211,7 +216,8 @@ check-gates: check-gates-built
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
 
 check-gates-built:
-	@$(MAKE) --no-print-directory playground-doctor expression-doctor
+	@$(MAKE) --no-print-directory playground-doctor
+	@$(MAKE) --no-print-directory expression-doctor
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx
