@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "cccd1ca4b3c4",
+      "watch": "1fb31255576f",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "b035399f42dc",
+      "watch": "c3985e341e26",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -255,7 +255,7 @@
           "file": "overview-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97863
+          "bytes": 96541
         },
         {
           "viewport": "desktop",
@@ -264,7 +264,7 @@
           "file": "overview-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 99654
+          "bytes": 100432
         },
         {
           "viewport": "desktop",
@@ -273,7 +273,7 @@
           "file": "overview-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 93831
+          "bytes": 96332
         },
         {
           "viewport": "desktop",
@@ -282,7 +282,7 @@
           "file": "overview-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 98928
+          "bytes": 99964
         },
         {
           "viewport": "phone",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "85a82ae4df6d",
+      "watch": "3311ba035845",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "85a82ae4df6d",
+      "watch": "3311ba035845",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "18a5215c9a97",
+      "watch": "4806a0242941",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "0d4417c1533f",
+      "watch": "2219d4048dfc",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "152caf2a294d",
+      "watch": "d910bbdde5f8",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "7e13d129ac",
+      "source": "e1bedad0e3",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -891,7 +891,7 @@
     },
     {
       "id": "obsidian",
-      "source": "56c1c78",
+      "source": "8471fb7",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
