@@ -1,0 +1,1 @@
+You can draw a new list row's label semibold with `fresh` and use the rail's `StateSign` yourself. The rail's work ring turns from green to muted ink. Flat `RowList` rows now grow to fit `detailLines` and `labelLines`, a long press that opened a context menu no longer taps on release, and Markdown twins keep table rows and inline badges.

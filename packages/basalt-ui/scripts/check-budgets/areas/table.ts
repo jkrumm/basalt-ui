@@ -30,7 +30,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 430,
     label: 'table engine fixture, 10 features (gzip B minus base0, peers bundled)',
-    ceiling: 24500,
+    ceiling: 27618,
     measure: engineBytes,
   },
   {

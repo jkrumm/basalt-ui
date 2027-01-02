@@ -1,5 +1,5 @@
 kind: Fixed
-body: A flat RowList row honours detailLines, and a counted labelLines at every size, growing past its height to hold the lines.
+body: A flat `RowList` row wraps its detail to `detailLines`, and its label to a counted `labelLines` at every size, growing past its height to hold the lines.
 time: 2027-01-02T17:58:45.393386+01:00
 custom:
     Issues: "14761"
