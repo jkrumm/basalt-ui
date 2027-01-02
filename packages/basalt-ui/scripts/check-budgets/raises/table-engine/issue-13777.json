@@ -1,0 +1,5 @@
+{
+  "by": 3118,
+  "reason": "table-core 9.3.8 rewrote row filtering and reads row values through shared helpers (NaN, invalid date and range filter fixes); ~9.3.x already resolves to it for a fresh install of an app",
+  "repo": "basalt-ui"
+}
