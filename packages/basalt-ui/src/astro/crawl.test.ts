@@ -136,6 +136,63 @@ describe('a twin of an MDX page', () => {
     }
   })
 
+  it('writes the rows of a table part and the word an inline part draws', () => {
+    const table = (caption: string, head: string, rows: string): string =>
+      `<table data-slot="table" class="[&>*]:x">${caption && `<caption>${caption}</caption>`}<thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`
+    const text = twin(
+      `Rows:\n\n<StaticTable\n  head={['Plan', 'Seats']}\n  rows={PLANS}\n/>\n\n<SiteDataTable label="Sizes" columns={COLUMNS} rows={SIZES} />\n\nIt is <ModeTag mode="static" /> here.\n\n## Cards <ModeTag mode="static" />\n\n## Cards sizes\n\n## <ModeTag mode="static" /> first\n\n# Cards <ModeTag mode="static" /> here\n`,
+      [
+        table('Sizes', '<th>Part</th>', '<tr><td>R&amp;D</td></tr>'),
+        table(
+          '',
+          '<th><button>Plan</button></th><th>Seats</th>',
+          '<tr><td>Team | small</td><td>10</td></tr><tr><th><a href="/b">Business</a></th><td>50<span>per year</span></td></tr>',
+        ),
+        '<table><tbody><tr><td>from Markdown</td></tr></tbody></table>',
+        '<p>It is <span title="x"><span>Static</span></span> here.</p>',
+        '<h1>Plans and here</h1><h1>Cards guide</h1><h1>Cards <span>Static</span> here</h1><nav>Cards Tables</nav><h2><a href="#c">Cards <span>Static</span></a></h2><h2>Cards sizes</h2><h2><span>Static</span> first</h2>',
+      ].join(''),
+    )
+    expect(text).toEndWith(
+      'Rows:\n\n| Plan | Seats |\n|-|-|\n| Team \\| small | 10 |\n| [Business](/b) | 50 per year |\n\nSizes\n\n| Part |\n|-|\n| R&D |\n\nIt is Static here.\n\n## Cards Static\n\n## Cards sizes\n\n## Static first\n\n# Cards Static here\n',
+    )
+  })
+
+  it('takes a table no caption or head names by its order, and none when the counts differ', () => {
+    const drawn = '<table data-slot="table"><tbody><tr><td>one</td></tr></tbody></table>'
+    expect(twin('<Facts rows={ROWS} />\n', drawn)).toEndWith('|  |\n|-|\n| one |\n')
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(twin('Text.\n\n<Facts rows={ROWS} />\n', drawn + drawn)).toEndWith('\n\nText.\n')
+      expect(warn.mock.calls.flat().join('\n')).toContain('cannot find')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('takes tables that share a head row by their order', () => {
+    const drawn = (cell: string): string =>
+      `<table data-slot="table"><thead><tr><th>Plan</th></tr></thead><tbody><tr><td>${cell}</td></tr></tbody></table>`
+    const tag = (rows: string): string => `<StaticTable head={['Plan']} rows={${rows}} />\n`
+    expect(twin(`${tag('A')}\n${tag('B')}`, drawn('Team') + drawn('Enterprise'))).toEndWith(
+      '| Plan |\n|-|\n| Team |\n\n| Plan |\n|-|\n| Enterprise |\n',
+    )
+  })
+
+  it('takes no heading word from another heading when the part drew nothing', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(
+        twin(
+          'Intro.\n\n# <Icon name="x" /> Pricing\n',
+          '<h1>Plans and Pricing</h1><h1>Pricing</h1>',
+        ),
+      ).toEndWith('\n\n#  Pricing\n')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   it('reads a value in each item of a list', () => {
     expect(
       twin('- Rules: {n}\n- Tests: {m}\n', '<ul><li>Rules: 31</li><li>Tests: 7</li></ul>'),

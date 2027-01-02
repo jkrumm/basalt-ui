@@ -2,11 +2,12 @@
  * The files `basaltAstro({ crawl })` writes into a built site: `robots.txt`, `llms.txt` and a Markdown
  * twin per content page; `writeSitemapXml` copies the sitemap index to `sitemap.xml`. Apart from Astro so a
  * test can run it on a folder. Titles, descriptions and addresses come from the built pages' heads, so a
- * file never says other than its page; a twin's body is the content file's own Markdown, its MDX expressions filled from the built page and its JSX tags reduced to their words.
+ * file never says other than its page; a twin's body is the content file's own Markdown, its MDX expressions filled from the built page, its JSX tags reduced to their words and what a part draws by itself (a table's rows, an inline mark's word) taken from that page.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
+import { builtTables, decode } from './built-tables'
 import { htmlFiles } from './islands'
 import { resolveProse } from './prose-values'
 
@@ -81,21 +82,6 @@ type Page = {
   /** The article's own date, `YYYY-MM-DD`. */
   date: string | undefined
 }
-
-const ENTITIES: ReadonlyMap<string, string> = new Map([
-  ['amp', '&'],
-  ['lt', '<'],
-  ['gt', '>'],
-  ['quot', '"'],
-  ['apos', "'"],
-])
-
-const decode = (text: string): string =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, name: string) => {
-    if (name[0] !== '#') return ENTITIES.get(name) ?? all
-    const hex = name[1]?.toLowerCase() === 'x'
-    return String.fromCodePoint(Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10))
-  })
 
 /** The attributes of every `<name …>` tag in `html`. */
 function tags(html: string, name: string): Record<string, string>[] {
@@ -271,9 +257,20 @@ function twinsOf(
         .join('/')}`
       const page = pages.get(path)
       if (page === undefined) return []
-      const prose = name.endsWith('.mdx')
-        ? resolveProse(body, textOf(readFileSync(page.source, 'utf8')), `${dir}/${name}`)
-        : body
+      let prose = body
+      if (name.endsWith('.mdx')) {
+        const html = readFileSync(page.source, 'utf8')
+        const headings = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)]
+        const built = {
+          text: textOf(html),
+          // The page's own title heading is the layout's, not one the source body writes.
+          headings: headings
+            .map((match) => ({ level: Number(match[1]), text: textOf(match[2] ?? '') }))
+            .filter(({ level, text }) => level !== 1 || text !== page.title),
+          tables: builtTables(html),
+        }
+        prose = resolveProse(body, built, `${dir}/${name}`)
+      }
       const stated = date ?? page.date
       const when = stated === undefined ? `Built: ${today}` : `Date: ${stated}`
       return [
