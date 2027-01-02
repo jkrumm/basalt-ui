@@ -2,6 +2,11 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.96.1](https://github.com/jkrumm/basalt-ui/compare/v3.96.0...v3.96.1) (2027-01-02)
+
+### Fixed
+
+* `BarList` rows keep one pitch at the top of a card a grid row stretched, with the free space under the last row, instead of spreading over the card's height. <!-- upstream: 14457 -->
 ## [3.96.0](https://github.com/jkrumm/basalt-ui/compare/v3.95.0...v3.96.0) (2027-01-02)
 A list row's leading sign can now be a button, such as a check that closes a chat without opening the row. `StaticTable` can tell screen readers which column the rows are sorted by, while your code still orders them.
 
