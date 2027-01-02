@@ -1,7 +1,8 @@
 /**
  * `shot detect`'s hit floor reads a control's target as its box unioned with the invisible `::after`
  * overlay the parts draw (checkbox, radio, switch, stepper), so a 16 px box with a 24 px overlay is clean
- * and a 20 px control with none, with the overlay hidden, or with one anchored to an ancestor is `craft-6/hit-floor`.
+ * and a 20 px control with none, with the overlay hidden, or with one merely placed in an ancestor is `craft-6/hit-floor`.
+ * A static row link whose `::after` is stretched over its row is clean.
  */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { CLOSE_BUDGET_MS, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
@@ -22,6 +23,10 @@ const HTML = `<!doctype html><meta charset="utf-8"><style>
   .bar { display: block; width: 100px; height: 20px; }
   .far { display: block; width: 20px; height: 20px; }
   .far::after { content: ''; position: absolute; width: 200px; height: 200px; }
+  .row { position: relative; width: 300px; height: 48px; }
+  .row a { display: block; width: 100px; height: 20px; }
+  .row a::after { content: ''; position: absolute; inset: 0; }
+  .row.paint a::after { pointer-events: none; }
 </style>
 <div id="root">
   <span role="checkbox" aria-label="a" class="box hit"></span>
@@ -29,6 +34,8 @@ const HTML = `<!doctype html><meta charset="utf-8"><style>
   <button class="box hidden" aria-label="c"></button>
   <button class="bar" aria-label="d"></button>
   <button class="far" aria-label="e"></button>
+  <div class="row"><a href="#f">stretched</a></div>
+  <div class="row paint"><a class="paint" href="#g">painted</a></div>
 </div>`
 
 layout('the hit floor of the in-page measurer', () => {
@@ -41,6 +48,7 @@ layout('the hit floor of the in-page measurer', () => {
       'button.box 16x16',
       'button.bar 100x20',
       'button.far 20x20',
+      'a.paint 100x20',
     ])
   })
 })

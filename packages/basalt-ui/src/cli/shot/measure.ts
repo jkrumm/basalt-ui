@@ -289,16 +289,14 @@ export function measureAnchor(root: Element): Reading {
     )
       clipping.push(el)
     if (el.matches(control) && s.display !== 'inline' && !clipped && !el.closest('label')) {
-      // WCAG 2.5.8: a control is at least 24 px each way. Its target is its box unioned with the invisible `::after`
-      // overlay the parts draw to reach the floor (checkbox, radio, switch, stepper), centred on the box and so
-      // only ever larger, when the control is positioned (its own containing block); a hidden overlay (`display: none`)
-      // or one anchored to an ancestor leaves the box itself.
+      // WCAG 2.5.8: a control is at least 24 px each way: its box unioned with the invisible `::after` the parts draw,
+      // centred so only ever larger, on a positioned control; a static one's counts only as an `after:inset-0` row link.
       const after = getComputedStyle(el, '::after')
       const overlay =
         after.content !== 'none' &&
         shown(after) &&
         after.position === 'absolute' &&
-        s.position !== 'static'
+        (s.position !== 'static' || (after.inset === '0px' && after.pointerEvents !== 'none'))
       const [w, h] = [
         Math.max(r.width, overlay ? px(after.width) || 0 : 0),
         Math.max(r.height, overlay ? px(after.height) || 0 : 0),

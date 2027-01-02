@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui shot detect` no longer reports a row link stretched over its row as under the 24 px hit floor.'
+time: 2027-01-02T17:56:34.180287+01:00
+custom:
+    Issues: "14760"
