@@ -1,5 +1,5 @@
 kind: Added
-body: A StatCell status takes labelHidden, which draws the tone dot alone and keeps the word for screen readers.
+body: 'A `StatCell` `status` takes `labelHidden`, which draws the tone dot alone and keeps the word for screen readers.'
 time: 2027-01-02T08:26:10.006660059Z
 custom:
     Issues: "14555"

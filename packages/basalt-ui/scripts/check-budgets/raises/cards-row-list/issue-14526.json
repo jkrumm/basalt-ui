@@ -1,5 +1,0 @@
-{
-  "by": 263,
-  "reason": "RowList loads the card head: its title link (114 B on master, inside the headroom) and the focus and touch class it now shares with EntityTitle (21 B) take the row past its ceiling.",
-  "repo": "basalt-ui"
-}
