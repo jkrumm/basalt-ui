@@ -27,6 +27,7 @@ import { Photo } from '../ui/photo'
 import { Button } from '../ui/button'
 import { CardPhase } from '../ui/card'
 import type { RowAct, RowListItem } from './row-list'
+import { detailClass } from './detail-lines'
 import { FlatSkeleton, HEAD, HEADING, HEIGHT, LINE, RULE } from './row-list-flat-box'
 import { RowValue } from './row-value'
 
@@ -49,8 +50,8 @@ export type FlatRowListProps = FrameState & {
   /**
    * Draws the flat list: no card, rows of this height, 48 px for a 32 px row with a second line in a
    * narrow box. The second line is a detail, place, seat, act note or a chart under a figure; a
-   * coarse pointer keeps 48 px there for every 32 px row. A 72 px row wraps a name with `labelLines` onto two lines;
-   * `labelLines: 'all'` wraps the whole name at every size and the row grows.
+   * coarse pointer keeps 48 px there for every 32 px row. A row whose name or detail may wrap
+   * (`labelLines`, `detailLines`) takes this height as its floor and grows past it, at every size.
    */
   size: RowSize
   /** The list's name and its visible heading. Leave it out under a heading that exists. */
@@ -103,7 +104,7 @@ const stacks = (item: RowListItem): boolean =>
   factsOf(item) !== '' ||
   (item.chart !== undefined && item.value !== undefined)
 
-/** `labelLines: 'all'` wraps the whole name, so the height is a floor the row grows past. */
+/** A row that may wrap takes its height as a floor it grows past. */
 const GROWS: Record<RowSize, string> = {
   32: 'min-h-8 py-1.5 pointer-coarse:min-h-11 @max-lg:pointer-coarse:min-h-12',
   48: 'min-h-12 py-1.5',
@@ -113,7 +114,8 @@ const GROWS_STACKED =
   'min-h-8 py-1.5 pointer-coarse:min-h-11 @max-lg:min-h-12 @max-lg:pointer-coarse:min-h-12'
 
 function lineHeight(size: RowSize, item: RowListItem): string {
-  const grows = item.labelLines === 'all'
+  const grows =
+    item.labelLines !== undefined || (item.detailLines !== undefined && Boolean(item.detail))
   if (size === 32 && stacks(item)) return grows ? GROWS_STACKED : STACKED
   return grows ? GROWS[size] : HEIGHT[size]
 }
@@ -440,13 +442,11 @@ function FlatRow(props: FlatRowProps): ReactElement {
   // A fault row says it with its tint; its words stay quiet.
   const stuck = item.sign?.tone === 'warn' && item.tone === undefined
   const nameId = useId()
-  // A clamped name takes two lines, which only 72 px hold above the detail.
   const nameClass =
-    item.labelLines === 'all'
-      ? 'block wrap-break-word'
-      : size === 72 && item.labelLines !== undefined
-        ? 'line-clamp-2 wrap-break-word'
-        : 'block truncate'
+    item.labelLines === undefined
+      ? 'block truncate'
+      : cn(item.labelLines === 'all' && 'block', detailClass(item.labelLines), 'wrap-break-word')
+  const wraps = item.detailLines !== undefined
   const name = (
     <span
       id={nameId}
@@ -509,14 +509,21 @@ function FlatRow(props: FlatRowProps): ReactElement {
               'flex min-w-0 gap-1 text-xs',
               stuck ? 'text-warn' : 'text-faint',
               size === 32 && 'flex-[1_1_0] @max-lg:flex-none',
+              // A wrapped detail would take the whole line from the facts, so they go under it.
+              wraps && '@max-lg:flex-col @max-lg:gap-0',
             )}
           >
-            <span className="truncate">{item.detail}</span>
+            <span
+              className={cn('min-w-0', detailClass(item.detailLines), wraps && 'wrap-break-word')}
+              {...(wraps && { title: item.detail })}
+            >
+              {item.detail}
+            </span>
             {facts !== '' && (
               // Stacked, the detail keeps the line and the facts give way: the shrink factor is so
               // large that a detail loses no pixel while the facts still have one.
               <span className="hidden min-w-0 shrink-[999999] truncate text-faint @max-lg:inline">
-                {item.detail === undefined ? facts : `· ${facts}`}
+                {item.detail === undefined || wraps ? facts : `· ${facts}`}
               </span>
             )}
           </span>

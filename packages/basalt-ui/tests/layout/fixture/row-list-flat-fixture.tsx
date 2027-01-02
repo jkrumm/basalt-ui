@@ -106,6 +106,19 @@ createRoot(container).render(
     <div data-testid="acts" style={{ maxWidth: 640 }}>
       <RowList size={72} label="Yours" items={ACTS} />
     </div>
+    {/* `detailLines` on a link row, at every size and in a narrow box with facts to stack. */}
+    {[360, 900].map((width) => (
+      <div key={width} data-testid={`wraps-${width}`} style={{ width }}>
+        {([32, 48, 72] as const).map((size) => (
+          <RowList
+            key={size}
+            size={size}
+            label={`Wraps ${size}`}
+            items={[{ label: 'A', detail: SENTENCE, detailLines: 2, href: '#x', place: 'Argo' }]}
+          />
+        ))}
+      </div>
+    ))}
     <div data-testid="whole">
       <RowList size={72} label="Whole" items={[{ key: 'a', label: SENTENCE, labelLines: 'all' }]} />
       <RowList
