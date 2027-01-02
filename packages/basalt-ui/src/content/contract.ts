@@ -40,4 +40,4 @@ export type TrustedMarkdownProps = MarkdownBase & {
 
 export type MarkdownProps = UntrustedMarkdownProps | TrustedMarkdownProps
 
-export type CodeBlockProps = { lang?: string; code: string; settled?: boolean }
+export type CodeBlockProps = { lang?: string; code: string; settled?: boolean; wrap?: boolean }

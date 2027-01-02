@@ -16,7 +16,9 @@ language, a streaming tail, a shiki that fails to load). The highlight is part o
 server render that waits for boundaries (a streaming render, Astro) ships the colored markup and
 the client hydrates it as it is; `renderToString` cannot wait, so it ships the plain block and the
 browser colors it. A block over 50 000 characters stays plain (the cost of coloring it is paid
-on the server's thread). The copy button is hidden while the block is still streaming. The dark palette follows `[data-theme='dark']`.
+on the server's thread). The copy button is hidden while the block is still streaming. `wrap` breaks a long
+line at the box's edge instead of scrolling it sideways; the room for the copy button stays either way. The dark
+palette follows `[data-theme='dark']`.
 A Vite app that shows a few languages ships only those grammars with `basalt({ codeLanguages })`.
 The highlighter is wasm, loaded with the first block; a CSP without `wasm-unsafe-eval` gets the
 slower JavaScript engine.
@@ -24,10 +26,11 @@ slower JavaScript engine.
 ## Signature
 
 ```ts
-CodeBlock({ lang, code, settled }: CodeBlockProps): ReactElement
+CodeBlock({ lang, code, settled, wrap, }: CodeBlockProps): ReactElement
   lang?: string
   code: string
   settled?: boolean
+  wrap?: boolean
 ```
 
 `CodeBlockProps` import from `basalt-ui/content`: `import type { CodeBlockProps } from 'basalt-ui/content'`.
@@ -37,4 +40,5 @@ CodeBlock({ lang, code, settled }: CodeBlockProps): ReactElement
 ```tsx
 <CodeBlock lang="ts" code={source} />
 <CodeBlock lang="bash" code={partial} settled={false} />
+<CodeBlock lang="text" code={log} wrap />
 ```

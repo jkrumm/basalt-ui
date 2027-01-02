@@ -7,7 +7,7 @@
  *
  * Probes, each carrying a `data-testid`: `content-region` (the layout), `content-long-code` (a
  * CodeBlock with a line far wider than any viewport), `content-tokens` (CodeBlocks over comments and
- * the other token kinds, for the contrast measurement).
+ * the other token kinds, for the contrast measurement), `content-wrapped-code` (the same long line with `wrap`).
  */
 import { createRoot } from 'react-dom/client'
 import { Markdown } from '../../../src/content/markdown'
@@ -59,6 +59,9 @@ function Fixture() {
         <Markdown contentTrust="untrusted">{REPLY}</Markdown>
         <div data-testid="content-long-code">
           <CodeBlock lang="ts" code={LONG_LINE} />
+        </div>
+        <div data-testid="content-wrapped-code">
+          <CodeBlock lang="ts" code={LONG_LINE} wrap />
         </div>
         <div data-testid="content-tokens">
           {SAMPLES.map(([lang, code]) => (
