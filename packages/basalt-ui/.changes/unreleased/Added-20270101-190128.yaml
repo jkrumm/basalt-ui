@@ -1,5 +1,0 @@
-kind: Added
-body: '`StaticTable` takes `sort={{ column, direction }}` and sets `aria-sort` on that column head, so a caller that orders the rows can say how; without it the markup is unchanged.'
-time: 2027-01-01T19:01:28.657948+01:00
-custom:
-    Issues: "14389"

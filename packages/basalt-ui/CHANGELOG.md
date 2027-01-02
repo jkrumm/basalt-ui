@@ -2,6 +2,18 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.96.0](https://github.com/jkrumm/basalt-ui/compare/v3.95.0...v3.96.0) (2027-01-02)
+A list row's leading sign can now be a button, such as a check that closes a chat without opening the row. `StaticTable` can tell screen readers which column the rows are sorted by, while your code still orders them.
+
+
+### Added
+
+* A rail list row and a flat `RowList` row can make their leading sign a button with `signAct` (icon, label, onPress): a check that closes a chat, by mouse, keyboard and a 44 px touch target, without opening the row. <!-- upstream: 14370 -->
+* `StaticTable` takes `sort={{ column, direction }}` and sets `aria-sort` on that column head, so a caller that orders the rows can say how; without it the markup is unchanged. <!-- upstream: 14389 -->
+
+### Fixed
+
+* A card or bare `RowList` with `separator="hairline"` draws its dividers straight from end to end, no longer curved at each row's ends. <!-- upstream: 14391 -->
 ## [3.95.0](https://github.com/jkrumm/basalt-ui/compare/v3.94.0...v3.95.0) (2027-01-01)
 `PhotoStage`'s `control.toggle()` and `control.actual()` now zoom to your `focus` point, a one-thumb `Slider` can fill from an `origin`, and `RowList` can render `bare` rows. Update flat `RowList` tests to await the rows, which now show a loading state first. A second `Escape` during zoom-to-fit now reaches your app.
 

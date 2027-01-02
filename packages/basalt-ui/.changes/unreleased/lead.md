@@ -1,1 +1,0 @@
-A list row's leading sign can now be a button, such as a check that closes a chat without opening the row. `StaticTable` can tell screen readers which column the rows are sorted by, while your code still orders them.
