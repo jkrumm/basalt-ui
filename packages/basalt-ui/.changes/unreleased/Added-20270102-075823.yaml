@@ -1,5 +1,0 @@
-kind: Added
-body: '`CodeBlock` takes `wrap`: a long line breaks at the box''s edge instead of scrolling sideways, and the copy button covers no text.'
-time: 2027-01-02T07:58:23.998583+01:00
-custom:
-    Issues: "14519"

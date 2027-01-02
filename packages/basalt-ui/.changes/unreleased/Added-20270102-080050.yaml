@@ -1,5 +1,0 @@
-kind: Added
-body: '`CardBand` takes `titleHref`, so its title can be a link while the actions and menu stay separate targets.'
-time: 2027-01-02T08:00:50.91008+01:00
-custom:
-    Issues: "14520"

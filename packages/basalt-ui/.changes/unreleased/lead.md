@@ -1,1 +1,0 @@
-Cards and code blocks now fit tight spaces better. Long code lines can wrap, a stat figure's status can show as its dot alone, one- or two-row lists are only as tall as their rows, and card titles can be links.
