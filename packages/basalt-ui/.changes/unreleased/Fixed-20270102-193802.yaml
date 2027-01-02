@@ -1,0 +1,5 @@
+kind: Fixed
+body: Releasing a long press held past the opening of its context menu no longer taps the item or link under the finger.
+time: 2027-01-02T19:38:02.20481+01:00
+custom:
+    Issues: "14815"
