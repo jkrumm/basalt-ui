@@ -522,3 +522,13 @@ describe('RowList badge', () => {
     expect(container.querySelector('[data-slot="card-band"] [data-slot="badge"]')).toBeNull()
   })
 })
+
+describe('RowList fresh rows', () => {
+  test('draws a fresh label semibold and no other', () => {
+    const { getByText } = render(
+      <RowList title="Chats" items={[{ label: 'Unread', fresh: true }, { label: 'Read' }]} />,
+    )
+    expect(getByText('Unread').className).toContain('font-semibold')
+    expect(getByText('Read').className).not.toContain('font-semibold')
+  })
+})

@@ -26,6 +26,8 @@ export type { MenuGroup, MenuGroupItem, MenuGroups } from './menu-template'
 export type { CommandMap, CommandSet } from './commands/define-commands'
 export { useWindowChrome } from './chrome'
 export { useRailView } from './parts/grid'
+export { StateSign } from './parts/state-sign'
+export type { StateSignProps } from './parts/state-sign'
 export type {
   Account,
   AccountRow,

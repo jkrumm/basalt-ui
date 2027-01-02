@@ -58,6 +58,7 @@ const AREAS = [
  * searchable submenu.
  * `base.popup.list` the landmark of a `Select` and of a `Combobox` or `Autocomplete` popup, and the
  * dialog name of a searchable `Select` and a `ModelPicker`.
+ * `shell.signNew` and `shell.signWork` the words of a head's or folded list's lamp and of a `StateSign`.
  * `lists.collapseBody` the "Less" of an `EventList` body and of a `QuestionCard` reason.
  * `toast.undo` the toast's button and the `edit.undo` command of `undoCommands`.
  */
@@ -82,6 +83,8 @@ const SHARED = [
   'select.empty',
   'base.popup.list',
   'lists.collapseBody',
+  'shell.signNew',
+  'shell.signWork',
 ]
 
 /**

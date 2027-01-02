@@ -448,7 +448,15 @@ function FlatRow(props: FlatRowProps): ReactElement {
         ? 'line-clamp-2 wrap-break-word'
         : 'block truncate'
   const name = (
-    <span id={nameId} className={cn(nameClass, 'text-sm', mono && 'font-mono tabular-nums')}>
+    <span
+      id={nameId}
+      className={cn(
+        nameClass,
+        'text-sm',
+        mono && 'font-mono tabular-nums',
+        item.fresh === true && 'font-semibold',
+      )}
+    >
       {item.label}
     </span>
   )

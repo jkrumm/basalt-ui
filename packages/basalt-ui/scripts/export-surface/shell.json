@@ -2,6 +2,7 @@
   "AppShell",
   "CommandPalette",
   "Marked",
+  "StateSign",
   "defineCommands",
   "runMenuCommand",
   "toMenuTemplate",

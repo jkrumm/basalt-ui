@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "StateSign: an app draws the rail row states in its own lists with the sidebar signs instead of a copy.",
+  "repo": "software-factory"
+}

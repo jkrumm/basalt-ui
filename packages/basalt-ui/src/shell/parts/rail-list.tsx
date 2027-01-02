@@ -34,6 +34,7 @@ import { elementTarget } from '../../core/standard-actions'
 import type { DragData, DragLike } from '../../core/ports'
 import { useLocale } from '../../core/use-locale'
 import { useStandardActions } from '../../core/use-standard-actions'
+import { STATE_SIGNS, StateSign } from './state-sign'
 import type {
   RailBlock,
   RailListAct,
@@ -74,63 +75,10 @@ export function signWord(sign: FoldedSign, text: Translate<typeof shell>): strin
   return text(SIGN_WORD[sign])
 }
 
-/** A row's seven signs: a shape, an ink and a name each, so neither shape nor color stands alone. */
-const STATE_SIGNS = {
-  asks: {
-    word: 'shell.signAsks',
-    mark: <path className="fill-warn" d="M1.5 2h11v8H7l-3 2.5V10H1.5z" />,
-  },
-  stuck: { word: 'shell.signStuck', mark: <path className="fill-bad" d="M7 1.5 13 12H1z" /> },
-  work: {
-    word: 'shell.signWork',
-    mark: (
-      <circle
-        className="stroke-good"
-        cx="7"
-        cy="7"
-        r="5"
-        fill="none"
-        strokeWidth="2"
-        strokeDasharray="23 9"
-      />
-    ),
-  },
-  waits: {
-    word: 'shell.signWaits',
-    mark: <path className="fill-foreground" d="M3 2.5h2.75v9H3zM8.25 2.5H11v9H8.25z" />,
-  },
-  new: { word: 'shell.signNew', mark: <circle className="fill-brand" cx="7" cy="7" r="4" /> },
-  quiet: { word: 'shell.signQuiet', mark: <path className="fill-faint" d="M3 6h8v2H3z" /> },
-  ended: {
-    word: 'shell.signEnded',
-    mark: (
-      <path
-        className="stroke-muted-foreground"
-        d="M2.5 7.5 5.5 10.5 11.5 3.5"
-        fill="none"
-        strokeWidth="1.75"
-      />
-    ),
-  },
-} as const satisfies Record<RailListRowState, { word: string; mark: ReactElement }>
-
 /** A state's sign, or the room it would take in a list that has signs. */
-function StateSign({ state }: { state: RailListRowState | undefined }): ReactElement {
-  const t = useMessages(shell)
+function SignRoom({ state }: { state: RailListRowState | undefined }): ReactElement {
   if (state === undefined) return <span aria-hidden="true" className="size-3.5 shrink-0" />
-  const { word, mark } = STATE_SIGNS[state]
-  return (
-    <svg
-      viewBox="0 0 14 14"
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the inline SVG is the image
-      role="img"
-      aria-label={t(word)}
-      data-state-sign={state}
-      className="size-3.5 shrink-0 self-center"
-    >
-      {mark}
-    </svg>
-  )
+  return <StateSign state={state} />
 }
 
 /** The sign's column of a list with a sign button: wide enough on touch that 44 px miss the title. */
@@ -623,10 +571,10 @@ function Row({
               </span>
             ) : acted ? (
               <span className={ACT_SLOT}>
-                <StateSign state={row.state} />
+                <SignRoom state={row.state} />
               </span>
             ) : (
-              signed && <StateSign state={row.state} />
+              signed && <SignRoom state={row.state} />
             )}
             {Glyph !== undefined && (
               <Glyph className="size-3.5 shrink-0 self-center text-muted-foreground" aria-hidden />
