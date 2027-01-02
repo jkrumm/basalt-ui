@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "1fb31255576f",
+      "watch": "d0f31c58baf7",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "c3985e341e26",
+      "watch": "88f6a5a6c3bc",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "3311ba035845",
+      "watch": "4c34f5ee6591",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "3311ba035845",
+      "watch": "4c34f5ee6591",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -471,7 +471,7 @@
           "file": "board-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37697
+          "bytes": 37578
         },
         {
           "viewport": "phone",
@@ -480,13 +480,13 @@
           "file": "board-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35038
+          "bytes": 34942
         }
       ]
     },
     {
       "id": "charts",
-      "watch": "4806a0242941",
+      "watch": "fb83f9556ed9",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "2219d4048dfc",
+      "watch": "ad76db159151",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "d910bbdde5f8",
+      "watch": "22be44688d46",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -729,7 +729,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "a4bc64767",
+      "source": "6e0b6c722",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "e1bedad0e3",
+      "source": "e413f60040",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1134,7 +1134,7 @@
     },
     {
       "id": "startpage",
-      "source": "7d6b777",
+      "source": "6a99b6e",
       "route": "/demo.html",
       "alt": "The Basalt Startpage demo with links, weather, markets and feeds of invented data",
       "accent": "blue",
@@ -1146,7 +1146,7 @@
           "file": "startpage-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 167773
+          "bytes": 168160
         },
         {
           "viewport": "desktop",
@@ -1155,7 +1155,7 @@
           "file": "startpage-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 186672
+          "bytes": 187166
         },
         {
           "viewport": "desktop",
@@ -1164,7 +1164,7 @@
           "file": "startpage-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 148842
+          "bytes": 149269
         },
         {
           "viewport": "desktop",
@@ -1173,7 +1173,7 @@
           "file": "startpage-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 188696
+          "bytes": 189240
         },
         {
           "viewport": "phone",
@@ -1182,7 +1182,7 @@
           "file": "startpage-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 59630
+          "bytes": 60305
         },
         {
           "viewport": "phone",
@@ -1191,7 +1191,7 @@
           "file": "startpage-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 48036
+          "bytes": 48466
         },
         {
           "viewport": "phone",
@@ -1200,7 +1200,7 @@
           "file": "startpage-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 58861
+          "bytes": 59557
         },
         {
           "viewport": "phone",
@@ -1209,7 +1209,7 @@
           "file": "startpage-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 47944
+          "bytes": 48372
         }
       ]
     }
