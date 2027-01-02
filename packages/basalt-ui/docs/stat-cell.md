@@ -26,7 +26,8 @@ not declare is left empty, and one nobody declares collapses. A cell with a `sub
 (only a status past two lines beside its figure, or dropped under it, makes the ready cell taller) and its loading skeleton draws the
 declared shape; `chart` is called only in `ready` and `stale`,
 in a 28 px box. In a `tiles` group the title, subtitle and foot line wrap instead of being cut, and
-the group's shared tracks grow with the longest.
+the group's shared tracks grow with the longest. A tile's labels wrap between words first: a word is
+hyphenated only when it does not fit on a line by itself.
 Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
 in new tab and Copy link as well.
 

@@ -26,7 +26,7 @@ import { Meter } from '../ui/meter'
 import { Sparkline } from '../core/spark/sparkline'
 import type { CardTarget, StatCellProps as ContractProps, StatRow } from './contract'
 import { formatValue } from '../core/frame-figure'
-import { StatusMark, useStaleText } from './stat-card-parts'
+import { StatusMark, useStaleText, wholeWords } from './stat-card-parts'
 import {
   MAX_ROWS,
   StatGroupCollapsedContext,
@@ -60,7 +60,7 @@ const T_FIGURE = 'row-start-2 flex h-8 pt-1 min-w-0 items-center gap-2 @regular:
 // the track's own height and a longer one grows it; under 6rem of room it drops below the figure and the track grows. A word wider than the
 // room breaks inside, so none leaves the cell. The figure keeps the first line's height, so it stays level with its neighbours'.
 const T_FIGURE_STATUS =
-  'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:max-w-max [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]]:grow [&>[data-slot=stat-status]]:basis-24 [&>[data-slot=stat-status]]:leading-3.5 [&>[data-slot=stat-status]]:wrap-anywhere [&>[data-slot=stat-status]>span]:shrink-0'
+  'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:max-w-max [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]]:grow [&>[data-slot=stat-status]]:basis-24 [&>[data-slot=stat-status]]:leading-3.5 [&>[data-slot=stat-status]]:wrap-anywhere [&>[data-slot=stat-status]>span[aria-hidden]]:shrink-0'
 const T_FIGURE_WRAP = 'row-start-2 flex min-h-8 pt-1 min-w-0 items-center gap-2 @regular:min-h-9'
 // The pill and its base label share a line while they fit; a base label too wide for the cell moves whole under the pill and the track grows with it.
 const T_BASE = 'row-start-3 flex min-h-6 min-w-0 flex-wrap items-center gap-x-1.5'
@@ -158,7 +158,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * (only a status past two lines beside its figure, or dropped under it, makes the ready cell taller) and its loading skeleton draws the
  * declared shape; `chart` is called only in `ready` and `stale`,
  * in a 28 px box. In a `tiles` group the title, subtitle and foot line wrap instead of being cut, and
- * the group's shared tracks grow with the longest.
+ * the group's shared tracks grow with the longest. A tile's labels wrap between words first: a word is
+ * hyphenated only when it does not fit on a line by itself.
  * Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
  * in new tab and Copy link as well.
  *
@@ -224,6 +225,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const wraps = variant === 'tiles'
   // `hyphens-auto` follows the page's `lang`; a word with no break point still breaks inside the tile.
   const line = wraps ? 'min-w-0 wrap-break-word hyphens-auto' : 'truncate'
+  const label = (text: string): ReactNode => (wraps ? wholeWords(text) : text)
   const resolved = resolveFrame({ phase, empty }, 'StatCell')
   const printed = phase !== undefined || resolved.tag !== 'ready'
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
@@ -258,10 +260,10 @@ export function StatCell(props: StatCellProps): ReactElement {
   )
   const heading = (
     <>
-      <p className={cn(line, 'text-xs font-medium text-muted-foreground')}>{title}</p>
+      <p className={cn(line, 'text-xs font-medium text-muted-foreground')}>{label(title)}</p>
       {subtitle !== undefined && (
         <p className={cn(line, 'text-xs text-muted-foreground', !wraps && 'shrink-[2]')}>
-          {subtitle}
+          {label(subtitle)}
         </p>
       )}
     </>
@@ -306,6 +308,7 @@ export function StatCell(props: StatCellProps): ReactElement {
         unit={unit}
         series={series}
         status={status}
+        words={wraps}
         hidden={hidden}
         solo={!spans}
         label={title}
@@ -325,7 +328,9 @@ export function StatCell(props: StatCellProps): ReactElement {
             <>
               <DeltaBadge value={delta.value} polarity={delta.polarity} />
               {delta.label !== undefined && (
-                <p className="min-w-0 text-xs text-muted-foreground">{delta.label}</p>
+                <p className={cn(wraps ? line : 'min-w-0', 'text-xs text-muted-foreground')}>
+                  {label(delta.label)}
+                </p>
               )}
             </>
           )}
@@ -393,7 +398,7 @@ export function StatCell(props: StatCellProps): ReactElement {
                 subMono === true && 'font-mono tabular-nums',
               )}
             >
-              {sub}
+              {label(sub)}
             </p>
           )}
         </div>
@@ -464,6 +469,8 @@ type FigureProps = {
   unit: string | undefined
   series: StatCellProps['series']
   status: StatCellProps['status']
+  /** A tile: the verdict's label wraps between words first. */
+  words: boolean
   hidden: true | undefined
   /** No other track is declared, so a cause or an error is read in the figure's own track. */
   solo: boolean
@@ -482,6 +489,7 @@ function Figure({
   unit,
   series,
   status,
+  words,
   hidden,
   solo,
   label,
@@ -550,7 +558,7 @@ function Figure({
           <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
         )}
       </span>
-      {verdict !== undefined && <StatusMark status={verdict} />}
+      {verdict !== undefined && <StatusMark status={verdict} words={words} />}
     </div>
   )
 }
