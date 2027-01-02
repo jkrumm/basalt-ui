@@ -164,15 +164,49 @@ hygiene:
       }
     # 27.04 is a development series until April 2027; 24.04 is the step image's CI-matching base
     - {
+        ecosystem: docker,
         name: ubuntu,
         version: '27.04',
         reason: 'not released before April 2027; the step image stays on 24.04',
       }
     # ci.yml's 22.18.0 step tests the engines floor of packages/basalt-ui, so it moves only with `engines`
     - {
+        ecosystem: runtime,
         name: node,
-        version: '22.24',
+        version: '22',
         reason: 'the 22.18.0 CI step is the engines.node floor (>=22.18), not a runtime to refresh',
+      }
+    # the semantic-release 26 family needs Node >=26.13; release.yml runs it on the repo's Node 24 pin
+    - {
+        name: 'semantic-release',
+        version: '26',
+        reason: 'needs Node >=26.13, the release workflow runs on the Node 24 pin',
+      }
+    - {
+        name: '@semantic-release/commit-analyzer',
+        version: '14',
+        reason: 'needs Node >=26.13, the release workflow runs on the Node 24 pin',
+      }
+    - {
+        name: '@semantic-release/exec',
+        version: '8',
+        reason: 'needs Node >=26.13, the release workflow runs on the Node 24 pin',
+      }
+    - {
+        name: '@semantic-release/git',
+        version: '12',
+        reason: 'needs Node >=26.13, the release workflow runs on the Node 24 pin',
+      }
+    - {
+        name: '@semantic-release/github',
+        version: '13',
+        reason: 'needs Node >=26.13, the release workflow runs on the Node 24 pin',
+      }
+    # babel-plugin-react-compiler 1.0.0 fails on Babel 8 (react/react#36868): a destructured default bails out
+    - {
+        name: '@babel/core',
+        version: '8',
+        reason: 'babel-plugin-react-compiler 1.0.0 fails on it (react/react#36868)',
       }
 
 # The about record: the one home for the line and the facts the site, the README and the GitHub About share.
