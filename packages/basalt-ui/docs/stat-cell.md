@@ -48,7 +48,7 @@ StatCell(props: StatCellProps): ReactElement
   unit?: string
   series?: GroupRef  // The series the figure reads, a `groupTokens` ref: the figure alone takes its hue, at text contrast
   delta?: Delta
-  status?: Verdict
+  status?: (Verdict & { labelHidden?: boolean | undefined; })  // The figure's verdict, a dot and its word beside it
   sub?: string
   subMono?: boolean  // The sub line is a time or an id: drawn in the mono face with tabular numerals
   srText?: string

@@ -27,7 +27,7 @@ export function StatusMark({
   status,
   className,
 }: {
-  status: Verdict
+  status: Verdict & { labelHidden?: boolean | undefined }
   className?: string
 }): ReactElement {
   return (
@@ -40,7 +40,7 @@ export function StatusMark({
       )}
     >
       <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOT[status.tone])} />
-      {status.label}
+      {status.labelHidden === true ? <span className="sr-only">{status.label}</span> : status.label}
     </span>
   )
 }

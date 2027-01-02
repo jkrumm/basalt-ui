@@ -86,6 +86,25 @@ describe("RowList body 'fit'", () => {
   })
 })
 
+describe("a 'fit' list of one or two rows", () => {
+  const rows = (count: number) => Array.from({ length: count }, (_, i) => ({ label: `row ${i}` }))
+  const phaseClass = (count: number, bodyRows: 'fit' | 5): string =>
+    draw({ items: rows(count), bodyRows }).container.querySelector('[data-slot="card-phase"]')
+      ?.className ?? ''
+
+  test('drops the 96 px floor of the stacked arms', () => {
+    expect(phaseClass(1, 'fit')).not.toContain('min-h-24')
+    cleanup()
+    expect(phaseClass(2, 'fit')).not.toContain('min-h-24')
+  })
+
+  test('keeps it for an empty list and for a counted body', () => {
+    expect(phaseClass(0, 'fit')).toContain('min-h-24')
+    cleanup()
+    expect(phaseClass(1, 5)).toContain('min-h-24')
+  })
+})
+
 describe('RowList', () => {
   test('a value with a valueTooltip names it to a screen reader and marks the shot trigger', () => {
     const full = '10 December 2026 at 03:23'

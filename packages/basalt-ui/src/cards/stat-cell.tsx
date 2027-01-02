@@ -527,11 +527,13 @@ function Figure({
   }
   const dash = figure === null || resolved.tag === 'empty'
   const verdict = resolved.tag === 'empty' ? undefined : status
+  // A dot alone needs no room of its own: the figure's track stays as it is.
+  const worded = verdict !== undefined && verdict.labelHidden !== true
   return (
     <div
       data-slot="stat-figure"
       aria-hidden={hidden}
-      className={verdict === undefined ? T_FIGURE : T_FIGURE_STATUS}
+      className={worded ? T_FIGURE_STATUS : T_FIGURE}
     >
       <span
         data-basalt-figure=""
@@ -539,7 +541,7 @@ function Figure({
           'truncate text-lg font-semibold tabular-nums @regular:text-display',
           dash && 'text-muted-foreground',
           // At the top of its line, so a status of three lines never pushes the figure down.
-          verdict !== undefined && 'self-start leading-7 @regular:leading-8',
+          worded && 'self-start leading-7 @regular:leading-8',
         )}
         style={series !== undefined && !dash ? { color: seriesInk(series) } : undefined}
       >

@@ -1,6 +1,9 @@
 import { Children, isValidElement, useContext } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
+import type { Format } from '../core/format'
+import { formatValue } from '../core/frame-figure'
 import { resolveFrame } from '../core/phase'
 import type { Empty, ErrorKind } from '../core/phase'
 import { Card, cardVariants } from '../ui/card'
@@ -90,6 +93,8 @@ const CARDS = cn(
  * it. Every cell of a `strip`, `cards` or `flush` group carries a baseline: a delta naming its base, a
  * verdict, a meter or a trend; a group of three or more bare numbers warns in development. `tiles` takes figures
  * with no base, each on its own tinted tile; a tile wraps its title, subtitle and foot line instead of cutting them.
+ * Three `tiles` with no meter, chart or rows stand in one row where the widest figure fits a third of
+ * the group, else one under the other.
  *
  * `flush` is the summary strip of a list page: it sits under the `PageBar` of a fill page, with no
  * card, and every cell carries the line that gives its figure a base. A bare number does not
@@ -381,16 +386,69 @@ const TILES = cn(
   TWO_TRACKS,
 )
 
+/**
+ * Three tiles stand in one row while the widest figure fits a third of the group, else one under the
+ * other: never one full-width tile over two narrow ones. The clamp is the switch: a third of the
+ * width from `--basalt-tiles-row` up, the whole width below it. From `@regular` a figure is set at
+ * the display size, 5/3 of the narrow one, and the threshold grows with it; the 7.5 rem of padding
+ * and gaps does not, which leaves `row * 5/3 - 5rem`.
+ */
+const THREE_TILES = cn(
+  'relative -mb-3 grid gap-x-3 grid-cols-[repeat(auto-fit,minmax(clamp(calc((100%_-_1.5rem)/3_-_1px),calc((var(--basalt-tiles-row)_-_100%)*999),100%),1fr))]',
+  '@regular:grid-cols-[repeat(auto-fit,minmax(clamp(calc((100%_-_1.5rem)/3_-_1px),calc((var(--basalt-tiles-row)*5/3_-_5rem_-_100%)*999),100%),1fr))]',
+)
+
+/** A generous estimate of a figure's width in rem at the narrow figure size: marks are narrow. */
+const figureRem = (figure: string): number =>
+  [...figure].reduce((sum, char) => sum + (/[.,:' ]/.test(char) ? 0.3 : 0.7), 0)
+
+/**
+ * The narrowest group, in rem, that holds three tiles in one row; `null` for any other count and for
+ * a cell with a meter, chart or rows, which need a wider track than a third of a phone.
+ */
+function threeTilesRem(children: StatGroupProps['children'], numbers: Format): number | null {
+  const cells = Children.toArray(children)
+  if (cells.length !== 3) return null
+  let widest = 0
+  for (const cell of cells) {
+    // A wrapper that hands its cell no title hides the figure too, so the row cannot be measured.
+    // Read off the props: naming `StatCell` here would put the whole cell into this module's bytes.
+    if (!isValidElement<StatCellProps>(cell) || cell.props.title === undefined) return null
+    const { value, unit, status, meter, chart, rows } = cell.props
+    if (meter !== undefined || chart !== undefined || (rows?.length ?? 0) > 0) return null
+    const { tag } = resolveFrame(cell.props, 'StatCell')
+    // A cause, an error or "offline" is a sentence, not a figure.
+    if (tag === 'empty' || tag === 'error' || tag === 'offline') {
+      widest = Math.max(widest, 7)
+      continue
+    }
+    const unitRem = unit === undefined ? 0 : 0.25 + unit.length * 0.5
+    const dotRem = status?.labelHidden === true ? 0.875 : 0
+    widest = Math.max(
+      widest,
+      figureRem(formatValue(value ?? null, numbers) ?? '') + unitRem + dotRem,
+    )
+  }
+  // Each tile pads 1 rem on both sides; two gaps of 0.75 rem.
+  return Math.ceil((3 * (widest + 2) + 1.5) * 100) / 100
+}
+
 function TilesGroup({ label, message, children }: BodyProps): ReactElement {
+  const three = threeTilesRem(children, useFormat())
   return (
     <div
       data-slot="stat-group"
       data-variant="tiles"
       className="@container min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
     >
-      {/* The explicit role is deliberate: it names the group. */}
-      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
-      <div role="group" aria-label={label} className={TILES}>
+      <div
+        // The explicit role is deliberate: it names the group.
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+        role="group"
+        aria-label={label}
+        className={three === null ? TILES : THREE_TILES}
+        {...(three !== null && { style: { '--basalt-tiles-row': `${three}rem` } as CSSProperties })}
+      >
         {children}
         {message}
       </div>

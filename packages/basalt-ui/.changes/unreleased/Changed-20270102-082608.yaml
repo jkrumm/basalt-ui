@@ -1,0 +1,5 @@
+kind: Changed
+body: Three StatGroup tiles with no meter, chart or rows now stand in one even row where the widest figure fits a third of the group, and one under the other where it does not, instead of one full-width tile over two.
+time: 2027-01-02T08:26:08.776194221Z
+custom:
+    Issues: "14555"
