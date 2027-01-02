@@ -40,6 +40,24 @@ describe('card module', () => {
     expect(title.className).toContain('[overflow-wrap:anywhere]')
   })
 
+  test('titleHref makes the band title the one link, named by the title', () => {
+    const { getByRole } = render(
+      <CardBand title="Fix the login redirect" titleHref="https://example.com/4" />,
+    )
+    const link = getByRole('link', { name: 'Fix the login redirect' })
+    expect(link.getAttribute('href')).toBe('https://example.com/4')
+    expect(link.parentElement?.tagName).toBe('H3')
+    expect(link.className).toContain('truncate')
+    expect(link.className).toContain('focus-ring')
+    expect(link.className).toContain('pointer-coarse:py-3')
+  })
+
+  test('without titleHref the title is heading text, not a link', () => {
+    const { getByText, queryByRole } = render(<CardBand title="Shipped" />)
+    expect(getByText('Shipped').tagName).toBe('H3')
+    expect(queryByRole('link')).toBeNull()
+  })
+
   test('server render keeps the slot', () => {
     const html = renderToString(
       <Card>

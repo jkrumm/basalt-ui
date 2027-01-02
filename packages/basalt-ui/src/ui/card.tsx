@@ -208,6 +208,8 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
   contextMenu?: boolean | undefined
   /** The title wraps onto further lines instead of ending in an ellipsis: set it where the title is a sentence. */
   wrap?: boolean | undefined
+  /** The title is a link to this target, and the words stay the title. Actions and the menu stay separate targets. */
+  titleHref?: LinkHref | undefined
 }
 
 /**
@@ -223,6 +225,9 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
  *
  * @example
  * <CardBand wrap title="This page is out of date: reload to see the latest room" />
+ *
+ * @example
+ * <CardBand title="Fix the login redirect" titleHref="https://example.com/issues/4" />
  */
 export function CardBand(props: CardBandProps): ReactElement {
   return <CardHeadBand slot="card" {...props} />

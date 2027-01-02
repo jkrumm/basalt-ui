@@ -78,6 +78,7 @@ CardBand(props: CardBandProps): ReactElement
   menu?: CardMenuEntries  // The card's menu: two or more actions
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
   wrap?: boolean  // The title wraps onto further lines instead of ending in an ellipsis: set it where the title is a sentence
+  titleHref?: LinkHref  // The title is a link to this target, and the words stay the title
 ```
 
 ### `CardLink`
