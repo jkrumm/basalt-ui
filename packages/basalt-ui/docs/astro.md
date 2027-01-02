@@ -465,9 +465,12 @@ date is the content's own (the first of `lastUpdated`, `updated`, `modified`, `d
 `Built`. An `.mdx` file loses its `import` and `export` lines.
 A `{…}` expression in its prose reads as the built page shows it, found by the surrounding words. The build fails
 when the page shows no single value there. A JSX tag leaves only the words of its `title`, `label`, `description`,
-`alt`, `caption` and `cite`, around its children, and an `<a href="…">` with a quoted address stays a Markdown link; other attributes and what a
-component renders by itself are left out. Such a word written as an expression the page shows no value for is left
-out with a warning in the build log. Code stays as written.
+`alt`, `caption` and `cite`, around its children, and an `<a href="…">` with a quoted address stays a Markdown link; other attributes are left out.
+Two things a part draws by itself are taken from the built page. A self-closing tag with `rows` (`StaticTable`,
+`DataTable`) becomes its table as a Markdown table, found by its `label` or `caption`, else its `head`, else its
+order; a self-closing part inside a sentence or heading (a badge) leaves the word the page shows there. Anything
+else a component renders is left out. A word or table the page shows no single value for is left out with a warning
+in the build log. Code stays as written.
 
 The build fails rather than overwrite a file the site has itself (`public/robots.txt`, `public/sitemap.xml`, an `llms.txt` endpoint),
 and on a `twins` folder that matches no page. Serve `.md` as `text/markdown; charset=utf-8`: nginx's
