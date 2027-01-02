@@ -1,0 +1,8 @@
+/*
+ * The `tile-words` fixture's Tailwind v4 entry, compiled like a Tailwind consumer.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './tile-words-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/cards';
+@source '../../../src/core';

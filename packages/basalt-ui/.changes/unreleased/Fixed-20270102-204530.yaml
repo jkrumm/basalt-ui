@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A `tiles` stat cell''s title, subtitle, foot line, delta label and verdict wrap between words first: a word is hyphenated only when it does not fit on a line of its own.'
+time: 2027-01-02T20:45:30.920995+01:00
+custom:
+    Issues: "14838"

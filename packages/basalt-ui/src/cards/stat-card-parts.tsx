@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { cards } from '../core/messages/cards'
 import { useMessages } from '../core/messages/use-messages'
@@ -22,13 +22,39 @@ const DOT: Record<Verdict['tone'], string> = {
   neutral: 'bg-muted-foreground',
 }
 
+/** Scripts that break between any two characters: a run of them never moves to the next line as one. */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u
+
+/**
+ * The text with each word in a box of its own, so a line breaks between words first: a word is
+ * hyphenated, or broken inside, only when it does not fit on a line by itself. `hyphens: auto`
+ * alone splits a word wherever that fills the line better. The spaces stay plain text.
+ */
+export function wholeWords(text: string): ReactNode {
+  const tokens = text.split(/([ \t\n\r]+)/)
+  if (tokens.length === 1) return text
+  return tokens.map((token, i) =>
+    i % 2 === 1 || token === '' || UNSPACED.test(token) ? (
+      token
+    ) : (
+      // oxlint-disable-next-line react/no-array-index-key -- the words of one string, never reordered
+      <span key={i} className="inline-block max-w-full">
+        {token}
+      </span>
+    ),
+  )
+}
+
 /** The verdict home: a dot and a word. The dot is never the only carrier. */
 export function StatusMark({
   status,
   className,
+  words = false,
 }: {
   status: Verdict & { labelHidden?: boolean | undefined }
   className?: string
+  /** The label wraps between words first, see {@link wholeWords}. */
+  words?: boolean
 }): ReactElement {
   return (
     <span
@@ -40,7 +66,13 @@ export function StatusMark({
       )}
     >
       <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOT[status.tone])} />
-      {status.labelHidden === true ? <span className="sr-only">{status.label}</span> : status.label}
+      {status.labelHidden === true ? (
+        <span className="sr-only">{status.label}</span>
+      ) : words ? (
+        <span className="min-w-0">{wholeWords(status.label)}</span>
+      ) : (
+        status.label
+      )}
     </span>
   )
 }
