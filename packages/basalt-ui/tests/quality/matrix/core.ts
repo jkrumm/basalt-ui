@@ -2,7 +2,7 @@
  * Which cells a run keeps (docs/validation.md § The two quality matrices).
  *
  * The whole matrix is every route at two quality cells, every page at two hover cells (each runs the hover guard and the steady guard) and every playground route at
- * 390 in each shipped language. It runs once a night on master. A pull request, a push to master and `make check` run the core: one cell for each thing the matrix guards (a
+ * 390 in each shipped language. It runs once a night on master. `make check` runs the core, a pull request's CI run only when it fits its 10 minutes: one cell for each thing the matrix guards (a
  * component family, a shell layout, a hover behaviour), at the view where that thing breaks. The list is hand-picked
  * from 30 days of red runs (2026-11-01 to 2026-11-30: 35 of 502 cells ever failed): a view that never failed and
  * checks what another cell checks is left to the night. A new family or hover behaviour earns a line here with what it
