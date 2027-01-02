@@ -158,6 +158,12 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
   const endShadow = (): void => {
     shadow = false
   }
+  // Counts from the release: while the finger is down, however long, its release must stay no tap.
+  const expireShadow = (): void => {
+    if (!shadow) return
+    clearTimeout(shadowTimer)
+    shadowTimer = setTimeout(endShadow, CLICK_SHADOW_MS)
+  }
 
   const cancel = (): void => {
     clearTimeout(timer)
@@ -216,7 +222,6 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
         // menu item's Open clicks the link inside the trigger and must reach it.
         globalThis.addEventListener?.('pointerdown', endShadow, { capture: true, once: true })
         clearTimeout(shadowTimer)
-        shadowTimer = setTimeout(() => (shadow = false), CLICK_SHADOW_MS + LONG_PRESS_MS)
         open(at, { ...hit, at })
       }, LONG_PRESS_MS)
     },
@@ -228,8 +233,12 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
     touchend(e) {
       cancel()
       if (shadow) e.preventDefault()
+      expireShadow()
     },
-    touchcancel: cancel,
+    touchcancel() {
+      cancel()
+      expireShadow()
+    },
     clickCapture(e) {
       // A click in the portalled menu bubbles through this tree: it is the menu's, not the press's.
       const { target, currentTarget: host } = e
