@@ -21,7 +21,7 @@ export { useChangeHover, type ChangeHover } from '../core/change-hover'
  * changeMarkVariants({ state: 'working' }) // class string for a hand-drawn mark
  */
 export const changeMarkVariants = cva(
-  'relative inline-block size-3 shrink-0 after:absolute after:top-1/2 after:left-1/2 after:h-[min(1.5rem,calc(100%+var(--basalt-hit-gap,100rem)))] after:w-[min(1.5rem,calc(100%+var(--basalt-hit-gap,100rem)))] after:-translate-1/2 pointer-coarse:after:h-[min(2.75rem,calc(100%+var(--basalt-hit-gap,100rem)))] pointer-coarse:after:w-[min(2.75rem,calc(100%+var(--basalt-hit-gap,100rem)))] rounded-[3px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand data-lit:outline-2 data-lit:outline-foreground',
+  'relative inline-block size-3 shrink-0 after:absolute after:top-1/2 after:left-1/2 after:h-[min(1.5rem,calc(100%+var(--basalt-hit-gap,100rem)))] after:w-[min(1.5rem,calc(100%+var(--basalt-hit-gap,100rem)))] after:-translate-1/2 pointer-coarse:after:h-[min(2.75rem,calc(100%+var(--basalt-hit-gap,100rem)))] pointer-coarse:after:w-[min(2.75rem,calc(100%+var(--basalt-hit-gap,100rem)))] rounded-chip outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand data-lit:outline-2 data-lit:outline-foreground',
   {
     variants: {
       state: {
