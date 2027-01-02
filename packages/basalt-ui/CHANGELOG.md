@@ -2,6 +2,26 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.98.0](https://github.com/jkrumm/basalt-ui/compare/v3.97.0...v3.98.0) (2027-01-02)
+You can draw a new list row's label semibold with `fresh` and use the rail's `StateSign` yourself. The rail's work ring turns from green to muted ink. Flat `RowList` rows now grow to fit `detailLines` and `labelLines`, a long press that opened a context menu no longer taps on release, and Markdown twins keep table rows and inline badges.
+
+
+### Added
+
+* `basalt-ui/shell` exports `StateSign`, which draws one rail row state's sign, and a `RowList` item takes `fresh` to draw its label semibold. <!-- upstream: 14717 -->
+
+### Changed
+
+* The work ring of a rail row is drawn in the muted ink, not green. <!-- upstream: 14717 -->
+
+### Fixed
+
+* The Markdown twin of an MDX page now holds the rows of its tables and the word an inline component draws, such as a badge. <!-- upstream: 14661 -->
+* `basalt-ui lint` no longer fails with ENOENT while `basalt-ui doctor` runs in the same tree: it skips the temporary file doctor seeds. <!-- upstream: 14668 -->
+* The `ChangeMark` square rounds on the 5 px chip radius step, not 3 px. <!-- upstream: 14762 -->
+* `basalt-ui shot detect` no longer reports a row link stretched over its row as under the 24 px hit floor. <!-- upstream: 14760 -->
+* A flat `RowList` row wraps its detail to `detailLines`, and its label to a counted `labelLines` at every size, growing past its height to hold the lines. <!-- upstream: 14761 -->
+* Releasing a long press held past the opening of its context menu no longer taps the item or link under the finger. <!-- upstream: 14815 -->
 ## [3.97.0](https://github.com/jkrumm/basalt-ui/compare/v3.96.1...v3.97.0) (2027-01-02)
 Cards and code blocks now fit tight spaces better. Long code lines can wrap, a stat figure's status can show as its dot alone, one- or two-row lists are only as tall as their rows, and card titles can be links.
 

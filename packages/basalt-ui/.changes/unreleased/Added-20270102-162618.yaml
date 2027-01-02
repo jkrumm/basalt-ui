@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/shell` exports `StateSign`, which draws one rail row state''s sign, and a `RowList` item takes `fresh` to draw its label semibold.'
-time: 2027-01-02T16:26:18.730742+01:00
-custom:
-    Issues: "14717"

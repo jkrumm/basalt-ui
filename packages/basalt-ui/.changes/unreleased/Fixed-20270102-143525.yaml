@@ -1,5 +1,0 @@
-kind: Fixed
-body: The Markdown twin of an MDX page now holds the rows of its tables and the word an inline component draws, such as a badge.
-time: 2027-01-02T14:35:25.226298+01:00
-custom:
-    Issues: "14661"

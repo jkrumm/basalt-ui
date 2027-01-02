@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui lint` no longer fails with ENOENT while `basalt-ui doctor` runs in the same tree: it skips the temporary file doctor seeds.'
-time: 2027-01-02T14:41:26.906213+01:00
-custom:
-    Issues: "14668"

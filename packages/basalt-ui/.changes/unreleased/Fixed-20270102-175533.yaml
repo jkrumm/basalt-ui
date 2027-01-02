@@ -1,5 +1,0 @@
-kind: Fixed
-body: The `ChangeMark` square rounds on the 5 px chip radius step, not 3 px.
-time: 2027-01-02T17:55:33.615564+01:00
-custom:
-    Issues: "14762"
