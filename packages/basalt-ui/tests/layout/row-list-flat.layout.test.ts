@@ -264,6 +264,31 @@ layout('a flat row holds its height from loading to loaded', () => {
   }
 })
 
+layout('a flat row with detailLines 2', () => {
+  test('draws two lines of detail and holds them, at every size and width', async () => {
+    const page = await open({ name: 'wide', width: 1280, height: 1400 })
+    const got = await page.raw.evaluate(() =>
+      [...document.querySelectorAll('[data-testid^="wraps-"] [data-slot="row-list-row"]')].map(
+        (row) => {
+          const words = row.querySelector('[data-slot="row-list-detail"] > span')!
+          const detail = row.querySelector('[data-slot="row-list-detail"]')!
+          const box = row.getBoundingClientRect()
+          return {
+            lines: Math.round(
+              words.getBoundingClientRect().height /
+                Number.parseFloat(getComputedStyle(words).lineHeight),
+            ),
+            held:
+              detail.getBoundingClientRect().top >= box.top &&
+              detail.getBoundingClientRect().bottom <= box.bottom,
+          }
+        },
+      ),
+    )
+    expect(got).toEqual(Array.from({ length: 6 }, () => ({ lines: 2, held: true })))
+  })
+})
+
 layout("an act's row of 72 px", () => {
   for (const width of [390, 1800]) {
     test(`wraps the name onto two lines, 12 px before a wide value, at ${width}`, async () => {

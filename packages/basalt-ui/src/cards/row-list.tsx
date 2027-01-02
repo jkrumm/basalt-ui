@@ -67,8 +67,8 @@ export type RowListItem = RowTarget & {
   /** Identity across renders; defaults to the label. */
   key?: string
   /**
-   * The name, one line that truncates unless `labelLines` lets it wrap. On a flat list (`size`),
-   * `'all'` wraps the whole name and the row grows; a count wraps only a 72 px row, onto two lines.
+   * The name, one line that truncates unless `labelLines` lets it wrap. On a flat list (`size`) the
+   * row then takes its size as a floor and grows.
    */
   label: string
   /** Let the label wrap onto 2 to 6 lines, or onto as many as it needs (`'all'`). */
@@ -611,7 +611,7 @@ function Row({ item, mono, lines, current, tracks, phase, whole }: RowProps): Re
  * `value` (56 px wide, the value's own track). A row takes `act` and `secondAct` buttons with an
  * `actNote` before them, an area `below` it that stays inside it, and `data-*` attributes in `data`;
  * with `href` and `onClick` it stays a link whose clicks `onClick` hears. A flat row draws no `status`, `meta`,
- * `valueDetail`, `indent` or `detailLines`. The loading state draws `bodyRows` rows of the
+ * `valueDetail` or `indent`. The loading state draws `bodyRows` rows of the
  * same height.
  *
  * @useWhen the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
