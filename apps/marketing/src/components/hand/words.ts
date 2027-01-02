@@ -72,7 +72,7 @@ export const PARTS = {
 } as const;
 
 export const APPS = {
-  title: "One language, five products",
+  title: "One language, six products",
   items: [
     {
       id: "fpp-room",
@@ -103,6 +103,12 @@ export const APPS = {
       name: "Basalt Mail",
       text: "A mail client over a source you plug in",
       href: "https://mail.basalt-ui.com",
+    },
+    {
+      id: "startpage",
+      name: "Basalt Startpage",
+      text: "A start page for your apps and machines",
+      href: "https://start.basalt-ui.com",
     },
   ],
 } as const;

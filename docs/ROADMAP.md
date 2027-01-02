@@ -35,6 +35,7 @@ defect or a second name is what moves an ask into the plan.
 | Gantt and resource timeline | The time grid and drag of `Schedule`               | —        |
 | Whiteboard                  | Sibling basalt-ui-draw (Excalidraw)                | —        |
 | Mail client                 | Sibling basalt-ui-mail (over a source you plug in) | —        |
+| Start page                  | Sibling basalt-ui-startpage (over your own files)  | —        |
 
 ## Controls
 

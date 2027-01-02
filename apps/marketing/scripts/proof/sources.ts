@@ -3,17 +3,24 @@
  *
  * `fpp-room` is that repo's interface harness, built from a temporary worktree of its origin/master: only the checkout's
  * git data holds the worktree until the run removes it. `console` is built in the checkout under PROOF_SOURCE_ROOT after
- * its frozen install, which gets nothing but gitignored dependencies and build output; `obsidian`, `draw` and `mail` serve
- * their demo app into a temp outDir.
+ * its frozen install, which gets nothing but gitignored dependencies and build output; `obsidian`, `draw`, `mail` and `startpage`
+ * serve their demo app from a temp outDir.
  */
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright-core";
 
 import { consoleFixtures, loadContract, mockConsole } from "./console-fixtures";
 
-export type SourceName = "playground" | "fpp-room" | "console" | "obsidian" | "draw" | "mail";
+export type SourceName =
+  | "playground"
+  | "fpp-room"
+  | "console"
+  | "obsidian"
+  | "draw"
+  | "mail"
+  | "startpage";
 
 export type Source = {
   /** The built directory to serve. */
@@ -77,17 +84,18 @@ async function softwareConsole(): Promise<Source> {
 
 /**
  * A demo app of another repo over its own made-up data, built into a temp outDir: its default build reads a private
- * source or writes what it serves, so the proof never takes it. `env` reaches the vite build alone.
+ * source or writes what it serves, so the proof never takes it. `env` reaches the vite build alone. A repo whose demo
+ * reads its packages as source names its vite `config` and is not built first.
  */
 async function demoApp(
   repo: string,
   app: string,
   prefix: string,
-  env: Record<string, string> = {},
+  { env, config }: { env?: Record<string, string>; config?: string } = {},
 ): Promise<Source> {
   const root = join(sourceRoot(), repo);
   await install(root);
-  await run(["bun", "run", "build"], root);
+  if (config === undefined) await run(["bun", "run", "build"], root);
   const dist = mkdtempSync(join(tmpdir(), prefix));
   const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
   try {
@@ -97,6 +105,7 @@ async function demoApp(
         "--no-install",
         "vite",
         "build",
+        ...(config === undefined ? [] : ["--config", config]),
         "--outDir",
         dist,
         "--emptyOutDir",
@@ -115,13 +124,58 @@ async function demoApp(
 
 /** The reader over our own notes: the made-up vault in scripts/proof/vault, never the private one of its default build. */
 const obsidian = (): Promise<Source> =>
-  demoApp("basalt-ui-obsidian", "apps/demo", "proof-vault-", { VAULT_DIR: VAULT });
+  demoApp("basalt-ui-obsidian", "apps/demo", "proof-vault-", { env: { VAULT_DIR: VAULT } });
 
 /** The drawing workspace over its own seeded sample drawings (it seeds them on a first visit). */
 const drawApp = (): Promise<Source> => demoApp("basalt-ui-draw", "apps/web", "proof-draw-");
 
 /** The mail client over the invented mail its demo starts with (no server, stores nothing). */
 const mailApp = (): Promise<Source> => demoApp("basalt-ui-mail", "apps/demo", "proof-mail-");
+
+/** The icons the demo asks its server for, written beside its build as its own `bun run demo` does into `dist-demo`. */
+const ICONS = `
+import { mkdir } from "node:fs/promises";
+import { createIcons } from "basalt-ui-startpage/node";
+import { iconNames } from "./scripts/demo-files.ts";
+import { demoPage } from "./src/demo/page.ts";
+const out = process.env.PROOF_OUT + "/api/icons";
+await mkdir(out, { recursive: true });
+const icon = createIcons();
+for (const name of iconNames(demoPage(new Date()))) {
+  const svg = await icon(name);
+  if (svg === undefined) throw new Error("no icon " + name);
+  await Bun.write(out + "/" + name, svg);
+}
+`;
+
+/**
+ * The start page's public demo over its invented page, never a running one. The static server knows no type for a file
+ * without an extension, so the icons are answered as the SVG they are.
+ */
+async function startpageApp(): Promise<Source> {
+  const app = "apps/web";
+  const source = await demoApp("basalt-ui-startpage", app, "proof-start-", {
+    config: "vite.demo.config.ts",
+  });
+  try {
+    await run(["bun", "-e", ICONS], join(sourceRoot(), "basalt-ui-startpage", app), {
+      PROOF_OUT: source.dist,
+    });
+  } catch (error) {
+    await source.remove();
+    throw error;
+  }
+  return {
+    ...source,
+    mock: async (page, errors) => {
+      await page.route("**/api/icons/*", async (route) => {
+        const path = join(source.dist, new URL(route.request().url()).pathname);
+        if (!existsSync(path)) errors.push(`no icon file for ${route.request().url()}`);
+        await route.fulfill({ path, contentType: "image/svg+xml" });
+      });
+    },
+  };
+}
 
 async function fppRoom(): Promise<Source> {
   const repo = join(sourceRoot(), "free-planning-poker");
@@ -156,5 +210,6 @@ export async function resolveSource(name: SourceName): Promise<Source> {
   if (name === "obsidian") return obsidian();
   if (name === "draw") return drawApp();
   if (name === "mail") return mailApp();
+  if (name === "startpage") return startpageApp();
   return { dist: PLAYGROUND, remove: async () => {} };
 }

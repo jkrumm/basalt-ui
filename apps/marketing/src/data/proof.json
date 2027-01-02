@@ -1131,6 +1131,87 @@
           "bytes": 15216
         }
       ]
+    },
+    {
+      "id": "startpage",
+      "source": "7d6b777",
+      "route": "/demo.html",
+      "alt": "The Basalt Startpage demo with links, weather, markets and feeds of invented data",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "startpage-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 167773
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "startpage-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 186672
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "startpage-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 148842
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "startpage-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 188696
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "startpage-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 59630
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "startpage-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 48036
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "startpage-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 58861
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "startpage-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 47944
+        }
+      ]
     }
   ]
 }
