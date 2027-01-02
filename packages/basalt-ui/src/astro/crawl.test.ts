@@ -86,7 +86,7 @@ describe('a twin of an MDX page', () => {
     return readFileSync(join(run.outDir, 'a.md'), 'utf8')
   }
 
-  it('shows in prose what the built page shows, and keeps code and JSX as written', () => {
+  it('shows in prose what the built page shows, and keeps code as written', () => {
     const text = twin(
       'It ships {facts.ids.length} rules of its own. The median moved from {BEFORE} to {AFTER} out of 100.\n\n- Total: **{total}**\n{/* note */}\n\n<Table rows={ROWS} />\n\nWrite `{name}`.\n\n```ts\nconst a = { b }\n```\n',
       '<p>It ships <!-- -->31 rules of its own. The median moved from 82 to 91 out of 100.</p><ul><li>Total: <strong>7</strong></li></ul>',
@@ -96,7 +96,44 @@ describe('a twin of an MDX page', () => {
     )
     expect(text).toContain('- Total: **7**')
     expect(text).not.toContain('note')
-    expect(text).toContain('<Table rows={ROWS} />\n\nWrite `{name}`.\n\n```ts\nconst a = { b }')
+    expect(text).not.toContain('<Table')
+    expect(text).toContain('Write `{name}`.\n\n```ts\nconst a = { b }')
+  })
+
+  it('drops the tags and keeps the words a figure, a picture and a wrapper show', () => {
+    const text = twin(
+      '<div className="mx-auto max-w-90">\n  <Figure caption="The menu bar panel">\n    <Shot name="panel" alt="A list of {three} messages" />\n  </Figure>\n</div>\n\nPress <Kbd>Mod</Kbd> <Kbd>K</Kbd>, or read <a href="/docs">the docs</a>.\n\n<Steps>\n  <Step title="Install">\n    Run it:\n\n    ```sh\n    brew install x\n    ```\n  </Step>\n  <Step title="Check">It answers.</Step>\n</Steps>\n\n<>\n<Figure caption={`${n} findings of the run`}>\n  <p>A block.</p>\n</Figure>\n</>\n',
+      '<figure><figcaption>4 findings of the run</figcaption></figure>',
+    )
+    expect(text.slice(text.indexOf('A list'))).toBe(
+      'A list of {three} messages\n\nThe menu bar panel\n\nPress Mod K, or read [the docs](/docs).\n\nInstall\n\nRun it:\n\n```sh\nbrew install x\n```\n\nCheck\n\nIt answers.\n\nA block.\n\n4 findings of the run\n',
+    )
+  })
+
+  it('keeps a titled link whole and indented code indented outside a tag', () => {
+    const text = twin(
+      'Read <a href="/docs" title="Home">the docs</a>.\n\n<div>\n</div>\n\n    const a = 1\n    const b = 2\n',
+      '',
+    )
+    expect(text).toEndWith('Read Home [the docs](/docs).\n\n    const a = 1\n    const b = 2\n')
+  })
+
+  it('dedents a child line that also closes its tag', () => {
+    expect(twin('<Step title="Install">\n    Run it.</Step>\n', '')).toEndWith(
+      'Install\n\nRun it.\n',
+    )
+  })
+
+  it('leaves out, with a warning, an attribute the page shows no words for', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(twin('<Figure caption={words.panel}>\n  Text.\n</Figure>\n', '')).toEndWith(
+        '\n\nText.\n',
+      )
+      expect(warn.mock.calls.flat().join('\n')).toContain('caption={words.panel}')
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('reads a value in each item of a list', () => {
