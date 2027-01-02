@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The Markdown twin of an MDX page holds no JSX tag: a tag leaves the words its title, label, description, alt, caption or cite show, and a link stays a Markdown link.'
+time: 2027-01-02T12:54:19.479471467Z
+custom:
+    Issues: "14649"

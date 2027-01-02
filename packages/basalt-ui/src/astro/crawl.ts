@@ -2,7 +2,7 @@
  * The files `basaltAstro({ crawl })` writes into a built site: `robots.txt`, `llms.txt` and a Markdown
  * twin per content page; `writeSitemapXml` copies the sitemap index to `sitemap.xml`. Apart from Astro so a
  * test can run it on a folder. Titles, descriptions and addresses come from the built pages' heads, so a
- * file never says other than its page; a twin's body is the content file's own Markdown, its MDX prose expressions filled from the built page.
+ * file never says other than its page; a twin's body is the content file's own Markdown, its MDX expressions filled from the built page and its JSX tags reduced to their words.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
