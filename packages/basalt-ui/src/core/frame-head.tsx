@@ -21,9 +21,10 @@ import { cn } from './cn'
 import { lazyPart } from './use-chunk'
 import { HeadInfo, HeadMenu, HeadTool } from './head-parts'
 import type { HeadInfoProps, HeadMenuProps } from './head-parts'
+import { AppLink } from './link'
 import { KeptNote } from './kept-note'
 import type { FrameBadge, FrameFacts, FrameHead, HeadAction, Kept } from './phase'
-import type { ControlsSlot } from './ports'
+import type { ControlsSlot, LinkHref } from './ports'
 
 export { HeadTool }
 
@@ -120,21 +121,35 @@ function ActionCheck({
 const TITLE = 'm-0 min-w-0 text-md font-semibold tracking-tight text-foreground'
 const TITLE_ONE_LINE = 'truncate'
 const TITLE_WRAPPED = 'leading-5 [overflow-wrap:anywhere]'
+/** A linked title truncates on the link, not the heading, so its coarse-pointer padding is not clipped; the negative margin keeps the row's height. */
+const TITLE_LINK =
+  'block min-w-0 rounded-ctrl focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3'
 
-/** The title: a heading of the given level, `h3` without one. */
+/** The title: a heading of the given level, `h3` without one; with `href` the words are a link. */
 function Title({
   level,
   wrap,
+  href,
   children,
 }: {
   level: FrameHead['headingLevel']
   wrap: boolean
+  href?: LinkHref | undefined
   children: ReactNode
 }): ReactElement {
-  const className = cn(TITLE, wrap ? TITLE_WRAPPED : TITLE_ONE_LINE)
-  if (level === 2) return <h2 className={className}>{children}</h2>
-  if (level === 4) return <h4 className={className}>{children}</h4>
-  return <h3 className={className}>{children}</h3>
+  const fit = wrap ? TITLE_WRAPPED : TITLE_ONE_LINE
+  const className = cn(TITLE, href === undefined && fit)
+  const content =
+    href === undefined ? (
+      children
+    ) : (
+      <AppLink href={href} className={cn(TITLE_LINK, fit)}>
+        {children}
+      </AppLink>
+    )
+  if (level === 2) return <h2 className={className}>{content}</h2>
+  if (level === 4) return <h4 className={className}>{content}</h4>
+  return <h3 className={className}>{content}</h3>
 }
 
 export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
@@ -148,6 +163,8 @@ export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
   standard?: ((card: HTMLElement) => readonly Action[]) | undefined
   /** The title wraps onto further lines instead of ending in an ellipsis: a card whose title is a sentence. */
   wrap?: boolean | undefined
+  /** The title is a link to this target; the words stay the title. */
+  titleHref?: LinkHref | undefined
   /** The data-slot prefix of the controls and menu boxes (`chart`, `data-panel`, `stat`, `card`). */
   slot: string
   /** The frame's own tools after the actions (a chart card's expand). */
@@ -223,6 +240,7 @@ function Head({
   note,
   raised = false,
   wrap = false,
+  titleHref,
 }: FrameHeadBandProps & { parts: HeadParts; note?: ReactNode }): ReactElement {
   const actions = given.filter((action): action is HeadAction => action !== undefined)
   const hasTools = controls !== undefined
@@ -246,7 +264,7 @@ function Head({
           {title === undefined ? (
             <div aria-hidden="true" className={cn(BAR, 'h-4 w-32')} />
           ) : (
-            <Title level={headingLevel} wrap={wrap}>
+            <Title level={headingLevel} wrap={wrap} href={titleHref}>
               {title}
             </Title>
           )}
