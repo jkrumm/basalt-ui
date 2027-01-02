@@ -1,0 +1,8 @@
+/*
+ * The `fit-tiles` fixture's Tailwind v4 entry, compiled like a Tailwind consumer.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './fit-tiles-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/cards';
+@source '../../../src/core';

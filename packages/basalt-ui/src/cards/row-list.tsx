@@ -768,7 +768,12 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
       <CardPhase
         phase={phase}
         empty={emptyState}
-        arms={rows < STACKED_ARM_ROWS ? 'line' : 'stack'}
+        // The stacked arms' box is 96 px at least, which a 'fit' list of one or two rows is not.
+        arms={
+          rows < STACKED_ARM_ROWS || (fit && resolved.body && items.length < STACKED_ARM_ROWS)
+            ? 'line'
+            : 'stack'
+        }
         skeleton={<RowSkeleton rows={rows} lines={lines} />}
         className="flex flex-1 flex-col"
       >
