@@ -44,12 +44,12 @@ const m = (
 })
 
 const DEFAULT_ROWS: readonly Monitor[] = [
-  m('Media stack', 'group', null, 'down', null, 91.3, 99.1),
-  m('Jellyfin', 'http', 'Media stack', 'up', 62, 100, 99.97),
-  m('Sonarr', 'http', 'Media stack', 'down', null, 91.3, 98.4),
-  m('Radarr', 'http', 'Media stack', 'up', 71, 100, 99.9),
-  m('qBittorrent', 'http', 'Media stack', 'up', 820, 99.9, 99.2),
-  m('Media database', 'container', 'Media stack', 'up', null, 100, 100),
+  m('Home server', 'group', null, 'down', null, 91.3, 99.1),
+  m('Miniflux', 'http', 'Home server', 'up', 62, 100, 99.97),
+  m('Immich', 'http', 'Home server', 'down', null, 91.3, 98.4),
+  m('Syncthing', 'http', 'Home server', 'up', 71, 100, 99.9),
+  m('Homepage', 'http', 'Home server', 'up', 820, 99.9, 99.2),
+  m('Photo database', 'container', 'Home server', 'up', null, 100, 100),
   m('Network', 'group', null, 'up', null, 99.4, 99.8),
   m('Router', 'ping', 'Network', 'up', 2, 100, 99.99),
   m('AdGuard DNS', 'dns', 'Network', 'up', 14, 99.3, 99.6),
