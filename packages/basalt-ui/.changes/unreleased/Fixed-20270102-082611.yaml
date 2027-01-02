@@ -1,5 +1,5 @@
 kind: Fixed
-body: A RowList with bodyRows="fit" and one or two rows is as tall as its rows, not 96 px.
+body: 'A `RowList` with `bodyRows="fit"` and one or two rows is as tall as its rows, not 96 px.'
 time: 2027-01-02T08:26:11.21242933Z
 custom:
     Issues: "14555"
